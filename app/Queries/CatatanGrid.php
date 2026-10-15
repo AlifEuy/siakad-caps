@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Queries;
+
+use App\Models\CatatanWali;
+use App\Models\Rombel;
+use App\Models\Siswa;
+use App\Models\User;
+use App\Support\Peran;
+
+class CatatanGrid
+{
+    public function data(?int $rombelId, ?User $pengampu = null): array
+    {
+        $rombels = collect();
+
+        if (! $pengampu || $pengampu->role === Peran::GURU_KELAS) {
+            $rombels = Rombel::with('tahunAjaran')
+                ->when($pengampu, fn ($query) => $query->where('wali_user_id', $pengampu->id))
+                ->orderByDesc('id')
+                ->get();
+        }
+
+        $rombel = $rombels->firstWhere('id', $rombelId) ?? $rombels->first();
+
+        $baris = collect();
+
+        if ($rombel) {
+            $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
+            $catatan = CatatanWali::where('tahun_ajaran_id', $rombel->tahun_ajaran_id)
+                ->whereIn('siswa_id', $siswa->pluck('id'))
+                ->get()
+                ->keyBy('siswa_id');
+
+            $baris = $siswa->map(fn ($anak) => ['siswa' => $anak, 'catatan' => $catatan->get($anak->id)]);
+        }
+
+        return compact('rombels', 'rombel', 'baris');
+    }
+}
