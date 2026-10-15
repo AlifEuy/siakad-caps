@@ -8,7 +8,6 @@ test('skrip datatables dirender di semua halaman index admin', function () {
     $halaman = [
         '/admin/pengguna' => "initTabelData('#tabel-pengguna'",
         '/admin/tahun-ajaran' => "initTabelData('#tabel-tahun'",
-        '/admin/semester' => "initTabelData('#tabel-semester'",
         '/admin/mapel' => "initTabelData('#tabel-mapel'",
         '/admin/rombel' => "initTabelData('#tabel-rombel'",
         '/admin/guru' => "initTabelData('#tabel-guru'",

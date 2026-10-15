@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\RombelRequest;
+use App\Models\Rombel;
+use App\Models\TahunAjaran;
+use App\Models\User;
+use App\Support\Peran;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class RombelController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.rombel.index', [
+            'rombel' => Rombel::with(['tahunAjaran', 'wali'])->withCount('siswa')->orderByDesc('id')->get(),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.rombel.create', [
+            'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
+            'wali' => User::where('role', Peran::GURU_KELAS)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(RombelRequest $request): RedirectResponse
+    {
+        Rombel::create($request->validated());
+
+        return redirect()->route('admin.rombel.index')->with('status', 'rombel-dibuat');
+    }
+
+    public function edit(Rombel $rombel): View
+    {
+        return view('admin.rombel.edit', [
+            'rombel' => $rombel,
+            'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
+            'wali' => User::where('role', Peran::GURU_KELAS)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function update(RombelRequest $request, Rombel $rombel): RedirectResponse
+    {
+        $rombel->update($request->validated());
+
+        return redirect()->route('admin.rombel.index')->with('status', 'rombel-diubah');
+    }
+
+    public function destroy(Rombel $rombel): RedirectResponse
+    {
+        if ($rombel->siswa()->exists()) {
+            return back()->withErrors(['rombel' => 'Rombel berisi siswa sehingga tidak bisa dihapus.']);
+        }
+
+        $rombel->delete();
+
+        return redirect()->route('admin.rombel.index')->with('status', 'rombel-dihapus');
+    }
+}
