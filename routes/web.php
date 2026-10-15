@@ -46,6 +46,7 @@ Route::middleware(['auth', 'role:guru_kelas,guru_mapel'])->prefix('guru')->name(
     Route::delete('/tp/{tp}', [GuruTpController::class, 'destroy'])->name('tp.destroy');
     Route::get('/nilai', [GuruNilaiController::class, 'index'])->name('nilai.index');
     Route::get('/nilai/tabel', [GuruNilaiController::class, 'table'])->name('nilai.table');
+    Route::get('/nilai/tp-options', [GuruNilaiController::class, 'tpOptions'])->name('nilai.tp-options');
     Route::post('/nilai', [GuruNilaiController::class, 'store'])->name('nilai.store');
     Route::post('/nilai/isi-cepat', [GuruNilaiController::class, 'isiCepat'])->name('nilai.isi-cepat');
     Route::post('/nilai/deskripsi', [GuruNilaiController::class, 'deskripsi'])->name('nilai.deskripsi');
@@ -163,6 +164,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/nilai', [AdminNilaiController::class, 'index'])->name('nilai.index');
     Route::get('/nilai/tabel', [AdminNilaiController::class, 'table'])->name('nilai.table');
+    Route::get('/nilai/tp-options', [AdminNilaiController::class, 'tpOptions'])->name('nilai.tp-options');
     Route::post('/nilai', [AdminNilaiController::class, 'store'])->name('nilai.store');
     Route::post('/nilai/isi-cepat', [AdminNilaiController::class, 'isiCepat'])->name('nilai.isi-cepat');
     Route::post('/nilai/deskripsi', [AdminNilaiController::class, 'deskripsi'])->name('nilai.deskripsi');

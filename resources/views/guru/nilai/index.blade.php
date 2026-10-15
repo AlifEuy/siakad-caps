@@ -81,11 +81,22 @@
                     });
             }
 
+            function reloadTpOptions() {
+                return fetch('{{ route('guru.nilai.tp-options') }}?mapel_id=' + (mapel ? mapel.value : ''))
+                    .then(function (response) {
+                        if (!response.ok) throw new Error('Gagal memuat TP');
+                        return response.text();
+                    })
+                    .then(function (html) {
+                        if (tp) tp.innerHTML = html;
+                    });
+            }
+
             [rombel, tp].forEach(function (el) {
                 if (el) el.addEventListener('change', reload);
             });
             if (mapel) mapel.addEventListener('change', function () {
-                window.location = '{{ route('guru.nilai.index') }}?mapel_id=' + mapel.value + '&tab={{ $tab }}';
+                reloadTpOptions().catch(function () {}).finally(reload);
             });
             sinkron();
         });

@@ -36,6 +36,13 @@ class NilaiController extends Controller
         return view('admin.nilai._table', $data + ['tab' => $request->input('tab', 'input')]);
     }
 
+    public function tpOptions(FilterNilaiRequest $request): View
+    {
+        return view('admin.nilai._tp_options', [
+            'tps' => Tp::where('mapel_id', $request->input('mapel_id'))->orderBy('fase')->orderBy('urutan')->get(),
+        ]);
+    }
+
     public function store(StoreNilaiRequest $request, SimpanNilai $simpan): RedirectResponse
     {
         $simpan->handle(

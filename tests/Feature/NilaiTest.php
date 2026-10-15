@@ -147,3 +147,9 @@ test('guru bisa menginput, ortu ditolak', function () {
     $this->actingAs($ortu)->get('/guru/nilai')->assertForbidden();
     $this->actingAs($ortu)->get('/admin/nilai')->assertForbidden();
 });
+
+test('opsi TP termuat per mapel tanpa reload', function () {
+    $this->actingAs($this->admin)->get('/admin/nilai/tp-options?mapel_id='.Mapel::first()->id)
+        ->assertOk()
+        ->assertSee('Fase B');
+});
