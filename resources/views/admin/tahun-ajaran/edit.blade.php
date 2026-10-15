@@ -31,6 +31,11 @@
                         <x-input-error class="mt-2" :messages="$errors->get('tanggal_selesai')" />
                     </div>
                 </div>
+                <div>
+                    <x-input-label for="kunci_nilai" value="Kunci Nilai Per Tanggal (opsional — guru terkunci setelahnya)" />
+                    <x-text-input id="kunci_nilai" name="kunci_nilai" type="date" class="mt-1 block w-full" :value="old('kunci_nilai', $tahun->kunci_nilai?->format('Y-m-d'))" />
+                    <x-input-error class="mt-2" :messages="$errors->get('kunci_nilai')" />
+                </div>
                 <div class="flex items-center gap-3">
                     <a href="{{ route('admin.tahun-ajaran.index') }}" class="px-5 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Batal</a>
                     <x-primary-button>Simpan</x-primary-button>

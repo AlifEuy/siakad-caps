@@ -4,14 +4,14 @@
 
 **Blocked by:** 02 (Data Master Akademik), 06 (TP dan KKTP).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Guru bisa menginput nilai formatif dan sumatif per TP secara terpisah
-- [ ] Nilai akhir hanya memakai sumatif; mengisi formatif tidak mengubah nilai akhir
+- [x] Guru bisa menginput nilai formatif dan sumatif per TP secara terpisah
+- [x] Nilai akhir hanya memakai sumatif; mengisi formatif tidak mengubah nilai akhir
 
 ## Detail perilaku & UI
 
-Referensi UI: `docs/templates/.../penilaian_siswa_siakad_sd*` (diputus ronde ini: bobot Formatif 40%/Sumatif 60% di template DIHAPUS mengikuti riset PPA; Impor Excel DITUNDA ke tiket tersendiri) + token `my_design_system/DESIGN.md`.
+Referensi UI: `docs/templates/.../penilaian_siswa_siakad_sd*` (diputus ronde detailing: bobot Formatif 40%/Sumatif 60% di template DIHAPUS mengikuti riset PPA; Impor Excel DITUNDA ke tiket tersendiri) + token `my_design_system/DESIGN.md`.
 
 ### Perilaku
 - Input per siswa per TP: nilai Formatif dan Sumatif terpisah; Nilai Akhir = Sumatif saja; formatif hanya tampil di tab Leger Pantauan Formatif untuk pembinaan dan tidak memengaruhi apa pun.
@@ -21,9 +21,16 @@ Referensi UI: `docs/templates/.../penilaian_siswa_siakad_sd*` (diputus ronde ini
 - Skala tetap; Impor Excel di luar tiket ini.
 
 ### UI
-- Selektor Mapel → Rombel → TP; bar info (ambang KKTP, tanggal kunci, status hitung); tab Input Nilai / Leger Formatif; search nama/NIS + chip (Semua, Remedial, Belum Lengkap).
+- Selektor Mapel → Rombel → TP (pola ajax-filter: tanpa form, fetch partial, URL ter-update); tab Input Nilai / Leger Formatif; search nama/NIS + chip (Semua, Remedial, Belum Lengkap).
 - Tabel desktop (No, Nama + NIS, Formatif, Sumatif, Nilai Akhir berwarna, Deskripsi) + panel kanan (donat keterisian, daftar belum diisi + Isi Langsung, distribusi per level, panduan narasi).
 - Mobile: card list (nama + NIS + badge, tiga sel nilai + deskripsi + aksi) + bar Simpan bawah + bottom-nav.
 
 ### Matriks peran
 - Guru (mapel yang diampu): input nilai mapelnya. Admin: tetapkan tanggal kunci + buka + input. Orang Tua: 403 (nilai anak di portal tiket 11).
+
+## Jawaban
+- Tabel nilai (unik tp+siswa); akhir = sumatif; tuntas vs ambang KKTP; kunci_nilai di tahun ajaran (guru diblokir, admin bebas).
+- Arsitektur skill opencode: 3 Action (SimpanNilai, IsiCepat, RegenerasiDeskripsi) + NilaiGrid query class + 4 FormRequest; controller tipis admin & guru.
+- Filter instan pola ajax-filter (selects + fetch + partial + history.replaceState); tab Input/Leger; deskripsi otomatis via pita ambang (±15) + regenerasi; isi cepat.
+- Diketahui: Impor Excel ditunda (tiket tersendiri); cakupan guru longgar (semua mapel/rombel) menunggu tabel penugasan.
+- Suite 07 hijau (7 test), Pint bersih.

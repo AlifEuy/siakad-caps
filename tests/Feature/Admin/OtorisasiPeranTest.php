@@ -22,3 +22,16 @@ test('admin bisa membuka area admin', function () {
     $this->actingAs($admin)->get('/admin/pengaturan')->assertOk();
     $this->actingAs($admin)->get('/admin/pengguna')->assertOk();
 });
+
+test('navigasi jadwal tampil sesuai peran', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $guru = User::factory()->create(['role' => 'guru_kelas']);
+
+    $this->actingAs($admin)->get('/dashboard')
+        ->assertSee('/admin/jadwal', false)
+        ->assertDontSee('/guru/jadwal');
+
+    $this->actingAs($guru)->get('/dashboard')
+        ->assertSee('/guru/jadwal', false)
+        ->assertDontSee('/admin/jadwal');
+});

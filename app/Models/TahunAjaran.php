@@ -14,13 +14,14 @@ class TahunAjaran extends Model
 
     public const SEMESTER_GENAP = 'genap';
 
-    protected $fillable = ['nama', 'semester', 'tanggal_mulai', 'tanggal_selesai', 'aktif'];
+    protected $fillable = ['nama', 'semester', 'tanggal_mulai', 'tanggal_selesai', 'kunci_nilai', 'aktif'];
 
     protected function casts(): array
     {
         return [
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
+            'kunci_nilai' => 'date',
             'aktif' => 'boolean',
         ];
     }

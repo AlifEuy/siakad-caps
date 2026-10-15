@@ -32,6 +32,7 @@ class TahunAjaranRequest extends FormRequest
             'semester' => ['required', Rule::in([TahunAjaran::SEMESTER_GANJIL, TahunAjaran::SEMESTER_GENAP])],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
+            'kunci_nilai' => ['nullable', 'date'],
         ];
     }
 }

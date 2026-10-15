@@ -31,7 +31,12 @@
                 'admin.ppdb-pendaftar.*' => ['Pendaftar PPDB', 'admin.ppdb-pendaftar.index'],
                 'guru.jadwal.*' => ['Jadwal', 'guru.jadwal.index'],
                 'guru.absensi.*' => ['Absensi', 'guru.absensi.index'],
+                'guru.tp.*' => ['TP & KKTP', 'guru.tp.index'],
+                'guru.nilai.*' => ['Nilai', 'guru.nilai.index'],
                 'admin.jadwal.*' => ['Jadwal', 'admin.jadwal.index'],
+                'admin.tp.*' => ['TP & KKTP', 'admin.tp.index'],
+                'admin.nilai.*' => ['Nilai', 'admin.nilai.index'],
+                'admin.cp.*' => ['Acuan CP', 'admin.cp.index'],
                 'admin.absensi.*' => ['Monitoring Absensi', 'admin.absensi.index'],
             ];
             $namaRute = request()->route()?->getName() ?? 'dashboard';
@@ -61,6 +66,8 @@
             if (in_array(Auth::user()->role, ['guru_kelas', 'guru_mapel'], true)) {
                 $tautan[] = ['label' => 'Jadwal', 'ikon' => 'calendar_month', 'href' => route('guru.jadwal.index'), 'aktif' => request()->routeIs('guru.jadwal.*')];
                 $tautan[] = ['label' => 'Absensi', 'ikon' => 'fact_check', 'href' => route('guru.absensi.index'), 'aktif' => request()->routeIs('guru.absensi.*')];
+                $tautan[] = ['label' => 'TP & KKTP', 'ikon' => 'target', 'href' => route('guru.tp.index'), 'aktif' => request()->routeIs('guru.tp.*')];
+                $tautan[] = ['label' => 'Nilai', 'ikon' => 'grade', 'href' => route('guru.nilai.index'), 'aktif' => request()->routeIs('guru.nilai.*')];
             }
             if (Auth::user()->role === 'admin') {
                 $tautan = array_merge($tautan, [
@@ -71,9 +78,10 @@
                     ['label' => 'Guru', 'ikon' => 'person', 'href' => route('admin.guru.index'), 'aktif' => request()->routeIs('admin.guru.*')],
                     ['label' => 'Siswa', 'ikon' => 'school', 'href' => route('admin.siswa.index'), 'aktif' => request()->routeIs('admin.siswa.*')],
                     ['label' => 'PPDB', 'ikon' => 'how_to_reg', 'href' => route('admin.ppdb-periode.index'), 'aktif' => request()->routeIs('admin.ppdb-periode.*') || request()->routeIs('admin.ppdb-pendaftar.*')],
-                    ['label' => 'Jadwal', 'ikon' => 'calendar_month', 'href' => route('guru.jadwal.index'), 'aktif' => request()->routeIs('guru.jadwal.*')],
-                    ['label' => 'Absensi', 'ikon' => 'fact_check', 'href' => route('admin.absensi.index'), 'aktif' => request()->routeIs('admin.absensi.*')],
                     ['label' => 'Jadwal', 'ikon' => 'calendar_month', 'href' => route('admin.jadwal.index'), 'aktif' => request()->routeIs('admin.jadwal.*')],
+                    ['label' => 'Absensi', 'ikon' => 'fact_check', 'href' => route('admin.absensi.index'), 'aktif' => request()->routeIs('admin.absensi.*')],
+                    ['label' => 'TP & KKTP', 'ikon' => 'target', 'href' => route('admin.tp.index'), 'aktif' => request()->routeIs('admin.tp.*')],
+                    ['label' => 'Nilai', 'ikon' => 'grade', 'href' => route('admin.nilai.index'), 'aktif' => request()->routeIs('admin.nilai.*')],
                     ['label' => 'Pengaturan', 'ikon' => 'settings', 'href' => route('admin.pengaturan.show'), 'aktif' => request()->routeIs('admin.pengaturan.*')],
                 ]);
             }

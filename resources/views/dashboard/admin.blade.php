@@ -20,7 +20,7 @@
 
         <h2 class="mt-8 mb-3 text-[17px] font-bold text-on-surface">Kelola Data</h2>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            @foreach ([['Pengguna', 'group', 'admin.pengguna.index'], ['Tahun Ajaran', 'date_range', 'admin.tahun-ajaran.index'], ['Mapel', 'book', 'admin.mapel.index'], ['Rombel', 'meeting_room', 'admin.rombel.index'], ['Guru', 'person', 'admin.guru.index'], ['Siswa', 'school', 'admin.siswa.index'], ['PPDB', 'how_to_reg', 'admin.ppdb-periode.index'], ['Jadwal', 'calendar_month', 'admin.jadwal.index'], ['Absensi', 'fact_check', 'admin.absensi.index'], ['Pengaturan', 'settings', 'admin.pengaturan.show']] as [$label, $ikon, $rute])
+            @foreach ([['Pengguna', 'group', 'admin.pengguna.index'], ['Tahun Ajaran', 'date_range', 'admin.tahun-ajaran.index'], ['Mapel', 'book', 'admin.mapel.index'], ['Rombel', 'meeting_room', 'admin.rombel.index'], ['Guru', 'person', 'admin.guru.index'], ['Siswa', 'school', 'admin.siswa.index'], ['PPDB', 'how_to_reg', 'admin.ppdb-periode.index'], ['Jadwal', 'calendar_month', 'admin.jadwal.index'], ['Absensi', 'fact_check', 'admin.absensi.index'], ['TP & KKTP', 'target', 'admin.tp.index'], ['Nilai', 'grade', 'admin.nilai.index'], ['Pengaturan', 'settings', 'admin.pengaturan.show']] as [$label, $ikon, $rute])
                 <a href="{{ route($rute) }}" class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow hover:bg-surface-container-high transition-colors">
                     <span class="material-symbols-outlined text-primary text-[24px]">{{ $ikon }}</span>
                     <span class="font-semibold text-on-surface text-[15px]">{{ $label }}</span>

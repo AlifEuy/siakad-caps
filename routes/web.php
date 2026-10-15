@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\AbsensiController as AdminAbsensiController;
+use App\Http\Controllers\Admin\CpController;
 use App\Http\Controllers\Admin\GuruController;
 use App\Http\Controllers\Admin\JadwalController as AdminJadwalController;
 use App\Http\Controllers\Admin\MapelController;
+use App\Http\Controllers\Admin\NilaiController as AdminNilaiController;
 use App\Http\Controllers\Admin\PendaftarController;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\PenggunaController;
@@ -11,9 +13,12 @@ use App\Http\Controllers\Admin\PpdbPeriodeController;
 use App\Http\Controllers\Admin\RombelController;
 use App\Http\Controllers\Admin\SiswaController;
 use App\Http\Controllers\Admin\TahunAjaranController;
+use App\Http\Controllers\Admin\TpController as AdminTpController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Guru\AbsensiController as GuruAbsensiController;
 use App\Http\Controllers\Guru\JadwalController as GuruJadwalController;
+use App\Http\Controllers\Guru\NilaiController as GuruNilaiController;
+use App\Http\Controllers\Guru\TpController as GuruTpController;
 use App\Http\Controllers\Ppdb\PendaftaranController;
 use App\Http\Controllers\Ppdb\StatusController;
 use App\Http\Controllers\ProfileController;
@@ -32,6 +37,18 @@ Route::middleware(['auth', 'role:guru_kelas,guru_mapel'])->prefix('guru')->name(
     Route::get('/jadwal', [GuruJadwalController::class, 'index'])->name('jadwal.index');
     Route::get('/absensi', [GuruAbsensiController::class, 'index'])->name('absensi.index');
     Route::post('/absensi', [GuruAbsensiController::class, 'store'])->name('absensi.store');
+    Route::get('/tp', [GuruTpController::class, 'index'])->name('tp.index');
+    Route::get('/tp/tabel', [GuruTpController::class, 'table'])->name('tp.table');
+    Route::get('/tp/create', [GuruTpController::class, 'create'])->name('tp.create');
+    Route::post('/tp', [GuruTpController::class, 'store'])->name('tp.store');
+    Route::get('/tp/{tp}/edit', [GuruTpController::class, 'edit'])->name('tp.edit');
+    Route::put('/tp/{tp}', [GuruTpController::class, 'update'])->name('tp.update');
+    Route::delete('/tp/{tp}', [GuruTpController::class, 'destroy'])->name('tp.destroy');
+    Route::get('/nilai', [GuruNilaiController::class, 'index'])->name('nilai.index');
+    Route::get('/nilai/tabel', [GuruNilaiController::class, 'table'])->name('nilai.table');
+    Route::post('/nilai', [GuruNilaiController::class, 'store'])->name('nilai.store');
+    Route::post('/nilai/isi-cepat', [GuruNilaiController::class, 'isiCepat'])->name('nilai.isi-cepat');
+    Route::post('/nilai/deskripsi', [GuruNilaiController::class, 'deskripsi'])->name('nilai.deskripsi');
 });
 
 Route::middleware('auth')->group(function () {
@@ -128,6 +145,27 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/jadwal/{jadwal}/edit', [AdminJadwalController::class, 'edit'])->name('jadwal.edit');
     Route::put('/jadwal/{jadwal}', [AdminJadwalController::class, 'update'])->name('jadwal.update');
     Route::delete('/jadwal/{jadwal}', [AdminJadwalController::class, 'destroy'])->name('jadwal.destroy');
+
+    Route::get('/tp', [AdminTpController::class, 'index'])->name('tp.index');
+    Route::get('/tp/tabel', [AdminTpController::class, 'table'])->name('tp.table');
+    Route::get('/tp/create', [AdminTpController::class, 'create'])->name('tp.create');
+    Route::post('/tp', [AdminTpController::class, 'store'])->name('tp.store');
+    Route::get('/tp/{tp}/edit', [AdminTpController::class, 'edit'])->name('tp.edit');
+    Route::put('/tp/{tp}', [AdminTpController::class, 'update'])->name('tp.update');
+    Route::delete('/tp/{tp}', [AdminTpController::class, 'destroy'])->name('tp.destroy');
+
+    Route::get('/cp', [CpController::class, 'index'])->name('cp.index');
+    Route::get('/cp/create', [CpController::class, 'create'])->name('cp.create');
+    Route::post('/cp', [CpController::class, 'store'])->name('cp.store');
+    Route::get('/cp/{cp}/edit', [CpController::class, 'edit'])->name('cp.edit');
+    Route::put('/cp/{cp}', [CpController::class, 'update'])->name('cp.update');
+    Route::delete('/cp/{cp}', [CpController::class, 'destroy'])->name('cp.destroy');
+
+    Route::get('/nilai', [AdminNilaiController::class, 'index'])->name('nilai.index');
+    Route::get('/nilai/tabel', [AdminNilaiController::class, 'table'])->name('nilai.table');
+    Route::post('/nilai', [AdminNilaiController::class, 'store'])->name('nilai.store');
+    Route::post('/nilai/isi-cepat', [AdminNilaiController::class, 'isiCepat'])->name('nilai.isi-cepat');
+    Route::post('/nilai/deskripsi', [AdminNilaiController::class, 'deskripsi'])->name('nilai.deskripsi');
 });
 
 require __DIR__.'/auth.php';
