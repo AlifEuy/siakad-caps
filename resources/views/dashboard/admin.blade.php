@@ -18,14 +18,33 @@
             </div>
         </div>
 
-        <h2 class="mt-8 mb-3 text-[17px] font-bold text-on-surface">Kelola Data</h2>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            @foreach ([['Pengguna', 'group', 'admin.pengguna.index'], ['Tahun Ajaran', 'date_range', 'admin.tahun-ajaran.index'], ['Mapel', 'book', 'admin.mapel.index'], ['Rombel', 'meeting_room', 'admin.rombel.index'], ['Guru', 'person', 'admin.guru.index'], ['Siswa', 'school', 'admin.siswa.index'], ['PPDB', 'how_to_reg', 'admin.ppdb-periode.index'], ['Jadwal', 'calendar_month', 'admin.jadwal.index'], ['Absensi', 'fact_check', 'admin.absensi.index'], ['TP & KKTP', 'target', 'admin.tp.index'], ['Nilai', 'grade', 'admin.nilai.index'], ['Pengaturan', 'settings', 'admin.pengaturan.show']] as [$label, $ikon, $rute])
+        <h2 class="mt-8 mb-3 text-[17px] font-bold text-on-surface">Kelola Data</h2>        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            @foreach ([['Pengguna', 'group', 'admin.pengguna.index'], ['Tahun Ajaran', 'date_range', 'admin.tahun-ajaran.index'], ['Mapel', 'book', 'admin.mapel.index'], ['Rombel', 'meeting_room', 'admin.rombel.index'], ['Guru', 'person', 'admin.guru.index'], ['Siswa', 'school', 'admin.siswa.index'], ['PPDB', 'how_to_reg', 'admin.ppdb-periode.index'], ['Jadwal', 'calendar_month', 'admin.jadwal.index'], ['Monitoring Absensi', 'fact_check', 'admin.absensi.index'], ['TP & KKTP', 'target', 'admin.tp.index'], ['Nilai', 'grade', 'admin.nilai.index'], ['Projek P5', 'diversity_3', 'admin.p5.index'], ['Nilai P5', 'stars', 'admin.p5-nilai.index'], ['Ekstrakurikuler', 'hiking', 'admin.ekskul.index'], ['Catatan Wali', 'edit_note', 'admin.catatan.index'], ['Rapor', 'workspace_premium', 'admin.rapor.index'], ['Kenaikan Kelas', 'trending_up', 'admin.kenaikan.index'], ['Pengumuman', 'campaign', 'admin.pengumuman.index'], ['Pengaturan', 'settings', 'admin.pengaturan.show']] as [$label, $ikon, $rute])
                 <a href="{{ route($rute) }}" class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow hover:bg-surface-container-high transition-colors">
                     <span class="material-symbols-outlined text-primary text-[24px]">{{ $ikon }}</span>
                     <span class="font-semibold text-on-surface text-[15px]">{{ $label }}</span>
                 </a>
             @endforeach
+        </div>
+
+        <div class="mt-8 flex items-center justify-between">
+            <h2 class="text-[17px] font-bold text-on-surface">Pengumuman Terbaru</h2>
+            <a href="{{ route('admin.pengumuman.index') }}" class="text-primary text-sm font-semibold hover:underline">Kelola ›</a>
+        </div>
+        <div class="mt-3 grid sm:grid-cols-2 gap-3">
+            @forelse ($pengumuman as $row)
+                <div class="rounded-xl bg-surface-container-lowest p-4 shadow">
+                    <div class="flex items-center gap-2">
+                        @if ($row->pin)
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant">Pin</span>
+                        @endif
+                        <p class="font-semibold text-on-surface text-[14px] truncate">{{ $row->judul }}</p>
+                    </div>
+                    <p class="mt-1 text-[12px] text-on-surface-variant">{{ \App\Models\Pengumuman::labelTarget($row->target) }}</p>
+                </div>
+            @empty
+                <p class="text-on-surface-variant text-[14px]">Belum ada pengumuman.</p>
+            @endforelse
         </div>
     </div>
 </x-app-layout>

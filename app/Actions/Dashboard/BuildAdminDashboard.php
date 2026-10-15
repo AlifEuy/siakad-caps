@@ -3,6 +3,7 @@
 namespace App\Actions\Dashboard;
 
 use App\Models\Mapel;
+use App\Models\Pengumuman;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
@@ -25,6 +26,7 @@ class BuildAdminDashboard
             'totalMapel' => Mapel::count(),
             'tahunAktif' => $tahunAktif,
             'semesterAktif' => $tahunAktif?->semester,
+            'pengumuman' => Pengumuman::terbaru()->limit(5)->get(),
         ];
     }
 }

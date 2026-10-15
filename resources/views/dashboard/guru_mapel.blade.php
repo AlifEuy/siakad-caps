@@ -24,5 +24,22 @@
         <div class="mt-6">
             <a href="{{ route('guru.absensi.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Rekap Absensi</a>
         </div>
+
+        <div class="mt-6 flex items-center justify-between">
+            <h2 class="text-[17px] font-bold text-on-surface">Pengumuman</h2>
+            <a href="{{ route('guru.pengumuman.index') }}" class="text-primary text-sm font-semibold hover:underline">Semua ›</a>
+        </div>
+        <div class="mt-3 space-y-2">
+            @forelse ($pengumuman as $row)
+                <a href="{{ route('guru.pengumuman.show', $row) }}" class="flex items-center gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:bg-surface-container transition-colors">
+                    @if ($row->pin)
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant shrink-0">Pin</span>
+                    @endif
+                    <p class="font-semibold text-on-surface text-[14px] truncate">{{ $row->judul }}</p>
+                </a>
+            @empty
+                <p class="text-on-surface-variant text-[14px]">Belum ada pengumuman.</p>
+            @endforelse
+        </div>
     </div>
 </x-app-layout>

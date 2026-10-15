@@ -4,6 +4,7 @@ namespace App\Actions\Dashboard;
 
 use App\Models\Absensi;
 use App\Models\Jadwal;
+use App\Models\Pengumuman;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
@@ -41,6 +42,7 @@ class BuildWaliDashboard
             'absensiTerisi' => $absensiTerisi,
             'namaHari' => $namaHari,
             'tahunAktif' => TahunAjaran::aktif(),
+            'pengumuman' => Pengumuman::tayang()->untukPeran($wali->role)->terbaru()->limit(5)->get(),
         ];
     }
 }

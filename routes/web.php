@@ -2,23 +2,38 @@
 
 use App\Http\Controllers\Admin\AbsensiController as AdminAbsensiController;
 use App\Http\Controllers\Admin\CpController;
+use App\Http\Controllers\Admin\EkskulController as AdminEkskulController;
 use App\Http\Controllers\Admin\GuruController;
 use App\Http\Controllers\Admin\JadwalController as AdminJadwalController;
+use App\Http\Controllers\Admin\KenaikanController as AdminKenaikanController;
 use App\Http\Controllers\Admin\MapelController;
 use App\Http\Controllers\Admin\NilaiController as AdminNilaiController;
+use App\Http\Controllers\Admin\PantauController as AdminPantauController;
 use App\Http\Controllers\Admin\PendaftarController;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Admin\PengumumanController as AdminPengumumanController;
 use App\Http\Controllers\Admin\PpdbPeriodeController;
+use App\Http\Controllers\Admin\ProjekP5Controller as AdminProjekP5Controller;
+use App\Http\Controllers\Admin\RaporController as AdminRaporController;
 use App\Http\Controllers\Admin\RombelController;
 use App\Http\Controllers\Admin\SiswaController;
 use App\Http\Controllers\Admin\TahunAjaranController;
 use App\Http\Controllers\Admin\TpController as AdminTpController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Guru\AbsensiController as GuruAbsensiController;
+use App\Http\Controllers\Guru\CatatanController as GuruCatatanController;
+use App\Http\Controllers\Guru\EkskulController as GuruEkskulController;
 use App\Http\Controllers\Guru\JadwalController as GuruJadwalController;
+use App\Http\Controllers\Guru\KenaikanController as GuruKenaikanController;
 use App\Http\Controllers\Guru\NilaiController as GuruNilaiController;
+use App\Http\Controllers\Guru\P5Controller as GuruP5Controller;
+use App\Http\Controllers\Guru\PengumumanController as GuruPengumumanController;
+use App\Http\Controllers\Guru\RaporController as GuruRaporController;
 use App\Http\Controllers\Guru\TpController as GuruTpController;
+use App\Http\Controllers\OrangTua\PengumumanController as OrtuPengumumanController;
+use App\Http\Controllers\OrangTua\PortalController as OrtuPortalController;
+use App\Http\Controllers\OrangTua\RaporController as OrtuRaporController;
 use App\Http\Controllers\Ppdb\PendaftaranController;
 use App\Http\Controllers\Ppdb\StatusController;
 use App\Http\Controllers\ProfileController;
@@ -48,8 +63,36 @@ Route::middleware(['auth', 'role:guru_kelas,guru_mapel'])->prefix('guru')->name(
     Route::get('/nilai/tabel', [GuruNilaiController::class, 'table'])->name('nilai.table');
     Route::get('/nilai/tp-options', [GuruNilaiController::class, 'tpOptions'])->name('nilai.tp-options');
     Route::post('/nilai', [GuruNilaiController::class, 'store'])->name('nilai.store');
-    Route::post('/nilai/isi-cepat', [GuruNilaiController::class, 'isiCepat'])->name('nilai.isi-cepat');
-    Route::post('/nilai/deskripsi', [GuruNilaiController::class, 'deskripsi'])->name('nilai.deskripsi');
+
+    Route::get('/p5', [GuruP5Controller::class, 'index'])->name('p5.index');
+    Route::get('/p5/tabel', [GuruP5Controller::class, 'table'])->name('p5.table');
+    Route::post('/p5', [GuruP5Controller::class, 'store'])->name('p5.store');
+
+    Route::get('/ekskul', [GuruEkskulController::class, 'index'])->name('ekskul.index');
+    Route::get('/ekskul/tabel', [GuruEkskulController::class, 'table'])->name('ekskul.table');
+    Route::post('/ekskul', [GuruEkskulController::class, 'store'])->name('ekskul.store');
+
+    Route::get('/catatan', [GuruCatatanController::class, 'index'])->name('catatan.index');
+    Route::get('/catatan/tabel', [GuruCatatanController::class, 'table'])->name('catatan.table');
+    Route::post('/catatan', [GuruCatatanController::class, 'store'])->name('catatan.store');
+    Route::get('/pengumuman', [GuruPengumumanController::class, 'index'])->name('pengumuman.index');
+    Route::get('/pengumuman/{pengumuman}', [GuruPengumumanController::class, 'show'])->name('pengumuman.show');
+});
+
+Route::middleware(['auth', 'role:guru_kelas'])->prefix('guru')->name('guru.')->group(function () {
+    Route::get('/rapor', [GuruRaporController::class, 'index'])->name('rapor.index');
+    Route::get('/rapor/{rombel}', [GuruRaporController::class, 'rombel'])->name('rapor.rombel');
+    Route::get('/rapor/{rombel}/siswa/{siswa}', [GuruRaporController::class, 'show'])->name('rapor.show');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/p5', [GuruRaporController::class, 'showP5'])->name('rapor.show-p5');
+    Route::post('/rapor/{rombel}/finalisasi', [GuruRaporController::class, 'finalisasi'])->name('rapor.finalisasi');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/unduh', [GuruRaporController::class, 'unduh'])->name('rapor.unduh');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/unduh-p5', [GuruRaporController::class, 'unduhP5'])->name('rapor.unduh-p5');
+    Route::get('/rapor/{rombel}/unduh', [GuruRaporController::class, 'unduhRombel'])->name('rapor.unduh-rombel');
+});
+
+Route::middleware(['auth', 'role:guru_kelas'])->prefix('guru')->name('guru.')->group(function () {
+    Route::get('/kenaikan', [GuruKenaikanController::class, 'index'])->name('kenaikan.index');
+    Route::get('/kenaikan/{rombel}', [GuruKenaikanController::class, 'sidang'])->name('kenaikan.sidang');
 });
 
 Route::middleware('auth')->group(function () {
@@ -165,9 +208,61 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/nilai', [AdminNilaiController::class, 'index'])->name('nilai.index');
     Route::get('/nilai/tabel', [AdminNilaiController::class, 'table'])->name('nilai.table');
     Route::get('/nilai/tp-options', [AdminNilaiController::class, 'tpOptions'])->name('nilai.tp-options');
-    Route::post('/nilai', [AdminNilaiController::class, 'store'])->name('nilai.store');
-    Route::post('/nilai/isi-cepat', [AdminNilaiController::class, 'isiCepat'])->name('nilai.isi-cepat');
-    Route::post('/nilai/deskripsi', [AdminNilaiController::class, 'deskripsi'])->name('nilai.deskripsi');
+
+    Route::get('/p5', [AdminProjekP5Controller::class, 'index'])->name('p5.index');
+    Route::get('/p5/create', [AdminProjekP5Controller::class, 'create'])->name('p5.create');
+    Route::post('/p5', [AdminProjekP5Controller::class, 'store'])->name('p5.store');
+    Route::get('/p5/{projek}/edit', [AdminProjekP5Controller::class, 'edit'])->name('p5.edit');
+    Route::put('/p5/{projek}', [AdminProjekP5Controller::class, 'update'])->name('p5.update');
+    Route::delete('/p5/{projek}', [AdminProjekP5Controller::class, 'destroy'])->name('p5.destroy');
+    Route::get('/p5-nilai', [AdminPantauController::class, 'p5'])->name('p5-nilai.index');
+    Route::get('/p5-nilai/tabel', [AdminPantauController::class, 'p5Tabel'])->name('p5-nilai.table');
+
+    Route::get('/ekskul', [AdminEkskulController::class, 'index'])->name('ekskul.index');
+    Route::get('/ekskul/create', [AdminEkskulController::class, 'create'])->name('ekskul.create');
+    Route::post('/ekskul', [AdminEkskulController::class, 'store'])->name('ekskul.store');
+    Route::get('/ekskul/{ekskul}/edit', [AdminEkskulController::class, 'edit'])->name('ekskul.edit');
+    Route::put('/ekskul/{ekskul}', [AdminEkskulController::class, 'update'])->name('ekskul.update');
+    Route::delete('/ekskul/{ekskul}', [AdminEkskulController::class, 'destroy'])->name('ekskul.destroy');
+    Route::get('/ekskul-nilai', [AdminPantauController::class, 'ekskul'])->name('ekskul-nilai.index');
+    Route::get('/ekskul-nilai/tabel', [AdminPantauController::class, 'ekskulTabel'])->name('ekskul-nilai.table');
+
+    Route::get('/catatan', [AdminPantauController::class, 'catatan'])->name('catatan.index');
+    Route::get('/catatan/tabel', [AdminPantauController::class, 'catatanTabel'])->name('catatan.table');
+
+    Route::get('/rapor', [AdminRaporController::class, 'index'])->name('rapor.index');
+    Route::get('/rapor/{rombel}', [AdminRaporController::class, 'rombel'])->name('rapor.rombel');
+    Route::get('/rapor/{rombel}/siswa/{siswa}', [AdminRaporController::class, 'show'])->name('rapor.show');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/p5', [AdminRaporController::class, 'showP5'])->name('rapor.show-p5');
+    Route::post('/rapor/{rombel}/buka', [AdminRaporController::class, 'buka'])->name('rapor.buka');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/unduh', [AdminRaporController::class, 'unduh'])->name('rapor.unduh');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/unduh-p5', [AdminRaporController::class, 'unduhP5'])->name('rapor.unduh-p5');
+    Route::get('/rapor/{rombel}/unduh', [AdminRaporController::class, 'unduhRombel'])->name('rapor.unduh-rombel');
+
+    Route::get('/kenaikan', [AdminKenaikanController::class, 'index'])->name('kenaikan.index');
+    Route::get('/kenaikan/{rombel}', [AdminKenaikanController::class, 'sidang'])->name('kenaikan.sidang');
+    Route::post('/kenaikan/{rombel}/eksekusi', [AdminKenaikanController::class, 'eksekusi'])->name('kenaikan.eksekusi');
+
+    Route::get('/pengumuman', [AdminPengumumanController::class, 'index'])->name('pengumuman.index');
+    Route::get('/pengumuman/create', [AdminPengumumanController::class, 'create'])->name('pengumuman.create');
+    Route::post('/pengumuman', [AdminPengumumanController::class, 'store'])->name('pengumuman.store');
+    Route::get('/pengumuman/{pengumuman}/edit', [AdminPengumumanController::class, 'edit'])->name('pengumuman.edit');
+    Route::put('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'update'])->name('pengumuman.update');
+    Route::delete('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'destroy'])->name('pengumuman.destroy');
+});
+
+Route::middleware(['auth', 'role:orang_tua'])->prefix('orang-tua')->name('orang-tua.')->group(function () {
+    Route::get('/', [OrtuPortalController::class, 'beranda'])->name('beranda');
+    Route::get('/nilai', [OrtuPortalController::class, 'nilai'])->name('nilai.index');
+    Route::get('/kehadiran', [OrtuPortalController::class, 'kehadiran'])->name('kehadiran.index');
+    Route::get('/buku-rapor', [OrtuPortalController::class, 'bukuRapor'])->name('buku-rapor.index');
+    Route::get('/rapor', [OrtuRaporController::class, 'index'])->name('rapor.index');
+    Route::get('/rapor/{siswa}', [OrtuRaporController::class, 'show'])->name('rapor.show');
+    Route::get('/rapor/{siswa}/p5', [OrtuRaporController::class, 'showP5'])->name('rapor.show-p5');
+    Route::get('/rapor/{siswa}/unduh', [OrtuRaporController::class, 'unduh'])->name('rapor.unduh');
+    Route::get('/rapor/{siswa}/unduh-p5', [OrtuRaporController::class, 'unduhP5'])->name('rapor.unduh-p5');
+    Route::get('/pengumuman', [OrtuPengumumanController::class, 'index'])->name('pengumuman.index');
+    Route::get('/pengumuman/{pengumuman}', [OrtuPengumumanController::class, 'show'])->name('pengumuman.show');
 });
 
 require __DIR__.'/auth.php';
