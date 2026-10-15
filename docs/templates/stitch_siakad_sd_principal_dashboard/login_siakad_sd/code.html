@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_blank" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{min-height:100%;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-fixed": "#d6e3ff", "on-primary": "#ffffff", "tertiary-fixed-dim": "#ffb68c", "outline-variant": "#c1c6d5", "on-primary-fixed": "#001b3e", "surface-container-highest": "#e0e2eb", "primary-container": "#1275e2", "surface-container": "#ebedf7", "on-secondary-fixed-variant": "#2d476f", "on-primary-container": "#000512", "inverse-on-surface": "#eef0fa", "on-secondary-container": "#3f5881", "secondary": "#465f88", "surface-dim": "#d7dae3", "on-surface-variant": "#414753", "error": "#ba1a1a", "inverse-primary": "#aac7ff", "surface-tint": "#005db8", "surface-bright": "#f9f9ff", "on-tertiary-container": "#0d0300", "tertiary": "#9a4600", "on-surface": "#181c22", "tertiary-container": "#c05900", "on-error-container": "#93000a", "on-tertiary-fixed": "#321200", "on-background": "#181c22", "secondary-fixed-dim": "#aec7f7", "on-tertiary-fixed-variant": "#763400", "tertiary-fixed": "#ffdbc9", "error-container": "#ffdad6", "outline": "#717785", "surface-container-lowest": "#ffffff", "on-secondary-fixed": "#001b3d", "primary-fixed-dim": "#aac7ff", "inverse-surface": "#2d3037", "on-tertiary": "#ffffff", "on-error": "#ffffff", "surface": "#f9f9ff", "on-primary-fixed-variant": "#00458d", "background": "#f9f9ff", "surface-container-high": "#e6e8f1", "primary-fixed": "#d6e3ff", "primary": "#005cb8", "on-secondary": "#ffffff", "secondary-container": "#b6d0ff", "surface-variant": "#e0e2eb", "surface-container-low": "#f1f3fc" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1.5rem", "gutter": "1rem", "space-md": "1rem", "space-lg": "1.5rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-xl": "2rem" }, "fontFamily": { "headline-lg": ["Inter"], "body-md": ["Inter"], "label-md": ["Inter"] }, "fontSize": { "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }], "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }] } } } }</script></head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-full selection:bg-primary-fixed selection:text-on-primary-fixed"><main class="flex-1 flex flex-col relative w-full bg-surface pt-safe pb-safe"><div class="flex flex-col w-full px-margin pb-space-lg">
+<div class="w-full max-w-sm mx-auto flex flex-col pt-space-sm pb-space-md">
+<!-- Top Identity Branding -->
+<div class="flex flex-col items-center text-center mb-space-lg">
+<div class="relative flex items-center justify-center w-16 h-16 rounded-full bg-primary-fixed text-primary shadow-sm mb-space-sm">
+<span class="material-symbols-outlined text-4xl text-primary" style="font-variation-settings: 'FILL' 1;">school</span>
+<div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-sm text-tertiary font-bold" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-md text-xs font-semibold uppercase tracking-wider">Portal Resmi</span>
+</div>
+<h2 class="font-headline-lg text-xl font-bold text-on-surface">SIAKAD SD</h2>
+<p class="font-label-md text-on-surface-variant text-xs">SD Negeri 01 Harapan Bangsa</p>
+</div>
+<!-- Main Card Container -->
+<div class="bg-surface-container-lowest rounded-xl shadow-md p-6 sm:p-7 flex flex-col">
+<div class="mb-space-lg">
+<h1 class="font-headline-lg text-2xl font-bold text-on-surface">Masuk</h1>
+<p class="font-body-md text-on-surface-variant text-sm mt-0.5">Gunakan akun dari sekolah</p>
+</div>
+<!-- Login Form -->
+<form class="flex flex-col space-y-4" id="siakadLoginForm" onsubmit="event.preventDefault(); handleLogin();">
+<!-- Username/Email Field -->
+<div class="flex flex-col">
+<label class="font-label-md text-xs font-semibold text-on-surface mb-1.5" for="identifier">
+            Username atau Email
+          </label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-outline text-xl pointer-events-none transition-colors" id="identifierIcon">
+              badge
+            </span>
+<input autocomplete="username" class="w-full bg-surface-container-low text-on-surface font-body-md text-sm rounded-lg pl-10 pr-3.5 py-3 placeholder:text-outline/70 focus:outline-none focus:bg-surface-container focus:text-on-surface transition-all" id="identifier" name="identifier" placeholder="Contoh: guru.wali@sdn01.sch.id atau NIP/NIS" required="" type="text"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col">
+<label class="font-label-md text-xs font-semibold text-on-surface mb-1.5" for="password">
+            Password
+          </label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-outline text-xl pointer-events-none transition-colors" id="passwordIcon">
+              lock
+            </span>
+<input autocomplete="current-password" class="w-full bg-surface-container-low text-on-surface font-body-md text-sm rounded-lg pl-10 pr-12 py-3 placeholder:text-outline/70 focus:outline-none focus:bg-surface-container focus:text-on-surface tracking-wider transition-all" id="password" name="password" placeholder="••••••••••••" required="" type="password"/>
+<button aria-label="Tampilkan atau sembunyikan password" class="absolute right-2 p-1.5 rounded-full text-outline hover:text-on-surface-variant active:scale-95 transition-all flex items-center justify-center" id="togglePasswordBtn" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-xl" id="eyeIcon">visibility_off</span>
+</button>
+</div>
+</div>
+<!-- Remember Me Checkbox -->
+<div class="flex items-center justify-between pt-1">
+<label class="flex items-center gap-2.5 cursor-pointer select-none group">
+<div class="relative flex items-center justify-center">
+<input class="peer sr-only" id="rememberMe" name="rememberMe" type="checkbox"/>
+<div class="w-5 h-5 rounded bg-surface-container-highest peer-checked:bg-primary transition-all flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-on-primary text-base opacity-0 peer-checked:opacity-100 font-bold transition-opacity">
+                  check
+                </span>
+</div>
+</div>
+<span class="font-label-md text-xs text-on-surface-variant group-hover:text-on-surface transition-colors">
+              Ingat saya
+            </span>
+</label>
+<span class="inline-flex items-center gap-1 text-[11px] font-label-md text-outline">
+<span class="material-symbols-outlined text-xs">shield</span>
+            Aman &amp; Terenkripsi
+          </span>
+</div>
+<!-- Submit Button -->
+<div class="pt-2">
+<button class="w-full bg-primary-container text-on-primary font-label-md font-semibold py-3.5 px-4 rounded-full shadow-md shadow-primary/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 hover:opacity-95" id="loginSubmitBtn" type="submit">
+<span id="buttonText">Masuk</span>
+<span class="material-symbols-outlined text-lg" id="buttonIcon">arrow_forward</span>
+</button>
+</div>
+</form>
+<!-- Support / TU Helpline -->
+<div class="mt-space-lg pt-space-md border-0 bg-surface-container-low/60 rounded-xl p-3 flex flex-col items-center text-center">
+<p class="font-body-md text-xs text-on-surface-variant">
+          Lupa password? Hubungi Admin/TU sekolah.
+        </p>
+<a class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm text-primary font-label-md text-xs active:bg-surface-container transition-colors" href="tel:0217890123">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">call</span>
+<span>Bantuan Tata Usaha (021) 7890-123</span>
+</a>
+</div>
+</div>
+<!-- Campus / Educational Context Card -->
+<div class="mt-space-md bg-surface-container-low rounded-xl p-3.5 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-2xl">campaign</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-xs font-semibold text-on-surface truncate">Tahun Ajaran 2025/2026</span>
+<span class="font-body-md text-[11px] text-on-surface-variant truncate">Penilaian Tengah Semester Genap aktif</span>
+</div>
+</div>
+<!-- Footer -->
+<div class="mt-space-xl text-center px-4">
+<p class="font-label-md text-[11px] text-outline leading-relaxed">
+        © 2026 SDN 01 Harapan Bangsa<br/>
+        Sistem Informasi Akademik Terpadu
+      </p>
+</div>
+</div>
+</div>
+<script>
+  function togglePasswordVisibility() {
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+    
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      passwordInput.classList.remove('tracking-wider');
+      eyeIcon.textContent = 'visibility';
+    } else {
+      passwordInput.type = 'password';
+      passwordInput.classList.add('tracking-wider');
+      eyeIcon.textContent = 'visibility_off';
+    }
+  }
+
+  function handleLogin() {
+    const btn = document.getElementById('loginSubmitBtn');
+    const text = document.getElementById('buttonText');
+    const icon = document.getElementById('buttonIcon');
+    
+    // Quick micro-interaction delight feedback
+    text.textContent = 'Memverifikasi...';
+    icon.textContent = 'sync';
+    icon.classList.add('animate-spin');
+    btn.disabled = true;
+
+    setTimeout(() => {
+      text.textContent = 'Berhasil';
+      icon.textContent = 'done';
+      icon.classList.remove('animate-spin');
+      btn.classList.remove('bg-primary-container');
+      btn.classList.add('bg-secondary');
+      
+      setTimeout(() => {
+        text.textContent = 'Masuk';
+        icon.textContent = 'arrow_forward';
+        btn.classList.remove('bg-secondary');
+        btn.classList.add('bg-primary-container');
+        btn.disabled = false;
+      }, 1500);
+    }, 900);
+  }
+</script></main></body></html>

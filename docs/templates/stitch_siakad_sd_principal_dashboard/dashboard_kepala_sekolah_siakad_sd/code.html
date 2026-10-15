@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'on-background': '#181c22', 'surface-dim': '#d7dae3', 'error': '#ba1a1a', 'surface-container-low': '#f1f3fc', 'secondary-fixed': '#d6e3ff', 'secondary': '#465f88', 'on-secondary-fixed-variant': '#2d476f', 'inverse-on-surface': '#eef0fa', 'secondary-container': '#b6d0ff', 'on-error-container': '#93000a', 'on-primary-fixed-variant': '#00458d', 'outline': '#717785', 'on-secondary-container': '#3f5881', 'on-secondary-fixed': '#001b3d', 'primary-fixed': '#d6e3ff', 'on-tertiary-fixed': '#321200', 'tertiary-fixed': '#ffdbc9', 'surface-tint': '#005db8', 'on-primary-container': '#000512', 'surface-container': '#ebedf7', 'error-container': '#ffdad6', 'on-primary-fixed': '#001b3e', 'tertiary': '#9a4600', 'surface-variant': '#e0e2eb', 'background': '#f9f9ff', 'on-tertiary-container': '#0d0300', 'inverse-primary': '#aac7ff', 'secondary-fixed-dim': '#aec7f7', 'surface-bright': '#f9f9ff', 'tertiary-fixed-dim': '#ffb68c', 'primary': '#005cb8', 'primary-fixed-dim': '#aac7ff', 'on-error': '#ffffff', 'surface-container-highest': '#e0e2eb', 'on-tertiary': '#ffffff', 'primary-container': '#1275e2', 'tertiary-container': '#c05900', 'on-surface': '#181c22', 'on-surface-variant': '#414753', 'on-primary': '#ffffff', 'surface-container-high': '#e6e8f1', 'surface-container-lowest': '#ffffff', 'surface': '#f9f9ff', 'on-tertiary-fixed-variant': '#763400', 'inverse-surface': '#2d3037', 'outline-variant': '#c1c6d5', 'on-secondary': '#ffffff' }, borderRadius: { 'DEFAULT': '0.25rem', 'lg': '0.5rem', 'xl': '0.75rem', 'full': '9999px' }, spacing: { 'space-md': '1rem', 'space-sm': '0.5rem', 'margin': '1.5rem', 'space-lg': '1.5rem', 'gutter': '1rem', 'space-xl': '2rem', 'space-xs': '0.25rem' }, fontFamily: { 'label-md': ['Inter'], 'body-md': ['Inter'], 'headline-lg': ['Inter'] }, fontSize: { 'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }], 'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }], 'headline-lg': ['32px', { lineHeight: '40px', fontWeight: '600' }] } } } };</script><style>@layer base { html, body { width: 100vw; margin: 0; padding: 0; } body { overscroll-behavior: none; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-40 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><button aria-label="Menu Utama" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-high transition-colors" onclick="document.getElementById('mobile-drawer').classList.remove('-translate-x-full'); document.getElementById('drawer-backdrop').classList.remove('hidden');" type="button"><span class="material-symbols-outlined text-[24px]">menu</span></button><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-lg text-label-md font-bold tracking-tight text-primary">SIAKAD SD</span><span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold leading-tight">Kepala Sekolah</span></div><span class="text-[11px] text-on-surface-variant font-medium leading-tight">Dashboard</span></div></div><div class="flex items-center gap-space-xs"><button aria-label="Notifikasi" class="relative w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><div class="fixed inset-0 bg-on-background/40 z-50 hidden backdrop-blur-[2px] transition-opacity" id="drawer-backdrop" onclick="document.getElementById('mobile-drawer').classList.add('-translate-x-full'); this.classList.add('hidden');"></div><aside class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-surface-container-lowest z-50 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col shadow-[0_4px_24px_rgba(0,0,0,0.12)] pt-safe pb-safe" id="mobile-drawer"><div class="p-gutter flex items-center justify-between bg-surface-container-low"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-label-md">SD</div><div><h2 class="font-headline-lg text-label-md font-bold text-on-surface">SIAKAD SD</h2><p class="text-[11px] text-on-surface-variant">SDN Percobaan 01</p></div></div><button class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface" onclick="document.getElementById('mobile-drawer').classList.add('-translate-x-full'); document.getElementById('drawer-backdrop').classList.add('hidden');" type="button"><span class="material-symbols-outlined text-[20px]">close</span></button></div><div class="p-space-sm"><div class="p-space-md rounded-xl bg-on-secondary-fixed text-surface flex items-start gap-space-sm shadow-[0_2px_8px_rgba(0,27,61,0.2)]"><span class="material-symbols-outlined text-secondary-container text-[20px] mt-0.5">alarm</span><div><p class="font-label-md text-[13px] font-semibold text-secondary-fixed">Batas absensi hari ini</p><p class="text-[12px] text-inverse-on-surface font-bold">Pukul 13:00 WIB</p></div></div></div><nav class="flex-1 overflow-y-auto px-space-sm py-space-xs flex flex-col gap-1"><a class="flex items-center gap-space-md px-space-md py-3 rounded-lg bg-primary-fixed text-on-primary-fixed font-semibold" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="text-label-md">Dashboard</span></a><div class="mt-space-xs px-space-md py-1 text-[11px] font-semibold tracking-wider text-outline uppercase">Akademik</div><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" data-path="rombel" href="#"><span class="material-symbols-outlined text-[20px]">groups</span><span class="text-label-md">Rombel</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" data-path="jadwal" href="#"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span class="text-label-md">Jadwal</span></a><div class="mt-space-xs px-space-md py-1 text-[11px] font-semibold tracking-wider text-outline uppercase">Operasional</div><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" data-path="absensi" href="#"><span class="material-symbols-outlined text-[20px]">fact_check</span><span class="text-label-md">Absensi</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" data-path="penilaian" href="#"><span class="material-symbols-outlined text-[20px]">grading</span><span class="text-label-md">Penilaian &amp; Rapor</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" data-path="ppdb" href="#"><span class="material-symbols-outlined text-[20px]">how_to_reg</span><span class="text-label-md">PPDB</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" data-path="laporan" href="#"><span class="material-symbols-outlined text-[20px]">analytics</span><span class="text-label-md">Laporan</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" data-path="pengumuman" href="#"><span class="material-symbols-outlined text-[20px]">campaign</span><span class="text-label-md">Pengumuman</span></a></nav><div class="p-space-sm bg-surface-container-low flex flex-col gap-1"><a class="flex items-center gap-space-md px-space-md py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="pengaturan" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="text-label-md">Pengaturan</span></a><a class="flex items-center gap-space-md px-space-md py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="bantuan" href="#"><span class="material-symbols-outlined text-[20px]">help</span><span class="text-label-md">Bantuan</span></a></div></aside><main class="flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Sub-Header & Period Switcher -->
+<section class="px-gutter pt-space-md pb-space-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between gap-space-sm">
+<div class="min-w-0">
+<h1 class="font-headline-lg text-body-md font-bold text-on-surface tracking-tight truncate">Ringkasan Eksekutif</h1>
+<div class="flex items-center gap-1.5 mt-0.5">
+<button class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[12px] font-semibold" type="button">
+<span>Semester Ganjil 2026/2027</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+</div>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-on-primary text-label-md font-label-md font-medium shadow-sm active:scale-95 transition-transform shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Ekspor</span>
+</button>
+</div>
+<!-- Quick School Context Banner -->
+<div class="p-3 rounded-xl bg-on-secondary-fixed text-surface flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-secondary-container text-[20px] shrink-0">schedule</span>
+<div class="min-w-0">
+<p class="text-[12px] text-secondary-fixed font-medium leading-none">Batas Rekap Absensi Hari Ini</p>
+<p class="text-[13px] font-semibold text-inverse-on-surface mt-0.5 truncate">Pukul 13:00 WIB (Sisa 1j 45m)</p>
+</div>
+</div>
+<span class="px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded bg-secondary text-surface shrink-0">Aktif</span>
+</div>
+</section>
+<!-- Quick Shortcut Menu Chips -->
+<section class="px-gutter py-space-xs overflow-x-auto">
+<div class="flex items-center gap-2 min-w-max pb-1">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface text-[12px] font-medium hover:bg-secondary-fixed transition-colors" data-path="rombel" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">groups</span>
+<span>Rombel &amp; Jadwal</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface text-[12px] font-medium hover:bg-secondary-fixed transition-colors" data-path="penilaian" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">auto_stories</span>
+<span>Leger Nilai</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface text-[12px] font-medium hover:bg-secondary-fixed transition-colors" data-path="ppdb" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">how_to_reg</span>
+<span>PPDB Online</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface text-[12px] font-medium hover:bg-secondary-fixed transition-colors" data-path="laporan" href="#">
+<span class="material-symbols-outlined text-[16px] text-primary">summarize</span>
+<span>Rapor Mutu</span>
+</a>
+</div>
+</section>
+<!-- Key Performance Indicators (2x2 Mobile Grid) -->
+<section class="px-gutter py-space-sm">
+<div class="grid grid-cols-2 gap-2.5">
+<!-- KPI 1 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<span class="inline-flex items-center text-[10px] font-semibold text-secondary px-1.5 py-0.5 rounded-full bg-secondary-fixed">
+            +1.2%
+          </span>
+</div>
+<div class="mt-3">
+<p class="text-[12px] text-on-surface-variant font-medium leading-none">Kehadiran Hari Ini</p>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="text-[22px] font-bold text-on-surface leading-tight">96,4%</span>
+</div>
+<p class="text-[10px] text-on-surface-variant mt-0.5">511 dari 530 siswa</p>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</div>
+<span class="inline-flex items-center text-[10px] font-semibold text-secondary px-1.5 py-0.5 rounded-full bg-secondary-fixed">
+            +0.8
+          </span>
+</div>
+<div class="mt-3">
+<p class="text-[12px] text-on-surface-variant font-medium leading-none">Rata-rata Nilai</p>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="text-[22px] font-bold text-on-surface leading-tight">82,7</span>
+<span class="text-[10px] text-on-surface-variant">/100</span>
+</div>
+<p class="text-[10px] text-on-surface-variant mt-0.5">Seluruh jenjang I-VI</p>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">assignment_ind</span>
+</div>
+<span class="inline-flex items-center text-[10px] font-semibold text-on-secondary-container px-1.5 py-0.5 rounded-full bg-secondary-container">
+            84,3%
+          </span>
+</div>
+<div class="mt-2.5">
+<p class="text-[12px] text-on-surface-variant font-medium leading-none">Pendaftar PPDB</p>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="text-[22px] font-bold text-on-surface leading-tight">118</span>
+<span class="text-[11px] text-on-surface-variant">/ 140 Kuota</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 84.3%"></div>
+</div>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-8 h-8 rounded-lg bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[18px]">notification_important</span>
+</div>
+<span class="inline-flex items-center text-[10px] font-semibold text-on-error-container px-1.5 py-0.5 rounded-full bg-error-container">
+            +3 Baru
+          </span>
+</div>
+<div class="mt-3">
+<p class="text-[12px] text-on-surface-variant font-medium leading-none">Perlu Perhatian</p>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="text-[22px] font-bold text-error leading-tight">14</span>
+<span class="text-[11px] text-on-surface-variant">Siswa</span>
+</div>
+<p class="text-[10px] text-error font-medium mt-0.5">Alpa &gt; 3 hari / Remedial</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Visual Analytics Section -->
+<section class="px-gutter py-space-sm flex flex-col gap-space-md">
+<!-- Chart 1: Tren Kehadiran Bulanan -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-start justify-between">
+<div>
+<h2 class="font-label-md text-label-md font-semibold text-on-surface">Tren Kehadiran Bulanan</h2>
+<p class="text-[11px] text-on-surface-variant">Perbandingan thdp semester lalu (%)</p>
+</div>
+<div class="flex items-center gap-2 text-[10px]">
+<span class="flex items-center gap-1 text-on-surface font-medium">
+<span class="w-2.5 h-1 rounded bg-primary inline-block"></span> 26/27
+          </span>
+<span class="flex items-center gap-1 text-on-surface-variant">
+<span class="w-2.5 h-1 border-t border-dashed border-outline inline-block"></span> Lalu
+          </span>
+</div>
+</div>
+<!-- Area Chart SVG -->
+<div class="mt-3 w-full">
+<svg aria-label="Grafik Tren Kehadiran" class="w-full h-28 overflow-visible" viewbox="0 0 320 120">
+<defs>
+<lineargradient id="areaGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#1275e2" stop-opacity="0.32"></stop>
+<stop offset="100%" stop-color="#1275e2" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Grid lines -->
+<line stroke="#ebedf7" stroke-width="1" x1="0" x2="320" y1="20" y2="20"></line>
+<line stroke="#ebedf7" stroke-width="1" x1="0" x2="320" y1="60" y2="60"></line>
+<line stroke="#ebedf7" stroke-width="1" x1="0" x2="320" y1="100" y2="100"></line>
+<!-- Semester Lalu (Dashed) -->
+<path d="M 10,65 C 60,60 110,75 160,55 C 210,40 260,50 310,45" fill="none" stroke="#717785" stroke-dasharray="3,3" stroke-width="1.75"></path>
+<!-- Semester Ini Area & Line -->
+<path d="M 10,50 C 60,42 110,30 160,22 C 210,28 260,15 310,12 L 310,105 L 10,105 Z" fill="url(#areaGradient)"></path>
+<path d="M 10,50 C 60,42 110,30 160,22 C 210,28 260,15 310,12" fill="none" stroke="#005cb8" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Data Points -->
+<circle cx="10" cy="50" fill="#ffffff" r="3" stroke="#005cb8" stroke-width="2"></circle>
+<circle cx="85" cy="38" fill="#ffffff" r="3" stroke="#005cb8" stroke-width="2"></circle>
+<circle cx="160" cy="22" fill="#ffffff" r="3" stroke="#005cb8" stroke-width="2"></circle>
+<circle cx="235" cy="24" fill="#ffffff" r="3" stroke="#005cb8" stroke-width="2"></circle>
+<circle cx="310" cy="12" fill="#005cb8" r="4" stroke="#ffffff" stroke-width="2"></circle>
+</svg>
+<div class="flex justify-between text-[11px] text-on-surface-variant font-medium pt-1 px-1">
+<span>Jul</span>
+<span>Agt</span>
+<span>Sep</span>
+<span>Okt</span>
+<span>Nov</span>
+</div>
+</div>
+<!-- Proyeksi Kenaikan Kelas Baris Kategori -->
+<div class="mt-4 pt-3 bg-surface-container-low rounded-lg p-2.5">
+<p class="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wide mb-2">Proyeksi Kelulusan / Kenaikan</p>
+<div class="grid grid-cols-3 gap-2 text-center">
+<div class="flex flex-col items-center">
+<span class="text-[16px] font-bold text-on-surface leading-tight">212</span>
+<span class="text-[10px] text-on-surface-variant">Pasti Naik</span>
+<div class="w-12 h-1 rounded-full bg-primary mt-1"></div>
+</div>
+<div class="flex flex-col items-center">
+<span class="text-[16px] font-bold text-tertiary leading-tight">31</span>
+<span class="text-[10px] text-on-surface-variant">Pertimbangan</span>
+<div class="w-12 h-1 rounded-full bg-tertiary-container mt-1"></div>
+</div>
+<div class="flex flex-col items-center">
+<span class="text-[16px] font-bold text-error leading-tight">9</span>
+<span class="text-[10px] text-on-surface-variant">Rentan Tinggal</span>
+<div class="w-12 h-1 rounded-full bg-error mt-1"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Chart 2: Nilai per Mapel & Gauge Rombel Selesai Nilai -->
+<div class="grid grid-cols-1 gap-space-sm">
+<!-- Capsule Bar Chart Mapel -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<div>
+<h2 class="font-label-md text-label-md font-semibold text-on-surface">Rata-rata per Mata Pelajaran</h2>
+<p class="text-[11px] text-on-surface-variant">Fase A, B &amp; C (Skala 0-100)</p>
+</div>
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed">KKM 75</span>
+</div>
+<div class="space-y-2">
+<!-- MTK -->
+<div class="flex items-center gap-2">
+<span class="w-20 text-[11px] text-on-surface font-medium truncate">Matematika</span>
+<div class="flex-1 bg-surface-container-high h-3 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 79%"></div>
+</div>
+<span class="w-7 text-right text-[11px] font-semibold text-on-surface">79</span>
+</div>
+<!-- B. Indo (Highlighted) -->
+<div class="flex items-center gap-2 p-1 -mx-1 rounded-lg bg-primary-fixed/35">
+<span class="w-20 text-[11px] text-primary font-bold truncate">B. Indonesia</span>
+<div class="flex-1 bg-surface-container-high h-3 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 88%"></div>
+</div>
+<span class="w-7 text-right text-[11px] font-bold text-primary">88</span>
+</div>
+<!-- IPA -->
+<div class="flex items-center gap-2">
+<span class="w-20 text-[11px] text-on-surface font-medium truncate">IPAS</span>
+<div class="flex-1 bg-surface-container-high h-3 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 82%"></div>
+</div>
+<span class="w-7 text-right text-[11px] font-semibold text-on-surface">82</span>
+</div>
+<!-- PPKn -->
+<div class="flex items-center gap-2">
+<span class="w-20 text-[11px] text-on-surface font-medium truncate">Pendidikan Pancasila</span>
+<div class="flex-1 bg-surface-container-high h-3 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 85%"></div>
+</div>
+<span class="w-7 text-right text-[11px] font-semibold text-on-surface">85</span>
+</div>
+<!-- PJOK -->
+<div class="flex items-center gap-2">
+<span class="w-20 text-[11px] text-on-surface font-medium truncate">PJOK</span>
+<div class="flex-1 bg-surface-container-high h-3 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 84%"></div>
+</div>
+<span class="w-7 text-right text-[11px] font-semibold text-on-surface">84</span>
+</div>
+<!-- Seni Budaya -->
+<div class="flex items-center gap-2">
+<span class="w-20 text-[11px] text-on-surface font-medium truncate">Seni &amp; Prakarya</span>
+<div class="flex-1 bg-surface-container-high h-3 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 86%"></div>
+</div>
+<span class="w-7 text-right text-[11px] font-semibold text-on-surface">86</span>
+</div>
+</div>
+</div>
+<!-- Semicircle Gauge Rombel Selesai Nilai -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex items-center justify-between">
+<div class="flex-1 pr-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h3 class="font-label-md text-[13px] font-semibold text-on-surface">Progres Input Rapor</h3>
+</div>
+<p class="text-[12px] text-on-surface-variant mt-1 leading-snug">
+<span class="font-bold text-on-surface">18 dari 23</span> Rombel selesai rekapitulasi nilai akhir.
+          </p>
+<div class="flex items-center gap-1.5 mt-2">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[10px] font-medium">5 Kelas Tertunda</span>
+<a class="text-[11px] font-semibold text-primary inline-flex items-center" data-path="penilaian" href="#">
+              Lihat Detail <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</a>
+</div>
+</div>
+<!-- Compact Circular Progress -->
+<div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+<svg class="w-20 h-20 transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="78, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<div class="absolute flex flex-col items-center">
+<span class="text-[15px] font-bold text-on-surface leading-none">78%</span>
+<span class="text-[8px] text-on-surface-variant uppercase tracking-tighter">Selesai</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section: Siswa Perlu Perhatian (List View) -->
+<section class="px-gutter py-space-sm">
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center justify-between pb-2">
+<div>
+<h2 class="font-label-md text-label-md font-semibold text-on-surface">Siswa Perlu Perhatian</h2>
+<p class="text-[11px] text-on-surface-variant">Prioritas pembinaan &amp; kehadiran</p>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+</button>
+</div>
+<div class="divide-y divide-transparent space-y-2 mt-1">
+<!-- Student 1 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<p class="text-[13px] font-semibold text-on-surface truncate">Ahmad Dani Pratama</p>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-medium bg-surface-container-highest text-on-surface-variant">4A</span>
+</div>
+<p class="text-[11px] text-error font-medium mt-0.5">Alpa: 5 Hari (Minggu ini)</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-error-container text-on-error-container">
+              Panggilan Ortu
+            </span>
+<button class="text-primary text-[12px] font-semibold hover:underline" onclick="alert('Membuka profil Ahmad Dani')" type="button">
+              Lihat
+            </button>
+</div>
+</div>
+<!-- Student 2 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<p class="text-[13px] font-semibold text-on-surface truncate">Siti Nurhaliza</p>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-medium bg-surface-container-highest text-on-surface-variant">5B</span>
+</div>
+<p class="text-[11px] text-tertiary font-medium mt-0.5">Remedial: 3 Mata Pelajaran</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed">
+              Konseling Wali
+            </span>
+<button class="text-primary text-[12px] font-semibold hover:underline" onclick="alert('Membuka profil Siti Nurhaliza')" type="button">
+              Lihat
+            </button>
+</div>
+</div>
+<!-- Student 3 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<p class="text-[13px] font-semibold text-on-surface truncate">Budi Pratama Wijaya</p>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-medium bg-surface-container-highest text-on-surface-variant">2C</span>
+</div>
+<p class="text-[11px] text-error font-medium mt-0.5">Alpa: 4 Hari Sakit tanpa Surat</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed">
+              Tindak Lanjut
+            </span>
+<button class="text-primary text-[12px] font-semibold hover:underline" onclick="alert('Membuka profil Budi Pratama')" type="button">
+              Lihat
+            </button>
+</div>
+</div>
+<!-- Student 4 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<p class="text-[13px] font-semibold text-on-surface truncate">Dewi Sartika Putri</p>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-medium bg-surface-container-highest text-on-surface-variant">6A</span>
+</div>
+<p class="text-[11px] text-tertiary font-medium mt-0.5">Nilai Matematika di bawah KKM</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed">
+              Bimbel Khusus
+            </span>
+<button class="text-primary text-[12px] font-semibold hover:underline" onclick="alert('Membuka profil Dewi Sartika')" type="button">
+              Lihat
+            </button>
+</div>
+</div>
+</div>
+<div class="mt-3 text-center">
+<a class="inline-flex items-center justify-center gap-1 text-[12px] font-semibold text-primary py-1" data-path="absensi" href="#">
+<span>Tampilkan 10 Siswa Lainnya</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</section>
+<!-- Section: Pengumuman Terbaru Sekolah -->
+<section class="px-gutter pt-space-sm pb-space-lg">
+<div class="flex items-center justify-between mb-2.5">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]">campaign</span>
+<h2 class="font-label-md text-label-md font-semibold text-on-surface">Pengumuman &amp; Agenda</h2>
+</div>
+<a class="text-[11px] font-semibold text-primary" data-path="pengumuman" href="#">Lihat Semua</a>
+</div>
+<div class="space-y-2.5">
+<!-- Announcement 1 -->
+<article class="p-3.5 rounded-xl bg-surface-container-low shadow-sm flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary-fixed text-on-primary-fixed">Akademik</span>
+<time class="text-[10px] text-on-surface-variant">12 Nov 2026</time>
+</div>
+<h3 class="text-[13px] font-bold text-on-surface mt-0.5 leading-snug">Rapat Pleno Tengah Semester &amp; Evaluasi Kinerja Guru</h3>
+<p class="text-[11px] text-on-surface-variant line-clamp-2">
+          Dijadwalkan hari Jumat pkl 14:00 WIB di Ruang Guru. Membahas penuntasan capaian pembelajaran dan persiapan rapor asesmen sumatif.
+        </p>
+</article>
+<!-- Announcement 2 -->
+<article class="p-3.5 rounded-xl bg-surface-container-low shadow-sm flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed">Akreditasi</span>
+<time class="text-[10px] text-on-surface-variant">10 Nov 2026</time>
+</div>
+<h3 class="text-[13px] font-bold text-on-surface mt-0.5 leading-snug">Persiapan Visitasi Akreditasi Sekolah SD 2026</h3>
+<p class="text-[11px] text-on-surface-variant line-clamp-2">
+          Verifikasi bukti fisik 8 Standar Nasional Pendidikan (SNP) bersama tim asesor BAN-S/M tahap finalisasi instrumen akreditasi.
+        </p>
+</article>
+<!-- Announcement 3 -->
+<article class="p-3.5 rounded-xl bg-surface-container-low shadow-sm flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed">ANBK</span>
+<time class="text-[10px] text-on-surface-variant">08 Nov 2026</time>
+</div>
+<h3 class="text-[13px] font-bold text-on-surface mt-0.5 leading-snug">Pelaksanaan Simulasi ANBK Gelombang 1 Kelas V</h3>
+<p class="text-[11px] text-on-surface-variant line-clamp-2">
+          Kesiapan lab komputer dan sinkronisasi data Dapodik untuk 30 siswa peserta sampling utama dan 5 siswa cadangan telah 100%.
+        </p>
+</article>
+</div>
+</section>
+</div></main><nav class="fixed bottom-0 w-full z-40 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-space-xs"><a aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 transition-colors text-primary font-semibold" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="text-[11px] font-label-md leading-none">Beranda</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 text-on-surface-variant transition-colors" data-path="absensi" href="#"><span class="material-symbols-outlined text-[22px]">fact_check</span><span class="text-[11px] font-label-md leading-none">Absensi</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 text-on-surface-variant transition-colors" data-path="penilaian" href="#"><span class="material-symbols-outlined text-[22px]">grading</span><span class="text-[11px] font-label-md leading-none">Penilaian</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 text-on-surface-variant transition-colors" data-path="rombel" href="#"><span class="material-symbols-outlined text-[22px]">school</span><span class="text-[11px] font-label-md leading-none">Rombel</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 text-on-surface-variant transition-colors" data-path="laporan" href="#"><span class="material-symbols-outlined text-[22px]">description</span><span class="text-[11px] font-label-md leading-none">Laporan</span></a></div></nav></body></html>

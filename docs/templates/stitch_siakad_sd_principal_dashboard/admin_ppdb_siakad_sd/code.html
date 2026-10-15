@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-secondary": "#ffffff", "secondary-container": "#b6d0ff", "on-error": "#ffffff", "primary": "#005cb8", "outline-variant": "#c1c6d5", "on-error-container": "#93000a", "primary-container": "#1275e2", "surface-bright": "#f9f9ff", "on-surface": "#181c22", "on-primary-fixed-variant": "#00458d", "on-primary": "#ffffff", "secondary": "#465f88", "tertiary-fixed-dim": "#ffb68c", "on-primary-fixed": "#001b3e", "tertiary": "#9a4600", "background": "#f9f9ff", "secondary-fixed": "#d6e3ff", "error-container": "#ffdad6", "on-secondary-fixed-variant": "#2d476f", "on-primary-container": "#000512", "surface-container-lowest": "#ffffff", "primary-fixed": "#d6e3ff", "on-tertiary": "#ffffff", "surface-container-highest": "#e0e2eb", "surface": "#f9f9ff", "on-secondary-container": "#3f5881", "on-secondary-fixed": "#001b3d", "surface-container-high": "#e6e8f1", "surface-variant": "#e0e2eb", "inverse-on-surface": "#eef0fa", "on-background": "#181c22", "error": "#ba1a1a", "surface-container-low": "#f1f3fc", "inverse-surface": "#2d3037", "secondary-fixed-dim": "#aec7f7", "on-surface-variant": "#414753", "tertiary-fixed": "#ffdbc9", "surface-dim": "#d7dae3", "surface-tint": "#005db8", "on-tertiary-fixed-variant": "#763400", "outline": "#717785", "on-tertiary-container": "#0d0300", "inverse-primary": "#aac7ff", "on-tertiary-fixed": "#321200", "surface-container": "#ebedf7", "tertiary-container": "#c05900", "primary-fixed-dim": "#aac7ff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "space-xl": "2rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "margin": "1.5rem", "space-md": "1rem", "gutter": "1rem" }, fontFamily: { "body-md": ["Inter"], "label-md": ["Inter"], "headline-lg": ["Inter"] }, fontSize: { "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }], "label-md": ["14px", { lineHeight: "20px", fontWeight: "500" }], "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "600" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-[11px] leading-[14px] font-semibold uppercase tracking-wider text-primary truncate">SIAKAD SD Admin PPDB</span><h1 class="font-label-md text-label-md font-semibold text-on-surface truncate">Pendaftar</h1></div><div class="flex items-center gap-space-xs"><button aria-label="Notifikasi" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 ml-1"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full px-gutter pb-space-xl">
+<!-- Context Bar & Title Area -->
+<div class="flex flex-col gap-space-xs mt-space-sm mb-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">event_available</span>
+        Tahun Ajaran 2026/2027 • Gelombang 1
+      </span>
+<div class="flex items-center gap-1.5">
+<button aria-label="Muat Ulang" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors active:scale-95" id="refreshBtn">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+</button>
+<button aria-label="Ekspor Data" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors active:scale-95" id="exportBtn">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<h2 class="font-headline-lg text-[22px] leading-[28px] font-semibold text-on-surface tracking-tight">
+        Kelola Pendaftar PPDB
+      </h2>
+<div class="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+        118 / 140 Kuota Terisi (Sisa 22 Kursi)
+      </div>
+</div>
+</div>
+<!-- KPI Cards Grid (2x2) -->
+<div class="grid grid-cols-2 gap-space-sm mb-space-md">
+<!-- Total Pendaftar -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-1">
+<span class="font-label-md text-[12px] leading-tight">Total Pendaftar</span>
+<span class="w-6 h-6 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[16px]">groups</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-lg text-[24px] font-bold text-on-surface">142</span>
+<span class="text-[11px] font-semibold text-primary flex items-center">+12 hari ini</span>
+</div>
+</div>
+<!-- Menunggu Verifikasi -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-1">
+<span class="font-label-md text-[12px] leading-tight">Menunggu Verifikasi</span>
+<span class="w-6 h-6 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">pending_actions</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-lg text-[24px] font-bold text-tertiary">18</span>
+<span class="text-[11px] text-tertiary font-medium">Perlu tindakan</span>
+</div>
+</div>
+<!-- Diterima -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-1">
+<span class="font-label-md text-[12px] leading-tight">Diterima</span>
+<span class="w-6 h-6 rounded-lg bg-secondary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">how_to_reg</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-lg text-[24px] font-bold text-primary">118</span>
+<span class="text-[11px] text-on-surface-variant font-normal">/ 140 kuota</span>
+</div>
+</div>
+<!-- Daftar Ulang -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-1">
+<span class="font-label-md text-[12px] leading-tight">Daftar Ulang</span>
+<span class="w-6 h-6 rounded-lg bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">assignment_turned_in</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-lg text-[24px] font-bold text-on-surface">94</span>
+<span class="text-[11px] text-secondary font-medium">80% masuk</span>
+</div>
+</div>
+</div>
+<!-- Search & Filter Controls -->
+<div class="flex flex-col gap-space-sm mb-space-md">
+<!-- Search Bar & Dropdown -->
+<div class="flex items-center gap-space-xs">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full pl-9 pr-3 py-2 bg-surface-container-lowest rounded-xl text-xs text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-low transition-all" placeholder="Cari nama, No. Registrasi, NIK..." type="text" value="Rayyan"/>
+</div>
+<button class="flex items-center gap-1 px-3 py-2 bg-surface-container-lowest rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors shrink-0">
+<span class="material-symbols-outlined text-[16px] text-secondary">tune</span>
+<span>Zonasi</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+</div>
+<!-- Filter Pills (Scrollable) -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+<button class="px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface shrink-0 hover:bg-surface-container-high transition-colors">
+        Semua (142)
+      </button>
+<button class="px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-on-primary shrink-0 shadow-sm">
+        Diterima (118)
+      </button>
+<button class="px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest text-on-surface-variant shrink-0 hover:bg-surface-container transition-colors">
+        Menunggu Verifikasi (18)
+      </button>
+<button class="px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest text-on-surface-variant shrink-0 hover:bg-surface-container transition-colors">
+        Diverifikasi (24)
+      </button>
+<button class="px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest text-on-surface-variant shrink-0 hover:bg-surface-container transition-colors">
+        Sudah Daftar Ulang (94)
+      </button>
+<button class="px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest text-on-surface-variant shrink-0 hover:bg-surface-container transition-colors">
+        Ditolak (6)
+      </button>
+</div>
+</div>
+<!-- Applicants List -->
+<div class="flex flex-col gap-space-sm mb-space-md">
+<div class="flex items-center justify-between px-1">
+<span class="text-xs font-semibold uppercase tracking-wider text-secondary">Daftar Calon Siswa (118)</span>
+<span class="text-[11px] text-outline">Urutkan: Jarak Terdekat</span>
+</div>
+<!-- Row 1: SELECTED ACTIVE (Rayyan Alfatih) -->
+<div class="relative bg-surface-container-lowest rounded-xl p-space-sm shadow-sm transition-all bg-gradient-to-r from-primary-fixed/20 via-surface-container-lowest to-surface-container-lowest">
+<div class="absolute left-0 top-3 bottom-3 w-1.5 bg-primary rounded-r-full"></div>
+<div class="flex items-start gap-space-sm pl-2">
+<div class="relative w-11 h-11 rounded-full overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Close-up portrait of a cheerful 7-year-old Indonesian schoolboy with a confident smile, wearing a neat white collared polo shirt, clean soft indoor lighting, crisp detail and natural child expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwMDCNxnuuCoJt6Vg-bNTPWm7nzuXkUCvP9TgFH3NqqB64-4UmikNNAaK-bfxcZIc5jPwCiB5FbCVSyadX56jv9POi2eSdwpIE4N5PgRUCXllu95HTJDZ_8f1g_xFhHhZzZsq64NHNuVee4gWqN4ZmPMf1zrC_VfZpuo3o8JkFfwxAJ72NzhOnYqdbYr2rhiItW_APJhbRmkH-uericlLVb_A4-2hTAPGreHzhBoGFKSsml7lziV3eDg"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-0.5">
+<span class="text-[11px] font-mono font-medium text-secondary truncate">PPDB-2026-SD01-0849</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold">
+              Diterima
+            </span>
+</div>
+<p class="font-label-md text-sm font-bold text-on-surface truncate">Rayyan Alfatih Pratama</p>
+<div class="flex items-center gap-2 mt-1 text-[11px] text-on-surface-variant">
+<span class="inline-flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[13px] text-primary">near_me</span>
+              Zonasi • 380m
+            </span>
+<span>•</span>
+<span class="text-primary font-medium">Prioritas 1</span>
+</div>
+</div>
+<button class="self-center p-1 text-primary">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Row 2: Ahmad Dani -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:bg-surface-container-low transition-colors">
+<div class="flex items-start gap-space-sm">
+<div class="relative w-11 h-11 rounded-full overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Charming studio portrait of an Indonesian primary school boy with short neat black hair, gentle smile, natural classroom lighting, modern educational styling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTlbtIj5WNfg6QcAQKSrNocCey-2cMJlUjs6usqzrQR8ozynHBSKPp1q3TTp3p5SXXCtrX8pk7jyxfPQWckrzvE1l9vmp2HxUj5u5LAFXoiEFYxJ4sMXb8eGkwh3kQrvx3LrXct9vpsYHi3H7wlcKtJGZJA_lBnKEzWkBehzbq3eHbj31ZgDyZI5wXszFW5b49dXN50S0EMdKmo_u_1u1nis6aWwAltgze-D2yqiqq50AGinxUKjtUUg"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-0.5">
+<span class="text-[11px] font-mono font-medium text-secondary truncate">PPDB-2026-SD01-0850</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-semibold">
+              Menunggu Verifikasi
+            </span>
+</div>
+<p class="font-label-md text-sm font-semibold text-on-surface truncate">Ahmad Dani Saputra</p>
+<div class="flex items-center gap-2 mt-1 text-[11px] text-on-surface-variant">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-outline">near_me</span>
+              Zonasi • 620m
+            </span>
+<span>•</span>
+<span>Berkas Diunggah</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 3: Siti Nurhaliza -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:bg-surface-container-low transition-colors">
+<div class="flex items-start gap-space-sm">
+<div class="relative w-11 h-11 rounded-full overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Portrait of a young Indonesian elementary school girl wearing clean white hijab, bright cheerful eyes, educational school photo aesthetic with soft neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbBkqRhuWYdB9UZcdOQpJmVpzBFWpY-LYzR2moikB2H_rU-VfabfqGKT4xBuk3NIhUoWH-TIWOSfLyGs1sOxnS0oOjCDWdONw6rAaDbh5r6HmAJ_SX6aEYea0HpivoHRVEqHFCw3NLcI96TtAHGij2j67LAcn1OhexWl6dMPGypabP_HrfwsbUVQNJuyv-cD60VljLeowidh6ZOX60gly8721a9om5kGdUklNMXMeBe-w16MX8KQwjig"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-0.5">
+<span class="text-[11px] font-mono font-medium text-secondary truncate">PPDB-2026-SD01-0852</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-semibold">
+              Daftar Ulang
+            </span>
+</div>
+<p class="font-label-md text-sm font-semibold text-on-surface truncate">Siti Nurhaliza Putri</p>
+<div class="flex items-center gap-2 mt-1 text-[11px] text-on-surface-variant">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-outline">diversity_3</span>
+              Afirmasi (KIP)
+            </span>
+<span>•</span>
+<span class="text-secondary">Kelas 1B</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 4: Budi Pratama -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:bg-surface-container-low transition-colors">
+<div class="flex items-start gap-space-sm">
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-secondary text-sm shrink-0">
+          BP
+        </div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-0.5">
+<span class="text-[11px] font-mono font-medium text-secondary truncate">PPDB-2026-SD01-0858</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-[10px] font-semibold">
+              Ditolak
+            </span>
+</div>
+<p class="font-label-md text-sm font-semibold text-on-surface truncate">Budi Pratama Wijaya</p>
+<div class="flex items-center gap-2 mt-1 text-[11px] text-on-surface-variant">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-error">wrong_location</span>
+              Di Luar Zonasi (3.2 km)
+            </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Detail Drawer / Action Card (Rayyan Alfatih) -->
+<div class="bg-surface-container-low rounded-xl p-space-md mb-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">badge</span>
+<h3 class="font-label-md text-sm font-bold text-on-surface">Detail Pendaftar Terpilih</h3>
+</div>
+<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container-highest text-on-surface">PPDB-2026-SD01-0849</span>
+</div>
+<!-- Mini Profile Summary Grid -->
+<div class="grid grid-cols-2 gap-2 text-xs mb-space-sm">
+<div class="bg-surface-container-lowest p-2.5 rounded-lg">
+<span class="text-[10px] text-outline block">Calon Siswa</span>
+<p class="font-bold text-on-surface truncate">Rayyan Alfatih</p>
+<span class="text-[11px] text-secondary">Usia: 7 Thn 1 Bln</span>
+</div>
+<div class="bg-surface-container-lowest p-2.5 rounded-lg">
+<span class="text-[10px] text-outline block">NIK Calon Siswa</span>
+<p class="font-mono text-on-surface text-[11px] font-semibold truncate">3174091205190001</p>
+<span class="text-[11px] text-primary">Valid Dukcapil</span>
+</div>
+<div class="bg-surface-container-lowest p-2.5 rounded-lg col-span-2">
+<div class="flex items-center justify-between">
+<div>
+<span class="text-[10px] text-outline block">Wali Murid / Orang Tua</span>
+<p class="font-medium text-on-surface">Bambang Pratama</p>
+<span class="text-[11px] text-secondary">0812-3456-7890 (WhatsApp Terhubung)</span>
+</div>
+<span class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Verification Checklist Indicators -->
+<div class="bg-surface-container-lowest p-2.5 rounded-lg mb-space-md">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[11px] font-medium text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">task_alt</span>
+          Status Berkas (3/3 Valid)
+        </span>
+<span class="text-[10px] text-primary font-bold">100% Terpenuhi</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container text-[10px] font-medium text-secondary">✓ KK Asli</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-[10px] font-medium text-secondary">✓ Akta Kelahiran</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-[10px] font-medium text-secondary">✓ Pas Foto</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-2">
+<!-- High Priority Single Action -->
+<button class="w-full py-2.5 px-4 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold shadow-md hover:bg-primary-container active:scale-[0.99] transition-all flex items-center justify-center gap-2" id="openModalBtn">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+        Proses Daftar Ulang
+      </button>
+<!-- Secondary Row Actions -->
+<div class="grid grid-cols-3 gap-2">
+<button class="py-2 px-2 rounded-lg bg-surface-container text-on-surface text-[11px] font-semibold hover:bg-surface-container-high transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]">visibility</span>
+          Berkas
+        </button>
+<button class="py-2 px-2 rounded-lg bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+          Terima
+        </button>
+<button class="py-2 px-2 rounded-lg bg-error-container text-on-error-container text-[11px] font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]">cancel</span>
+          Tolak
+        </button>
+</div>
+</div>
+</div>
+<!-- Confirmation Modal Dialog (Active/Open as specified) -->
+<div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-gutter bg-on-surface/40 backdrop-blur-sm transition-all duration-300" id="registrationModal">
+<div class="w-full max-w-sm bg-surface-container-lowest rounded-2xl shadow-2xl p-space-md flex flex-col gap-space-sm transform transition-all animate-in fade-in zoom-in-95">
+<!-- Modal Header -->
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+</div>
+<div>
+<h3 class="font-label-md text-sm font-bold text-on-surface leading-tight">Konfirmasi Daftar Ulang</h3>
+<span class="text-[11px] text-secondary font-mono">PPDB-2026-SD01-0849</span>
+</div>
+</div>
+<button class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface" id="closeModalIcon">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Student Identification -->
+<div class="p-2.5 rounded-xl bg-surface-container-low flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary font-bold text-xs flex items-center justify-center shrink-0">
+          RA
+        </div>
+<div class="min-w-0 flex-1">
+<p class="text-xs font-bold text-on-surface truncate">Rayyan Alfatih Pratama</p>
+<p class="text-[10px] text-on-surface-variant truncate">Jalur Zonasi • Prioritas Utama (380m)</p>
+</div>
+</div>
+<!-- Automatic Actions Highlight Box -->
+<div class="p-3 rounded-xl bg-surface-container flex flex-col gap-2">
+<span class="text-[10px] font-bold uppercase tracking-wider text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">auto_mode</span>
+          3 Tindakan Otomatis Sistem SIAKAD:
+        </span>
+<!-- Step 1: NIS -->
+<div class="flex items-start gap-2 bg-surface-container-lowest p-2 rounded-lg">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0 mt-0.5">pin</span>
+<div class="text-[11px] leading-tight">
+<span class="font-semibold text-on-surface">Penerbitan NIS Resmi Sekolah:</span>
+<div class="font-mono text-primary font-bold mt-0.5">NIS: 20260408</div>
+</div>
+</div>
+<!-- Step 2: Rombel -->
+<div class="flex items-start gap-2 bg-surface-container-lowest p-2 rounded-lg">
+<span class="material-symbols-outlined text-[16px] text-secondary shrink-0 mt-0.5">meeting_room</span>
+<div class="text-[11px] leading-tight">
+<span class="font-semibold text-on-surface">Penempatan Rombel Kelas:</span>
+<div class="text-on-surface-variant mt-0.5">Kelas 1A <span class="text-[10px] text-outline">(Kapasitas: 25/28)</span></div>
+</div>
+</div>
+<!-- Step 3: Account -->
+<div class="flex items-start gap-2 bg-surface-container-lowest p-2 rounded-lg">
+<span class="material-symbols-outlined text-[16px] text-tertiary shrink-0 mt-0.5">mark_chat_read</span>
+<div class="text-[11px] leading-tight">
+<span class="font-semibold text-on-surface">Akun Wali Murid &amp; WhatsApp:</span>
+<div class="text-on-surface-variant mt-0.5 truncate">User: <code class="text-[10px] text-primary">bambang.p@wali.sd01</code></div>
+<div class="text-[10px] text-outline mt-0.5">Password dikirim ke 0812-3456-7890</div>
+</div>
+</div>
+</div>
+<!-- Action Footer Buttons -->
+<div class="flex items-center gap-2 pt-1">
+<button class="flex-1 py-2 px-3 rounded-xl bg-surface-container text-on-surface font-label-md text-xs font-semibold hover:bg-surface-container-high active:scale-95 transition-all" id="cancelModalBtn">
+          Batal
+        </button>
+<button class="flex-[1.5] py-2 px-3 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold hover:bg-primary-container shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5" id="confirmRegisterBtn">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+          Konfirmasi &amp; Terbitkan
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interactions for modal toggling
+  const modal = document.getElementById('registrationModal');
+  const openBtn = document.getElementById('openModalBtn');
+  const cancelBtn = document.getElementById('cancelModalBtn');
+  const closeIcon = document.getElementById('closeModalIcon');
+  const confirmBtn = document.getElementById('confirmRegisterBtn');
+
+  function openModal() {
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+  }
+
+  function closeModal() {
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  if (openBtn) openBtn.addEventListener('click', openModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+  if (closeIcon) closeIcon.addEventListener('click', closeModal);
+
+  if (confirmBtn) {
+    confirmBtn.addEventListener('click', () => {
+      confirmBtn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">progress_activity</span> Memproses...';
+      setTimeout(() => {
+        alert('Rayyan Alfatih Pratama resmi terdaftar dengan NIS 20260408!');
+        closeModal();
+        confirmBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check_circle</span> Konfirmasi & Terbitkan';
+      }, 700);
+    });
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex items-center justify-around h-16 px-space-xs"><a class="flex flex-col items-center justify-center min-w-[56px] h-11 px-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="font-label-md text-[11px] leading-tight mt-0.5">Dashboard</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] h-11 px-1 transition-colors text-primary font-semibold" data-path="pendaftar" href="#"><span class="material-symbols-outlined text-[22px]">group</span><span class="font-label-md text-[11px] leading-tight mt-0.5">Pendaftar</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-11 px-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="verifikasi" href="#"><span class="material-symbols-outlined text-[22px]">verified</span><span class="font-label-md text-[11px] leading-tight mt-0.5">Verifikasi</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-11 px-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="pengumuman" href="#"><span class="material-symbols-outlined text-[22px]">campaign</span><span class="font-label-md text-[11px] leading-tight mt-0.5">Pengumuman</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-11 px-1 text-on-surface-variant hover:text-on-surface transition-colors" data-path="akun" href="#"><span class="material-symbols-outlined text-[22px]">manage_accounts</span><span class="font-label-md text-[11px] leading-tight mt-0.5">Akun</span></a></div></nav></body></html>
