@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Queries;
+
+use App\Models\Absensi;
+use App\Models\CatatanWali;
+use App\Models\Ekskul;
+use App\Models\Kenaikan;
+use App\Models\Mapel;
+use App\Models\Nilai;
+use App\Models\NilaiEkskul;
+use App\Models\NilaiP5;
+use App\Models\Pengaturan;
+use App\Models\ProjekP5;
+use App\Models\Siswa;
+use App\Models\Tp;
+use Illuminate\Support\Carbon;
+
+/**
+ * Merakit seluruh komponen rapor normatif satu siswa.
+ * Kunci 'keputusan' disiapkan untuk tiket 10 (status naik).
+ */
+class RaporData
+{
+    public function __construct(private AmpuanGuru $ampuan) {}
+
+    public function untuk(Siswa $siswa): array
+    {
+        $siswa->loadMissing(['rombel.tahunAjaran', 'rombel.wali', 'orangTua']);
+        $rombel = $siswa->rombel;
+        $tahun = $rombel->tahunAjaran;
+
+        return [
+            'siswa' => $siswa,
+            'rombel' => $rombel,
+            'tahun' => $tahun,
+            'mapel' => $this->mapel($siswa, $rombel->id),
+            'p5' => $this->p5($siswa, $tahun->id),
+            'ekskul' => $this->ekskul($siswa, $tahun->id),
+            'presensi' => $this->presensi($siswa, $rombel->id, $tahun),
+            'catatan' => CatatanWali::where('siswa_id', $siswa->id)->where('tahun_ajaran_id', $tahun->id)->first()?->teks,
+            'keputusan' => $this->keputusan($siswa, $tahun->id),
+            'pengesahan' => $this->pengesahan($siswa),
+        ];
+    }
+
+    /** @return list<array{mapel: Mapel, nilai: ?int, ambang: ?int, deskripsi: ?string}> */
+    private function mapel(Siswa $siswa, int $rombelId): array
+    {
+        $mapelIds = $this->ampuan->mapelRombelIds($rombelId);
+
+        if ($mapelIds === []) {
+            return [];
+        }
+
+        $mapels = Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get();
+        $tpIds = Tp::whereIn('mapel_id', $mapelIds)->pluck('id');
+        $nilai = Nilai::whereIn('tp_id', $tpIds)->where('siswa_id', $siswa->id)->get()->groupBy('tp_id');
+        $tpPerMapel = Tp::with('kktp')->whereIn('mapel_id', $mapelIds)->orderBy('urutan')->get()->groupBy('mapel_id');
+
+        return $mapels->map(function (Mapel $mapel) use ($nilai, $tpPerMapel) {
+            $sumatif = collect();
+            $ambang = collect();
+            $deskripsi = collect();
+
+            foreach ($tpPerMapel->get($mapel->id, collect()) as $tp) {
+                if ($tp->kktp) {
+                    $ambang->push($tp->kktp->ambang);
+                }
+
+                foreach ($nilai->get($tp->id, collect()) as $row) {
+                    if ($row->sumatif !== null) {
+                        $sumatif->push($row->sumatif);
+                    }
+
+                    if (trim((string) $row->deskripsi) !== '') {
+                        $deskripsi->push(trim((string) $row->deskripsi));
+                    }
+                }
+            }
+
+            return [
+                'mapel' => $mapel,
+                'nilai' => $sumatif->isNotEmpty() ? (int) round($sumatif->avg()) : null,
+                'ambang' => $ambang->isNotEmpty() ? (int) round($ambang->avg()) : null,
+                'deskripsi' => $deskripsi->unique()->values()->join('; ') ?: null,
+            ];
+        })->all();
+    }
+
+    /** @return list<array{projek: ProjekP5, predikat: ?string, deskripsi: ?string}> */
+    private function p5(Siswa $siswa, int $tahunId): array
+    {
+        $projeks = ProjekP5::where('tahun_ajaran_id', $tahunId)->orderBy('id')->get();
+        $nilai = NilaiP5::whereIn('projek_id', $projeks->pluck('id'))->where('siswa_id', $siswa->id)->get()->keyBy('projek_id');
+
+        return $projeks->map(fn (ProjekP5 $projek) => [
+            'projek' => $projek,
+            'predikat' => $nilai->get($projek->id)?->predikat,
+            'deskripsi' => $nilai->get($projek->id)?->deskripsi,
+        ])->all();
+    }
+
+    /** @return list<array{ekskul: Ekskul, predikat: ?string, deskripsi: ?string}> */
+    private function ekskul(Siswa $siswa, int $tahunId): array
+    {
+        $ekskuls = Ekskul::orderByRaw("jenis = 'wajib' desc")->orderBy('nama')->get();
+        $nilai = NilaiEkskul::whereIn('ekskul_id', $ekskuls->pluck('id'))
+            ->where('siswa_id', $siswa->id)
+            ->where('tahun_ajaran_id', $tahunId)
+            ->get()
+            ->keyBy('ekskul_id');
+
+        return $ekskuls->map(fn (Ekskul $ekskul) => [
+            'ekskul' => $ekskul,
+            'predikat' => $nilai->get($ekskul->id)?->predikat,
+            'deskripsi' => $nilai->get($ekskul->id)?->deskripsi,
+        ])->all();
+    }
+
+    /** @return array{hadir: int, izin: int, sakit: int, alpa: int} */
+    private function presensi(Siswa $siswa, int $rombelId, $tahun): array
+    {
+        $hitungan = Absensi::where('rombel_id', $rombelId)
+            ->where('siswa_id', $siswa->id)
+            ->whereBetween('tanggal', [$tahun->tanggal_mulai, $tahun->tanggal_selesai])
+            ->selectRaw('status, COUNT(*) as jumlah')
+            ->groupBy('status')
+            ->pluck('jumlah', 'status');
+
+        return [
+            'hadir' => (int) ($hitungan[Absensi::HADIR] ?? 0),
+            'izin' => (int) ($hitungan[Absensi::IZIN] ?? 0),
+            'sakit' => (int) ($hitungan[Absensi::SAKIT] ?? 0),
+            'alpa' => (int) ($hitungan[Absensi::ALPA] ?? 0),
+        ];
+    }
+
+    private function keputusan(Siswa $siswa, int $tahunId): ?string
+    {
+        $putusan = Kenaikan::with('tujuan')->where('siswa_id', $siswa->id)->where('tahun_ajaran_id', $tahunId)->first();
+
+        if (! $putusan) {
+            return null;
+        }
+
+        return match ($putusan->keputusan) {
+            Kenaikan::NAIK => $putusan->tujuan ? 'Naik ke kelas '.$putusan->tujuan->nama : 'Naik kelas',
+            Kenaikan::TINGGAL => 'Tinggal di kelas '.$siswa->rombel->nama,
+            Kenaikan::LULUS => 'Lulus',
+            Kenaikan::PINDAH => 'Pindah sekolah',
+            Kenaikan::KELUAR => 'Keluar',
+            default => null,
+        };
+    }
+
+    private function pengesahan(Siswa $siswa): array
+    {
+        $sekolah = Pengaturan::current();
+
+        return [
+            'tanggal' => Carbon::now()->locale('id')->isoFormat('D MMMM YYYY'),
+            'sekolah' => $sekolah,
+            'wali' => $siswa->rombel->wali,
+            'kepala' => $sekolah->kepala_sekolah,
+            'ortu' => $siswa->orangTua,
+        ];
+    }
+}

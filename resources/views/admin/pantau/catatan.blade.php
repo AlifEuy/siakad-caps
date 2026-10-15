@@ -1,0 +1,57 @@
+<x-app-layout>
+    <div class="w-full">
+        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+                <h2 class="text-[20px] font-bold text-on-surface">Pantau Catatan Wali</h2>
+            </div>
+
+            <div class="px-6 pb-6">
+                <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                    <div>
+                        <x-input-label for="rombel_id" value="Rombel" />
+                        <select id="rombel_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
+                            @foreach ($rombels as $item)
+                                <option value="{{ $item->id }}" @selected($rombel && $rombel->id === $item->id)>{{ $item->nama }} &middot; {{ $item->tahunAjaran->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div id="hasil-catatan">
+                    @include('pantau._tabel_catatan', ['mode' => 'pantau'])
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var rombel = document.getElementById('rombel_id');
+            var hasil = document.getElementById('hasil-catatan');
+
+            function buildQuery() {
+                var params = new URLSearchParams();
+                if (rombel && rombel.value) params.set('rombel_id', rombel.value);
+                return params.toString();
+            }
+
+            function reload() {
+                fetch('{{ route('admin.catatan.table') }}?' + buildQuery())
+                    .then(function (response) {
+                        if (!response.ok) throw new Error('Gagal memuat data (' + response.status + ')');
+                        return response.text();
+                    })
+                    .then(function (html) {
+                        hasil.innerHTML = html;
+                        history.replaceState(null, '', '{{ route('admin.catatan.index') }}?' + buildQuery());
+                    })
+                    .catch(function () {
+                        hasil.innerHTML = '<p class="text-error text-sm py-8 text-center">Gagal memuat data. Coba lagi.</p>';
+                    });
+            }
+
+            if (rombel) rombel.addEventListener('change', reload);
+        });
+    </script>
+    @endpush
+</x-app-layout>
