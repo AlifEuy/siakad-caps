@@ -8,13 +8,26 @@ use App\Models\Nilai;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\Tp;
+use App\Models\User;
 
 class NilaiGrid
 {
-    public function data(?int $mapelId, ?int $rombelId, ?int $tpId): array
+    public function __construct(private AmpuanGuru $ampuan) {}
+
+    public function data(?int $mapelId, ?int $rombelId, ?int $tpId, ?User $pengampu = null): array
     {
-        $mapels = Mapel::orderBy('nama')->get();
-        $rombels = Rombel::with('tahunAjaran')->orderByDesc('id')->get();
+        $mapelIds = $pengampu ? $this->ampuan->mapelIds($pengampu) : null;
+        $mapels = Mapel::when($mapelIds !== null, fn ($query) => $query->whereIn('id', $mapelIds))
+            ->orderBy('nama')
+            ->get();
+
+        $mapel = $mapels->firstWhere('id', $mapelId) ?? $mapels->first();
+
+        $rombelIds = $pengampu ? ($mapel ? $this->ampuan->rombelIds($pengampu, $mapel->id) : []) : null;
+        $rombels = Rombel::with('tahunAjaran')
+            ->when($rombelIds !== null, fn ($query) => $query->whereIn('id', $rombelIds))
+            ->orderByDesc('id')
+            ->get();
 
         $mapel = $mapels->firstWhere('id', $mapelId) ?? $mapels->first();
         $rombel = $rombels->firstWhere('id', $rombelId) ?? $rombels->first();
@@ -47,9 +60,9 @@ class NilaiGrid
         return compact('mapels', 'rombels', 'mapel', 'rombel', 'tps', 'tp', 'baris', 'keterisian', 'distribusi');
     }
 
-    public function leger(?int $mapelId, ?int $rombelId): array
+    public function leger(?int $mapelId, ?int $rombelId, ?User $pengampu = null): array
     {
-        $data = $this->data($mapelId, $rombelId, null);
+        $data = $this->data($mapelId, $rombelId, null, $pengampu);
 
         $matriks = collect();
         if ($data['rombel'] && $data['tps']->isNotEmpty()) {

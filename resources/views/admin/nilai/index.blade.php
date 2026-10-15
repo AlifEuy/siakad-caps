@@ -4,7 +4,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Penilaian</h2>
                 <div class="flex items-center gap-2 text-sm font-semibold">
-                    <a href="{{ route('admin.nilai.index', ['tab' => 'input'] + request()->only(['mapel_id', 'rombel_id', 'tp_id'])) }}" class="px-4 py-2 rounded-full {{ $tab === 'input' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant' }}">Input Nilai</a>
+                    <a href="{{ route('admin.nilai.index', ['tab' => 'input'] + request()->only(['mapel_id', 'rombel_id', 'tp_id'])) }}" class="px-4 py-2 rounded-full {{ $tab === 'input' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant' }}">Rincian Nilai</a>
                     <a href="{{ route('admin.nilai.index', ['tab' => 'leger'] + request()->only(['mapel_id', 'rombel_id', 'tp_id'])) }}" class="px-4 py-2 rounded-full {{ $tab === 'leger' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant' }}">Leger Formatif</a>
                 </div>
             </div>

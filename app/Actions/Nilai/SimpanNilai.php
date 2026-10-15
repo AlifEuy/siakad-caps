@@ -12,18 +12,41 @@ class SimpanNilai
 {
     public function handle(Tp $tp, Rombel $rombel, array $nilai): void
     {
+        $tp->loadMissing('kktp');
+
         DB::transaction(function () use ($tp, $rombel, $nilai) {
             $ids = Siswa::where('rombel_id', $rombel->id)->pluck('id');
+            $rubrik = $tp->kktp?->only([
+                'perlu_bimbingan', 'cukup', 'baik', 'sangat_baik',
+            ]);
 
             foreach ($ids as $siswaId) {
                 $isi = $nilai[$siswaId] ?? [];
+                $inputDeskripsi = trim((string) ($isi['deskripsi'] ?? ''));
+                $inputDeskripsi = $inputDeskripsi === '' ? null : $inputDeskripsi;
+                $sumatif = $isi['sumatif'] ?? null;
+                $sumatif = $sumatif === '' ? null : $sumatif;
+                $formatif = $isi['formatif'] ?? null;
+                $formatif = $formatif === '' ? null : $formatif;
+
+                $deskripsi = $inputDeskripsi;
+
+                if ($sumatif !== null && $rubrik) {
+                    $otomatis = self::rubrikUntuk((int) $sumatif, $tp->kktp->ambang, $rubrik);
+
+                    if ($deskripsi === null || in_array($deskripsi, $rubrik, true)) {
+                        // Kosong atau masih berupa hasil otomatis lama (mis. "SB")
+                        // ikutkan ke level terbaru agar tidak stale saat sumatif diubah.
+                        $deskripsi = $otomatis;
+                    }
+                }
 
                 Nilai::updateOrCreate(
                     ['tp_id' => $tp->id, 'siswa_id' => $siswaId],
                     [
-                        'formatif' => $isi['formatif'] ?? null,
-                        'sumatif' => $isi['sumatif'] ?? null,
-                        'deskripsi' => $isi['deskripsi'] ?? null,
+                        'formatif' => $formatif,
+                        'sumatif' => $sumatif,
+                        'deskripsi' => $deskripsi,
                     ]
                 );
             }

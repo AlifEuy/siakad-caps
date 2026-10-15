@@ -4,12 +4,19 @@ namespace App\Http\Requests;
 
 use App\Models\Mapel;
 use App\Models\Tp;
+use App\Queries\AmpuanGuru;
+use App\Support\Peran;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class TpRequest extends FormRequest
 {
+    public function __construct(private AmpuanGuru $ampuan)
+    {
+        parent::__construct();
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -41,6 +48,23 @@ class TpRequest extends FormRequest
             'cukup' => ['required', 'string'],
             'baik' => ['required', 'string'],
             'sangat_baik' => ['required', 'string'],
+        ];
+    }
+
+    public function after(): array
+    {
+        return [
+            function ($validator) {
+                $user = $this->user();
+
+                if (! $user || $user->role === Peran::ADMIN) {
+                    return;
+                }
+
+                if (! $this->ampuan->bolehKelolaTp($user, (int) $this->input('mapel_id'))) {
+                    $validator->errors()->add('mapel_id', 'Anda tidak mengampu mapel ini.');
+                }
+            },
         ];
     }
 }

@@ -10,6 +10,9 @@
             </div>
 
             <div class="px-6 pb-6">
+                @if ($mapels->isEmpty())
+                    <p class="rounded-xl bg-surface-container-low px-4 py-3 text-[13px] text-on-surface-variant">Belum ada jadwal mengajar untuk akun ini. Minta admin menugaskan mapel dan rombel di menu Jadwal.</p>
+                @endif
                 <div class="grid sm:grid-cols-3 gap-3 mb-4">
                     <div>
                         <x-input-label for="mapel_id" value="Mata Pelajaran" />

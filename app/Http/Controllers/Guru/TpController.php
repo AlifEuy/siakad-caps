@@ -9,17 +9,22 @@ use App\Http\Requests\TpRequest;
 use App\Models\Cp;
 use App\Models\Mapel;
 use App\Models\Tp;
+use App\Queries\AmpuanGuru;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TpController extends Controller
 {
-    public function index(FilterTpRequest $request): View
+    public function index(FilterTpRequest $request, AmpuanGuru $ampuan): View
     {
+        $mapelIds = $ampuan->mapelIds($request->user());
+
         return view('guru.tp.index', [
-            'mapels' => Mapel::orderBy('nama')->get(),
+            'mapels' => Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get(),
             'dipilih' => $request->input('mapel_id'),
             'tp' => Tp::with(['mapel', 'kktp'])
+                ->whereIn('mapel_id', $mapelIds)
                 ->when($request->input('mapel_id'), fn ($query, $id) => $query->where('mapel_id', $id))
                 ->orderBy('mapel_id')
                 ->orderBy('fase')
@@ -29,10 +34,11 @@ class TpController extends Controller
         ]);
     }
 
-    public function table(FilterTpRequest $request): View
+    public function table(FilterTpRequest $request, AmpuanGuru $ampuan): View
     {
         return view('guru.tp._table', [
             'tp' => Tp::with(['mapel', 'kktp'])
+                ->whereIn('mapel_id', $ampuan->mapelIds($request->user()))
                 ->when($request->input('mapel_id'), fn ($query, $id) => $query->where('mapel_id', $id))
                 ->orderBy('mapel_id')
                 ->orderBy('fase')
@@ -41,10 +47,10 @@ class TpController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request, AmpuanGuru $ampuan): View
     {
         return view('guru.tp.create', [
-            'mapels' => Mapel::orderBy('nama')->get(),
+            'mapels' => Mapel::whereIn('id', $ampuan->mapelIds($request->user()))->orderBy('nama')->get(),
         ]);
     }
 
@@ -55,23 +61,29 @@ class TpController extends Controller
         return redirect()->route('guru.tp.index')->with('status', 'tp-dibuat');
     }
 
-    public function edit(Tp $tp): View
+    public function edit(Request $request, Tp $tp, AmpuanGuru $ampuan): View
     {
+        abort_unless($ampuan->bolehKelolaTp($request->user(), $tp->mapel_id), 403);
+
         return view('guru.tp.edit', [
             'tp' => $tp->load('kktp'),
-            'mapels' => Mapel::orderBy('nama')->get(),
+            'mapels' => Mapel::whereIn('id', $ampuan->mapelIds($request->user()))->orderBy('nama')->get(),
         ]);
     }
 
-    public function update(TpRequest $request, Tp $tp, SimpanTp $simpan): RedirectResponse
+    public function update(TpRequest $request, Tp $tp, SimpanTp $simpan, AmpuanGuru $ampuan): RedirectResponse
     {
+        abort_unless($ampuan->bolehKelolaTp($request->user(), $tp->mapel_id), 403);
+
         $simpan->handle($request->validated(), $tp);
 
         return redirect()->route('guru.tp.index')->with('status', 'tp-diubah');
     }
 
-    public function destroy(Tp $tp): RedirectResponse
+    public function destroy(Request $request, Tp $tp, AmpuanGuru $ampuan): RedirectResponse
     {
+        abort_unless($ampuan->bolehKelolaTp($request->user(), $tp->mapel_id), 403);
+
         $tp->delete();
 
         return redirect()->route('guru.tp.index')->with('status', 'tp-dihapus');

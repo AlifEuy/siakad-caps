@@ -14,6 +14,9 @@
                 </div>
             </div>
             <div id="hasil-tp">
+                @if ($mapels->isEmpty())
+                    <p class="px-6 pb-2 text-[13px] text-on-surface-variant">Belum ada mapel yang diampu. Minta admin menugaskan mapel di menu Jadwal.</p>
+                @endif
                 @include('guru.tp._table')
             </div>
         </div>

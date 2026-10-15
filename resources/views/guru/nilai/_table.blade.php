@@ -74,22 +74,6 @@
                     </div>
                     <button type="submit" class="mt-4 w-full py-2.5 rounded-full bg-primary-container text-on-primary text-sm font-semibold shadow">Simpan Nilai</button>
                 </form>
-
-                <div class="mt-3 grid sm:grid-cols-2 gap-3">
-                    <form method="post" action="{{ route('guru.nilai.isi-cepat') }}" class="flex items-center gap-2 rounded-xl bg-surface-container-low p-3">
-                        @csrf
-                        <input type="hidden" name="tp_id" value="{{ $tp->id }}" class="sinkron-tp">
-                        <input type="hidden" name="rombel_id" value="{{ $rombel->id }}" class="sinkron-rombel">
-                        <input type="number" name="sumatif" min="0" max="100" placeholder="Nilai" required class="block w-20 text-center text-sm border-outline-variant rounded-lg shadow-sm focus:border-primary focus:ring-primary">
-                        <button type="submit" class="flex-1 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface text-[13px] font-semibold">Isi Cepat</button>
-                    </form>
-                    <form method="post" action="{{ route('guru.nilai.deskripsi') }}">
-                        @csrf
-                        <input type="hidden" name="tp_id" value="{{ $tp->id }}" class="sinkron-tp">
-                        <input type="hidden" name="rombel_id" value="{{ $rombel->id }}" class="sinkron-rombel">
-                        <button type="submit" class="w-full py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface text-[13px] font-semibold">Regenerasi Deskripsi</button>
-                    </form>
-                </div>
             </div>
 
             <div class="lg:col-span-2 space-y-4">

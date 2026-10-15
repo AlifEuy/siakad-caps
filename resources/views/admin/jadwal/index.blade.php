@@ -3,13 +3,18 @@
         <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Jadwal Rombel</h2>
-                <form method="get" action="{{ route('admin.jadwal.index') }}">
-                    <select name="rombel_id" onchange="this.form.submit()" class="border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
-                        @foreach ($rombels as $row)
-                            <option value="{{ $row->id }}" @selected($rombel && $rombel->id === $row->id)>{{ $row->nama }} &middot; {{ $row->tahunAjaran->nama }}</option>
-                        @endforeach
-                    </select>
-                </form>
+                <div class="flex items-center gap-3">
+                    <form method="get" action="{{ route('admin.jadwal.index') }}">
+                        <select name="rombel_id" onchange="this.form.submit()" class="border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
+                            @foreach ($rombels as $row)
+                                <option value="{{ $row->id }}" @selected($rombel && $rombel->id === $row->id)>{{ $row->nama }} &middot; {{ $row->tahunAjaran->nama }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                    @if ($rombel)
+                        <a href="{{ route('admin.jadwal.create', ['rombel_id' => $rombel->id]) }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-container shadow-sm transition-colors"><span class="material-symbols-outlined text-[18px]">add</span>Tambah Jadwal</a>
+                    @endif
+                </div>
             </div>
 
             @if (! $rombel)
@@ -26,6 +31,18 @@
                                         <div class="min-w-0 flex-1">
                                             <p class="font-semibold text-on-surface text-[14px]">{{ $sel->label() }}{{ $sel->jenis === 'mapel' ? ' — '.$sel->mapel->nama : '' }}</p>
                                             <p class="text-[12px] text-on-surface-variant">{{ $sel->pengajar?->name ?? '—' }}</p>
+                                        </div>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            <a href="{{ route('admin.jadwal.edit', $sel) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Ubah">
+                                                <span class="material-symbols-outlined text-[20px]">edit</span>
+                                            </a>
+                                            <form method="post" action="{{ route('admin.jadwal.destroy', $sel) }}" class="inline" data-konfirmasi="Jadwal yang dihapus tidak bisa dikembalikan." data-judul="Hapus Jadwal?" data-ya="Ya, Hapus" data-varian="bahaya">
+                                                @csrf
+                                                @method('delete')
+                                                <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-error hover:bg-error-container transition-colors cursor-pointer" title="Hapus">
+                                                    <span class="material-symbols-outlined text-[20px]">delete</span>
+                                                </button>
+                                            </form>
                                         </div>
                                     </div>
                                 @empty
