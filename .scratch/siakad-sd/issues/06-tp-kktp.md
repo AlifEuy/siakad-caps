@@ -4,7 +4,13 @@
 
 **Blocked by:** 02 (Data Master Akademik).
 
-**Status:** ready-for-agent
+**Status:** resolved
+
+## Jawaban
+- Tabel cp/tp/kktp; KKTP satu-per-TP (ambang 0–100 + rubrik 4 level); fase tervalidasi ke rentang mapel; CP admin-only, guru read-only.
+- Arsitektur ikut skill opencode: controller tipis + `SimpanTp` Action (transaksi) dipakai admin & guru.
+- Diketahui: guard hapus-TP-bernilai menyusul di tiket 07 (tabel nilai belum ada).
+- Suite 06 hijau (9 test), Pint bersih.
 
 - [ ] Guru bisa mengelola TP per mapel per fase dan KKTP + rubrik per TP
 - [ ] Tidak ada validasi KKM/ambang global di mana pun
