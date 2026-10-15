@@ -1,0 +1,78 @@
+<x-app-layout>
+
+
+        <div class="w-full grid lg:grid-cols-5 gap-4 items-start">
+            <div class="lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+                <h3 class="font-bold text-on-surface text-[15px] mb-6">Akun Pengguna</h3>
+                <form method="post" action="{{ route('admin.pengguna.update', $pengguna) }}" class="space-y-6">
+                    @csrf
+                    @method('put')
+
+                    <div class="grid sm:grid-cols-2 gap-6">
+                        <div>
+                            <x-input-label for="name" value="Nama" />
+                            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $pengguna->name)" required />
+                            <x-input-error class="mt-2" :messages="$errors->get('name')" />
+                        </div>
+                        <div>
+                            <x-input-label for="username" value="Username" />
+                            <x-text-input id="username" name="username" type="text" class="mt-1 block w-full" :value="old('username', $pengguna->username)" required />
+                            <x-input-error class="mt-2" :messages="$errors->get('username')" />
+                        </div>
+                        <div>
+                            <x-input-label for="email" value="Email" />
+                            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $pengguna->email)" required />
+                            <x-input-error class="mt-2" :messages="$errors->get('email')" />
+                        </div>
+                        <div>
+                            <x-input-label for="nip" value="NIP (opsional)" />
+                            <x-text-input id="nip" name="nip" type="text" class="mt-1 block w-full" :value="old('nip', $pengguna->nip)" />
+                            <x-input-error class="mt-2" :messages="$errors->get('nip')" />
+                        </div>
+                        <div>
+                            <x-input-label for="role" value="Peran" />
+                            <select id="role" name="role" class="mt-1 block w-full border-outline-variant rounded-md shadow-sm">
+                                @foreach (['admin' => 'Admin', 'guru_kelas' => 'Guru Kelas', 'guru_mapel' => 'Guru Mapel', 'orang_tua' => 'Orang Tua'] as $nilai => $label)
+                                    <option value="{{ $nilai }}" @selected(old('role', $pengguna->role) === $nilai)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <x-input-error class="mt-2" :messages="$errors->get('role')" />
+                        </div>
+                    </div>
+
+                    <x-primary-button>Simpan</x-primary-button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 space-y-4">
+            <div class="p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+                <h3 class="text-lg font-medium">Reset Password</h3>
+                <form method="post" action="{{ route('admin.pengguna.password', $pengguna) }}" class="mt-4 space-y-4">
+                    @csrf
+                    @method('put')
+                    <div>
+                        <x-input-label for="password" value="Password Baru" />
+                        <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
+                        <x-input-error class="mt-2" :messages="$errors->get('password')" />
+                    </div>
+                    <div>
+                        <x-input-label for="password_confirmation" value="Konfirmasi Password Baru" />
+                        <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
+                    </div>
+                    <x-primary-button>Reset</x-primary-button>
+                </form>
+            </div>
+
+            <div class="p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+                <h3 class="text-lg font-medium">Status Akun</h3>
+                <p class="mt-1 text-[13px] text-on-surface-variant">Akun nonaktif tidak bisa login sampai diaktifkan kembali.</p>
+                <form method="post" action="{{ route('admin.pengguna.status', $pengguna) }}" class="mt-4">
+                    @csrf
+                    @method('patch')
+                    <input type="hidden" name="is_active" value="{{ $pengguna->is_active ? 0 : 1 }}">
+                    <x-primary-button>{{ $pengguna->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</x-primary-button>
+                </form>
+            </div>
+            </div>
+        </div>
+</x-app-layout>
