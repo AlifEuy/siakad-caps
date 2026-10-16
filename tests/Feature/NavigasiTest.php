@@ -34,3 +34,17 @@ test('popup akun header ada dan form logout hanya di tempatnya', function () {
         ->and($html)->toContain('Log Out')
         ->and(substr_count($html, '/logout'))->toBe(3);
 });
+
+test('toast sukses dan galat tampil dari sesi', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)->withSession(['status' => 'mapel-dibuat'])->get('/dashboard')
+        ->assertOk()
+        ->assertSee('Mapel berhasil dibuat.');
+
+    $this->actingAs($admin)->from('/admin/mapel/create')->followingRedirects()->post('/admin/mapel', [
+        'kode' => 'MTK',
+        'tingkat_dari' => 1,
+        'tingkat_sampai' => 6,
+    ])->assertOk()->assertSee('The nama field is required.');
+});

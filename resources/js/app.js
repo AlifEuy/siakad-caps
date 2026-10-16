@@ -35,7 +35,10 @@ window.initTabelData = function (selector, teksKosong) {
 
 import Alpine from 'alpinejs';
 
+import ApexCharts from 'apexcharts';
+
 window.Alpine = Alpine;
+window.ApexCharts = ApexCharts;
 
 Alpine.start();
 

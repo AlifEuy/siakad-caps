@@ -87,6 +87,15 @@ test('orang tua membaca sesuai target', function () {
         ->assertDontSee('Untuk Guru');
 });
 
+test('admin bisa membaca isi pengumuman dari dashboard', function () {
+    $row = buatPengumuman(['judul' => 'Libur Sekolah', 'isi' => 'Sekolah libur dua hari.']);
+
+    $this->actingAs($this->admin)->get('/admin/pengumuman/'.$row->id)
+        ->assertOk()
+        ->assertSee('Libur Sekolah')
+        ->assertSee('Sekolah libur dua hari.');
+});
+
 test('halaman master memakai datatables dan dashboard menampilkan', function () {
     buatPengumuman(['judul' => 'Info Dashboard']);
 

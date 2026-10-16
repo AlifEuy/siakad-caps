@@ -29,6 +29,11 @@ class PengumumanController extends Controller
         return redirect()->route('admin.pengumuman.index')->with('status', 'pengumuman-dibuat');
     }
 
+    public function show(Pengumuman $pengumuman): View
+    {
+        return view('admin.pengumuman.show', ['pengumuman' => $pengumuman]);
+    }
+
     public function edit(Pengumuman $pengumuman): View
     {
         return view('admin.pengumuman.edit', ['pengumuman' => $pengumuman]);

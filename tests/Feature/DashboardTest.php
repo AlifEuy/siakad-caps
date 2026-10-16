@@ -52,7 +52,21 @@ test('admin melihat ringkasan sekolah', function () {
     $this->actingAs($admin)->get('/dashboard')
         ->assertOk()
         ->assertSee('Siswa Aktif')
-        ->assertSee('Kelola Data');
+        ->assertSee('MBG Hari Ini');
+});
+
+test('dashboard admin memuat widget grafik MBG dan perhatian', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)->get('/dashboard')
+        ->assertOk()
+        ->assertSee('MBG Hari Ini')
+        ->assertSee('Tren Presensi 30 Hari')
+        ->assertSee('Siswa per Tingkat')
+        ->assertSee('PPDB per Jalur')
+        ->assertSee('Keterisian Nilai per Mapel')
+        ->assertSee('Kesiapan Rapor per Rombel')
+        ->assertSee('grafik-tren', false);
 });
 
 test('wali melihat rombelnya dan jadwal hari ini', function () {
