@@ -75,8 +75,10 @@ beforeEach(function () {
 
 function nilaiSemua(int $sumatif, ?string $predikat = 'BSH'): void
 {
+    $tahunId = TahunAjaran::aktif()->id;
+
     foreach (Tp::all() as $tp) {
-        Nilai::create(['tp_id' => $tp->id, 'siswa_id' => Siswa::first()->id, 'sumatif' => $sumatif]);
+        Nilai::create(['tp_id' => $tp->id, 'siswa_id' => Siswa::first()->id, 'tahun_ajaran_id' => $tahunId, 'sumatif' => $sumatif]);
     }
 
     if ($predikat) {
@@ -229,4 +231,43 @@ test('matriks peran sidang', function () {
     $this->actingAs($mapel)->get('/guru/kenaikan')->assertForbidden();
     $this->actingAs($ortu)->get('/guru/kenaikan')->assertForbidden();
     $this->actingAs($ortu)->get('/admin/kenaikan')->assertForbidden();
+});
+
+test('hub kenaikan menampilkan dua jalur', function () {
+    $this->actingAs($this->admin)->get('/admin/kenaikan')
+        ->assertOk()
+        ->assertSee('Naik Kelas')
+        ->assertSee('Naik Semester');
+});
+
+test('naik semester diblokir bila belum final atau genap absen', function () {
+    $this->actingAs($this->admin)->from('/admin/kenaikan')->post('/admin/kenaikan/naik-semester')
+        ->assertSessionHasErrors('semester');
+
+    expect(TahunAjaran::aktif()->semester)->toBe('ganjil');
+});
+
+test('naik semester mengaktifkan genap', function () {
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+    ]);
+    FinalisasiRapor::create([
+        'rombel_id' => $this->rombel->id,
+        'tahun_ajaran_id' => $this->rombel->tahun_ajaran_id,
+        'finalized_at' => now(),
+        'finalized_by' => $this->admin->id,
+    ]);
+    FinalisasiRapor::create([
+        'rombel_id' => $this->tujuan->id,
+        'tahun_ajaran_id' => $this->tujuan->tahun_ajaran_id,
+        'finalized_at' => now(),
+        'finalized_by' => $this->admin->id,
+    ]);
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/naik-semester')->assertSessionHasNoErrors();
+
+    expect(TahunAjaran::aktif()->id)->toBe($genap->id);
 });

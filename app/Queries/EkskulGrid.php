@@ -23,6 +23,11 @@ class EkskulGrid
         $ekskul = $ekskuls->firstWhere('id', $ekskulId) ?? $ekskuls->first();
 
         $rombelIds = $pengampu && $ekskul ? $this->ampuan->rombelEkskulIds($pengampu, $ekskul->id) : null;
+
+        if ($rombelIds === null) {
+            $rombelIds = $this->ampuan->rombelAktifIds($rombelId);
+        }
+
         $rombels = Rombel::with('tahunAjaran')
             ->when($rombelIds !== null, fn ($query) => $query->whereIn('id', $rombelIds))
             ->orderByDesc('id')
@@ -38,9 +43,10 @@ class EkskulGrid
         $keterisian = ['terisi' => 0, 'total' => 0];
 
         if ($rombel && $ekskul) {
+            $rombel->loadMissing('tahunAjaran');
             $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
             $nilai = NilaiEkskul::where('ekskul_id', $ekskul->id)
-                ->where('tahun_ajaran_id', $rombel->tahun_ajaran_id)
+                ->where('tahun_ajaran_id', $rombel->tahunAjaran->efektif()->id)
                 ->whereIn('siswa_id', $siswa->pluck('id'))
                 ->get()
                 ->keyBy('siswa_id');

@@ -12,7 +12,7 @@ class SimpanCatatan
     public function handle(Rombel $rombel, array $catatan): void
     {
         $rombel->loadMissing('tahunAjaran');
-        $tahun = $rombel->tahunAjaran;
+        $tahun = $rombel->tahunAjaran->efektif();
 
         DB::transaction(function () use ($rombel, $tahun, $catatan) {
             $ids = Siswa::where('rombel_id', $rombel->id)->pluck('id');

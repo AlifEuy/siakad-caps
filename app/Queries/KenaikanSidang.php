@@ -26,15 +26,17 @@ class KenaikanSidang
     public function untukRombel(Rombel $rombel): array
     {
         $rombel->loadMissing('tahunAjaran');
+        $tahunId = $rombel->tahunAjaran->efektif()->id;
         $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
 
         $mapels = Mapel::whereIn('id', $this->ampuan->mapelRombelIds($rombel->id))->orderBy('nama')->get();
         $tps = Tp::with('kktp')->whereIn('mapel_id', $mapels->pluck('id'))->orderBy('urutan')->get();
         $nilai = Nilai::whereIn('tp_id', $tps->pluck('id'))
+            ->where('tahun_ajaran_id', $tahunId)
             ->whereIn('siswa_id', $siswa->pluck('id'))
             ->get()
             ->groupBy('siswa_id');
-        $mb = NilaiP5::whereIn('projek_id', ProjekP5::where('tahun_ajaran_id', $rombel->tahun_ajaran_id)->pluck('id'))
+        $mb = NilaiP5::whereIn('projek_id', ProjekP5::where('tahun_ajaran_id', $tahunId)->pluck('id'))
             ->whereIn('siswa_id', $siswa->pluck('id'))
             ->where('predikat', 'MB')
             ->get()
@@ -42,11 +44,11 @@ class KenaikanSidang
         $alpa = Absensi::where('rombel_id', $rombel->id)
             ->whereIn('siswa_id', $siswa->pluck('id'))
             ->where('status', Absensi::ALPA)
-            ->whereBetween('tanggal', [$rombel->tahunAjaran->tanggal_mulai, $rombel->tahunAjaran->tanggal_selesai])
+            ->whereBetween('tanggal', [$rombel->tahunAjaran->efektif()->tanggal_mulai, $rombel->tahunAjaran->efektif()->tanggal_selesai])
             ->selectRaw('siswa_id, COUNT(*) as jumlah')
             ->groupBy('siswa_id')
             ->pluck('jumlah', 'siswa_id');
-        $putusan = Kenaikan::where('tahun_ajaran_id', $rombel->tahun_ajaran_id)
+        $putusan = Kenaikan::where('tahun_ajaran_id', $rombel->tahunAjaran->identitas()->id)
             ->whereIn('siswa_id', $siswa->pluck('id'))
             ->get()
             ->keyBy('siswa_id');

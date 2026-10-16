@@ -259,3 +259,24 @@ test('opsi TP hanya untuk mapel ampu', function () {
         ->assertOk()
         ->assertDontSee('Fase B');
 });
+
+test('nilai ganjil dan genap tersimpan terpisah', function () {
+    $ganjilId = TahunAjaran::aktif()->id;
+    $this->actingAs($this->wali)->post('/guru/nilai', paketNilai())->assertSessionHasNoErrors();
+
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+    ]);
+    TahunAjaran::switchActiveTo($genap);
+
+    $this->actingAs($this->wali)->post('/guru/nilai', paketNilai([
+        'nilai' => [Siswa::first()->id => ['formatif' => 70, 'sumatif' => 70, 'deskripsi' => null]],
+    ]))->assertSessionHasNoErrors();
+
+    expect(Nilai::count())->toBe(2)
+        ->and(Nilai::where('tahun_ajaran_id', $ganjilId)->first()->sumatif)->toBe(80)
+        ->and(Nilai::where('tahun_ajaran_id', $genap->id)->first()->sumatif)->toBe(70);
+});

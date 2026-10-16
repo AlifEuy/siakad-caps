@@ -21,11 +21,14 @@ class P5Grid
             ->get();
 
         $projek = $projeks->firstWhere('id', $projekId) ?? $projeks->first();
-
         $rombelIds = $pengampu && $projek ? $this->ampuan->rombelP5Ids($pengampu, $projek->id) : null;
+
+        if ($rombelIds === null) {
+            $rombelIds = $this->ampuan->rombelTahunIds($rombelId, $projek?->tahunAjaran->nama);
+        }
+
         $rombels = Rombel::with('tahunAjaran')
             ->when($rombelIds !== null, fn ($query) => $query->whereIn('id', $rombelIds))
-            ->when($projek, fn ($query) => $query->where('tahun_ajaran_id', $projek->tahun_ajaran_id))
             ->orderByDesc('id')
             ->get();
 

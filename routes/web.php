@@ -131,6 +131,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/tahun-ajaran', [TahunAjaranController::class, 'index'])->name('tahun-ajaran.index');
     Route::get('/tahun-ajaran/create', [TahunAjaranController::class, 'create'])->name('tahun-ajaran.create');
     Route::post('/tahun-ajaran', [TahunAjaranController::class, 'store'])->name('tahun-ajaran.store');
+    Route::get('/tahun-ajaran/salin', [TahunAjaranController::class, 'salin'])->name('tahun-ajaran.salin');
+    Route::post('/tahun-ajaran/salin', [TahunAjaranController::class, 'tempel'])->name('tahun-ajaran.tempel');
     Route::get('/tahun-ajaran/{tahun}', [TahunAjaranController::class, 'show'])->name('tahun-ajaran.show');
     Route::get('/tahun-ajaran/{tahun}/edit', [TahunAjaranController::class, 'edit'])->name('tahun-ajaran.edit');
     Route::put('/tahun-ajaran/{tahun}', [TahunAjaranController::class, 'update'])->name('tahun-ajaran.update');
@@ -248,8 +250,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/rapor/{rombel}/unduh', [AdminRaporController::class, 'unduhRombel'])->name('rapor.unduh-rombel');
 
     Route::get('/kenaikan', [AdminKenaikanController::class, 'index'])->name('kenaikan.index');
+    Route::get('/kenaikan/kelas', [AdminKenaikanController::class, 'kelas'])->name('kenaikan.kelas');
     Route::get('/kenaikan/{rombel}', [AdminKenaikanController::class, 'sidang'])->name('kenaikan.sidang');
     Route::post('/kenaikan/{rombel}/eksekusi', [AdminKenaikanController::class, 'eksekusi'])->name('kenaikan.eksekusi');
+    Route::post('/kenaikan/naik-semester', [AdminKenaikanController::class, 'naikSemester'])->name('kenaikan.naik-semester');
 
     Route::get('/pengumuman', [AdminPengumumanController::class, 'index'])->name('pengumuman.index');
     Route::get('/pengumuman/create', [AdminPengumumanController::class, 'create'])->name('pengumuman.create');

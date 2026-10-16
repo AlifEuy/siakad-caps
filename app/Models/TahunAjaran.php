@@ -51,6 +51,28 @@ class TahunAjaran extends Model
         return static::where('aktif', true)->first();
     }
 
+    /** Baris ganjil se-nama: identitas rombel, jadwal, dan ampu yang tak mengenal semester. */
+    public function identitas(): self
+    {
+        if ($this->semester === self::SEMESTER_GANJIL) {
+            return $this;
+        }
+
+        return static::where('nama', $this->nama)->where('semester', self::SEMESTER_GANJIL)->first() ?? $this;
+    }
+
+    /** Baris semester berjalan: aktif bila se-nama, sonst baris sendiri. */
+    public function efektif(): self
+    {
+        $aktif = static::aktif();
+
+        if ($aktif && $aktif->nama === $this->nama) {
+            return $aktif;
+        }
+
+        return $this;
+    }
+
     public static function switchActiveTo(self $tahun): void
     {
         static::where('aktif', true)->update(['aktif' => false]);

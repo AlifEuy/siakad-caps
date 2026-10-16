@@ -24,6 +24,11 @@ class NilaiGrid
         $mapel = $mapels->firstWhere('id', $mapelId) ?? $mapels->first();
 
         $rombelIds = $pengampu ? ($mapel ? $this->ampuan->rombelIds($pengampu, $mapel->id) : []) : null;
+
+        if ($rombelIds === null) {
+            $rombelIds = $this->ampuan->rombelAktifIds($rombelId);
+        }
+
         $rombels = Rombel::with('tahunAjaran')
             ->when($rombelIds !== null, fn ($query) => $query->whereIn('id', $rombelIds))
             ->orderByDesc('id')
@@ -40,8 +45,9 @@ class NilaiGrid
         $distribusi = ['perlu_bimbingan' => 0, 'cukup' => 0, 'baik' => 0, 'sangat_baik' => 0];
 
         if ($rombel && $tp) {
+            $tahunId = $rombel->tahunAjaran->efektif()->id;
             $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
-            $nilai = Nilai::where('tp_id', $tp->id)->whereIn('siswa_id', $siswa->pluck('id'))->get()->keyBy('siswa_id');
+            $nilai = Nilai::where('tp_id', $tp->id)->where('tahun_ajaran_id', $tahunId)->whereIn('siswa_id', $siswa->pluck('id'))->get()->keyBy('siswa_id');
 
             $baris = $siswa->map(fn ($anak) => ['siswa' => $anak, 'nilai' => $nilai->get($anak->id)]);
             $keterisian['total'] = $siswa->count();
@@ -66,8 +72,9 @@ class NilaiGrid
 
         $matriks = collect();
         if ($data['rombel'] && $data['tps']->isNotEmpty()) {
+            $tahunId = $data['rombel']->tahunAjaran->efektif()->id;
             $siswaIds = Siswa::where('rombel_id', $data['rombel']->id)->pluck('id');
-            $semua = Nilai::whereIn('tp_id', $data['tps']->pluck('id'))->whereIn('siswa_id', $siswaIds)->get();
+            $semua = Nilai::whereIn('tp_id', $data['tps']->pluck('id'))->where('tahun_ajaran_id', $tahunId)->whereIn('siswa_id', $siswaIds)->get();
 
             foreach ($siswaIds as $siswaId) {
                 $sel = [];

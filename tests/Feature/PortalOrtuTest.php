@@ -67,7 +67,7 @@ beforeEach(function () {
         'baik' => 'B',
         'sangat_baik' => 'SB',
     ]);
-    Nilai::create(['tp_id' => $tp->id, 'siswa_id' => $this->anak1->id, 'sumatif' => 80, 'deskripsi' => 'Baik dan mandiri']);
+    Nilai::create(['tp_id' => $tp->id, 'siswa_id' => $this->anak1->id, 'tahun_ajaran_id' => TahunAjaran::aktif()->id, 'sumatif' => 80, 'deskripsi' => 'Baik dan mandiri']);
     Absensi::create(['rombel_id' => $this->rombel->id, 'siswa_id' => $this->anak1->id, 'tanggal' => now()->toDateString(), 'status' => 'hadir']);
     Absensi::create(['rombel_id' => $this->rombel->id, 'siswa_id' => $this->anak1->id, 'tanggal' => '2026-08-04', 'status' => 'sakit']);
     Pengumuman::create(['judul' => 'Info Ortu', 'isi' => 'Pengumuman untuk orang tua.', 'target' => 'orang_tua']);

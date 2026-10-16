@@ -13,8 +13,10 @@ class SimpanNilai
     public function handle(Tp $tp, Rombel $rombel, array $nilai): void
     {
         $tp->loadMissing('kktp');
+        $rombel->loadMissing('tahunAjaran');
+        $tahunId = $rombel->tahunAjaran->efektif()->id;
 
-        DB::transaction(function () use ($tp, $rombel, $nilai) {
+        DB::transaction(function () use ($tp, $rombel, $tahunId, $nilai) {
             $ids = Siswa::where('rombel_id', $rombel->id)->pluck('id');
             $rubrik = $tp->kktp?->only([
                 'perlu_bimbingan', 'cukup', 'baik', 'sangat_baik',
@@ -42,7 +44,7 @@ class SimpanNilai
                 }
 
                 Nilai::updateOrCreate(
-                    ['tp_id' => $tp->id, 'siswa_id' => $siswaId],
+                    ['tp_id' => $tp->id, 'siswa_id' => $siswaId, 'tahun_ajaran_id' => $tahunId],
                     [
                         'formatif' => $formatif,
                         'sumatif' => $sumatif,
@@ -55,7 +57,8 @@ class SimpanNilai
 
     public static function bolehIsi(Rombel $rombel): bool
     {
-        $kunci = $rombel->tahunAjaran->kunci_nilai;
+        $rombel->loadMissing('tahunAjaran');
+        $kunci = $rombel->tahunAjaran->efektif()->kunci_nilai;
 
         return ! $kunci || $kunci->isFuture();
     }

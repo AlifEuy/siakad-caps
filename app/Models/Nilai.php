@@ -9,11 +9,16 @@ class Nilai extends Model
 {
     protected $table = 'nilai';
 
-    protected $fillable = ['tp_id', 'siswa_id', 'formatif', 'sumatif', 'deskripsi'];
+    protected $fillable = ['tp_id', 'siswa_id', 'tahun_ajaran_id', 'formatif', 'sumatif', 'deskripsi'];
 
     public function tp(): BelongsTo
     {
         return $this->belongsTo(Tp::class);
+    }
+
+    public function tahunAjaran(): BelongsTo
+    {
+        return $this->belongsTo(TahunAjaran::class);
     }
 
     public function siswa(): BelongsTo

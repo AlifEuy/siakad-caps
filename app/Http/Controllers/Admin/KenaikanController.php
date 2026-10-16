@@ -3,17 +3,34 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Kenaikan\EksekusiKenaikan;
+use App\Actions\Kenaikan\NaikSemester;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EksekusiKenaikanRequest;
 use App\Models\FinalisasiRapor as Finalisasi;
 use App\Models\Rombel;
+use App\Models\TahunAjaran;
 use App\Queries\KenaikanSidang;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class KenaikanController extends Controller
 {
-    public function index(KenaikanSidang $sidang): View
+    public function index(): View
+    {
+        $aktif = TahunAjaran::aktif();
+
+        return view('kenaikan.hub', [
+            'aktif' => $aktif,
+            'genap' => $aktif && $aktif->semester === TahunAjaran::SEMESTER_GANJIL
+                ? TahunAjaran::where('nama', $aktif->nama)->where('semester', TahunAjaran::SEMESTER_GENAP)->first()
+                : null,
+            'finalBelum' => $aktif && $aktif->semester === TahunAjaran::SEMESTER_GANJIL
+                ? $this->belumFinal($aktif)
+                : 0,
+        ]);
+    }
+
+    public function kelas(KenaikanSidang $sidang): View
     {
         $rombels = Rombel::with('tahunAjaran')->orderByDesc('id')->get();
 
@@ -26,11 +43,15 @@ class KenaikanController extends Controller
 
     public function sidang(Rombel $rombel, KenaikanSidang $sidang): View
     {
+        $tujuanTahun = TahunAjaran::ganjil()->orderByDesc('nama')->first();
+
         return view('kenaikan.sidang', [
             'rombel' => $rombel->load('tahunAjaran'),
             'sidang' => $sidang->untukRombel($rombel),
             'terkunci' => Finalisasi::terkunci($rombel),
-            'targets' => Rombel::with('tahunAjaran')->where('tingkat', $rombel->tingkat + 1)->orderByDesc('id')->get(),
+            'targets' => $tujuanTahun
+                ? Rombel::with('tahunAjaran')->where('tahun_ajaran_id', $tujuanTahun->id)->where('tingkat', $rombel->tingkat + 1)->orderByDesc('id')->get()
+                : collect(),
             'bisaEksekusi' => true,
         ]);
     }
@@ -47,5 +68,24 @@ class KenaikanController extends Controller
         );
 
         return redirect()->route('admin.kenaikan.sidang', $rombel)->with('status', 'kenaikan-dieksekusi');
+    }
+
+    public function naikSemester(NaikSemester $aksi): RedirectResponse
+    {
+        $hasil = $aksi->handle();
+
+        if (! $hasil['ok']) {
+            return back()->withErrors(['semester' => $hasil['pesan']]);
+        }
+
+        return redirect()->route('admin.kenaikan.index')->with('status', $hasil['pesan']);
+    }
+
+    private function belumFinal(TahunAjaran $ganjil): int
+    {
+        $rombelIds = Rombel::where('tahun_ajaran_id', $ganjil->id)->pluck('id');
+        $final = Finalisasi::where('tahun_ajaran_id', $ganjil->id)->pluck('rombel_id')->all();
+
+        return $rombelIds->diff($final)->count();
     }
 }

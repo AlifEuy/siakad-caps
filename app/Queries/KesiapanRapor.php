@@ -28,13 +28,15 @@ class KesiapanRapor
     public function untukRombel(Rombel $rombel, string $prefixRute): array
     {
         $rombel->loadMissing('tahunAjaran');
+        $tahunId = $rombel->tahunAjaran->efektif()->id;
         $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
 
         $mapels = $this->mapelRombel($rombel->id);
-        $projeks = ProjekP5::where('tahun_ajaran_id', $rombel->tahun_ajaran_id)->orderBy('id')->get();
+        $projeks = ProjekP5::where('tahun_ajaran_id', $tahunId)->orderBy('id')->get();
         $wajibEkskul = Ekskul::where('jenis', Ekskul::WAJIB)->orderBy('nama')->get();
 
         $nilai = Nilai::whereIn('tp_id', Tp::whereIn('mapel_id', $mapels->pluck('id'))->pluck('id'))
+            ->where('tahun_ajaran_id', $tahunId)
             ->whereIn('siswa_id', $siswa->pluck('id'))
             ->whereNotNull('sumatif')
             ->get()
@@ -45,12 +47,12 @@ class KesiapanRapor
             ->get()
             ->groupBy('siswa_id');
         $ekskul = NilaiEkskul::whereIn('ekskul_id', $wajibEkskul->pluck('id'))
-            ->where('tahun_ajaran_id', $rombel->tahun_ajaran_id)
+            ->where('tahun_ajaran_id', $tahunId)
             ->whereIn('siswa_id', $siswa->pluck('id'))
             ->whereNotNull('predikat')
             ->get()
             ->groupBy('siswa_id');
-        $catatan = CatatanWali::where('tahun_ajaran_id', $rombel->tahun_ajaran_id)
+        $catatan = CatatanWali::where('tahun_ajaran_id', $tahunId)
             ->whereIn('siswa_id', $siswa->pluck('id'))
             ->whereNotNull('teks')
             ->get()

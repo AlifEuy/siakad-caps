@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\TahunAjaran\SalinStruktur;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SalinStrukturRequest;
 use App\Http\Requests\Admin\TahunAjaranRequest;
 use App\Models\TahunAjaran;
 use Illuminate\Http\RedirectResponse;
@@ -64,6 +66,27 @@ class TahunAjaranController extends Controller
         $tahun->delete();
 
         return redirect()->route('admin.tahun-ajaran.index')->with('status', 'tahun-ajaran-dihapus');
+    }
+
+    public function salin(): View
+    {
+        return view('admin.tahun-ajaran.salin', [
+            'tahuns' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
+            'tahunAktif' => TahunAjaran::aktif(),
+        ]);
+    }
+
+    public function tempel(SalinStrukturRequest $request, SalinStruktur $salin): RedirectResponse
+    {
+        $hasil = $salin->handle((int) $request->input('tahun_sumber_id'), (int) $request->input('tahun_tujuan_id'));
+
+        $pesan = "{$hasil['rombel']} rombel dan {$hasil['jadwal']} jadwal disalin";
+
+        if ($hasil['dilewati'] > 0) {
+            $pesan .= ", {$hasil['dilewati']} rombel sudah ada sehingga dilewati";
+        }
+
+        return redirect()->route('admin.tahun-ajaran.index')->with('status', $pesan);
     }
 
     public function aktifkan(TahunAjaran $tahun): RedirectResponse

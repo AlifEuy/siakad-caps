@@ -92,22 +92,20 @@ class AmpuanGuru
     /** Rombel yang boleh dinilai user untuk satu projek. */
     public function rombelP5Ids(User $user, int $projekId): array
     {
-        $projek = ProjekP5::find($projekId);
+        $projek = ProjekP5::with('tahunAjaran')->find($projekId);
 
         if (! $projek) {
             return [];
         }
 
+        $rombels = Rombel::whereHas('tahunAjaran', fn ($query) => $query->where('nama', $projek->tahunAjaran->nama));
+
         if ($projek->pembina_user_id === $user->id) {
-            return Rombel::where('tahun_ajaran_id', $projek->tahun_ajaran_id)->orderByDesc('id')->pluck('id')->all();
+            return (clone $rombels)->orderByDesc('id')->pluck('id')->all();
         }
 
         if ($user->role === Peran::GURU_KELAS) {
-            return Rombel::where('wali_user_id', $user->id)
-                ->where('tahun_ajaran_id', $projek->tahun_ajaran_id)
-                ->orderByDesc('id')
-                ->pluck('id')
-                ->all();
+            return $rombels->where('wali_user_id', $user->id)->orderByDesc('id')->pluck('id')->all();
         }
 
         return [];
@@ -199,6 +197,30 @@ class AmpuanGuru
         }
 
         return $diminta ? $anak->firstWhere('id', $diminta) : $anak->first();
+    }
+
+    /** Rombel tahun berjalan untuk dropdown admin (plus pilihan yang diminta agar arsip tetap terbuka). */
+    public function rombelAktifIds(?int $diminta): ?array
+    {
+        return $this->rombelTahunIds($diminta);
+    }
+
+    /** Rombel satu tahun ajaran (nama) untuk dropdown admin. */
+    public function rombelTahunIds(?int $diminta, ?string $namaTahun = null): ?array
+    {
+        $namaTahun ??= TahunAjaran::aktif()?->nama;
+
+        if (! $namaTahun) {
+            return null;
+        }
+
+        $ids = Rombel::whereHas('tahunAjaran', fn ($query) => $query->where('nama', $namaTahun))->pluck('id')->all();
+
+        if ($diminta && ! in_array($diminta, $ids, true) && Rombel::whereKey($diminta)->exists()) {
+            $ids[] = $diminta;
+        }
+
+        return $ids;
     }
 
     /** Id mapel yang dijadwalkan di satu rombel (sumber baris nilai rapor). */

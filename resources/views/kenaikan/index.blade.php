@@ -2,7 +2,7 @@
     <div class="w-full">
         <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
-                <h2 class="text-[20px] font-bold text-on-surface">Kenaikan Kelas</h2>
+                <h2 class="text-[20px] font-bold text-on-surface">Kenaikan</h2>
             </div>
 
             <div class="px-6 pb-6 grid sm:grid-cols-2 gap-4">

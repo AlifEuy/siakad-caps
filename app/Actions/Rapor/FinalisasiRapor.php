@@ -40,7 +40,7 @@ class FinalisasiRapor
 
         Finalisasi::create([
             'rombel_id' => $rombel->id,
-            'tahun_ajaran_id' => $rombel->tahun_ajaran_id,
+            'tahun_ajaran_id' => $rombel->tahunAjaran->efektif()->id,
             'finalized_at' => Carbon::now(),
             'finalized_by' => $user->id,
         ]);

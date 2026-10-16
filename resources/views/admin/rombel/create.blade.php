@@ -9,7 +9,7 @@
                         <x-input-label for="tahun_ajaran_id" value="Tahun Ajaran" />
                         <select id="tahun_ajaran_id" name="tahun_ajaran_id" class="mt-1 block w-full border-outline-variant rounded-md shadow-sm">
                             @foreach ($tahun as $row)
-                                <option value="{{ $row->id }}" @selected(old('tahun_ajaran_id') == $row->id)>{{ $row->nama }}</option>
+                                <option value="{{ $row->id }}" @selected(old('tahun_ajaran_id', $tahunAktif?->id) == $row->id)>{{ $row->nama }}</option>
                             @endforeach
                         </select>
                         <x-input-error class="mt-2" :messages="$errors->get('tahun_ajaran_id')" />

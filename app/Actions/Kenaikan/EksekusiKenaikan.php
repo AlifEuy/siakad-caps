@@ -4,6 +4,7 @@ namespace App\Actions\Kenaikan;
 
 use App\Models\Kenaikan;
 use App\Models\Rombel;
+use App\Models\TahunAjaran;
 use App\Models\User;
 use App\Queries\KenaikanSidang;
 use Illuminate\Support\Facades\DB;
@@ -65,6 +66,16 @@ class EksekusiKenaikan
                     Kenaikan::PINDAH => $siswa->update(['rombel_id' => null, 'status' => 'pindah']),
                     Kenaikan::KELUAR => $siswa->update(['rombel_id' => null, 'status' => 'keluar']),
                 };
+            }
+
+            if ($tujuan) {
+                $tujuan->loadMissing('tahunAjaran');
+                $ganjilTujuan = $tujuan->tahunAjaran->identitas();
+                $aktif = TahunAjaran::aktif();
+
+                if (! $aktif || $aktif->id !== $ganjilTujuan->id) {
+                    TahunAjaran::switchActiveTo($ganjilTujuan);
+                }
             }
         });
     }

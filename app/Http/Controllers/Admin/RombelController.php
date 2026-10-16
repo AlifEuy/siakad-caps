@@ -24,6 +24,7 @@ class RombelController extends Controller
     {
         return view('admin.rombel.create', [
             'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
+            'tahunAktif' => TahunAjaran::aktif(),
             'wali' => User::where('role', Peran::GURU_KELAS)->orderBy('name')->get(),
         ]);
     }

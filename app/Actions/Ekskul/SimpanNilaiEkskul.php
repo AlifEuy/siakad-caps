@@ -13,7 +13,7 @@ class SimpanNilaiEkskul
     public function handle(Ekskul $ekskul, Rombel $rombel, array $nilai): void
     {
         $rombel->loadMissing('tahunAjaran');
-        $tahun = $rombel->tahunAjaran;
+        $tahun = $rombel->tahunAjaran->efektif();
 
         DB::transaction(function () use ($ekskul, $rombel, $tahun, $nilai) {
             $ids = Siswa::where('rombel_id', $rombel->id)->pluck('id');

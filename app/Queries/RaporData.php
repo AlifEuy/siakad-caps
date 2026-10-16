@@ -28,24 +28,24 @@ class RaporData
     {
         $siswa->loadMissing(['rombel.tahunAjaran', 'rombel.wali', 'orangTua']);
         $rombel = $siswa->rombel;
-        $tahun = $rombel->tahunAjaran;
+        $tahun = $rombel->tahunAjaran->efektif();
 
         return [
             'siswa' => $siswa,
             'rombel' => $rombel,
             'tahun' => $tahun,
-            'mapel' => $this->mapel($siswa, $rombel->id),
+            'mapel' => $this->mapel($siswa, $rombel->id, $tahun->id),
             'p5' => $this->p5($siswa, $tahun->id),
             'ekskul' => $this->ekskul($siswa, $tahun->id),
             'presensi' => $this->presensi($siswa, $rombel->id, $tahun),
             'catatan' => CatatanWali::where('siswa_id', $siswa->id)->where('tahun_ajaran_id', $tahun->id)->first()?->teks,
-            'keputusan' => $this->keputusan($siswa, $tahun->id),
+            'keputusan' => $this->keputusan($siswa, $rombel->tahunAjaran->identitas()->id),
             'pengesahan' => $this->pengesahan($siswa),
         ];
     }
 
     /** @return list<array{mapel: Mapel, nilai: ?int, ambang: ?int, deskripsi: ?string}> */
-    private function mapel(Siswa $siswa, int $rombelId): array
+    private function mapel(Siswa $siswa, int $rombelId, int $tahunId): array
     {
         $mapelIds = $this->ampuan->mapelRombelIds($rombelId);
 
@@ -55,7 +55,7 @@ class RaporData
 
         $mapels = Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get();
         $tpIds = Tp::whereIn('mapel_id', $mapelIds)->pluck('id');
-        $nilai = Nilai::whereIn('tp_id', $tpIds)->where('siswa_id', $siswa->id)->get()->groupBy('tp_id');
+        $nilai = Nilai::whereIn('tp_id', $tpIds)->where('tahun_ajaran_id', $tahunId)->where('siswa_id', $siswa->id)->get()->groupBy('tp_id');
         $tpPerMapel = Tp::with('kktp')->whereIn('mapel_id', $mapelIds)->orderBy('urutan')->get()->groupBy('mapel_id');
 
         return $mapels->map(function (Mapel $mapel) use ($nilai, $tpPerMapel) {

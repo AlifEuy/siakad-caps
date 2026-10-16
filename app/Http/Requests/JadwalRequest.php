@@ -6,6 +6,7 @@ use App\Models\Jadwal;
 use App\Models\Mapel;
 use App\Models\Pengaturan;
 use App\Models\Rombel;
+use App\Models\TahunAjaran;
 use App\Models\User;
 use App\Support\Peran;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -33,9 +34,10 @@ class JadwalRequest extends FormRequest
                 'required',
                 'exists:rombel,id',
                 function ($attribute, $value, $fail) {
-                    $rombel = Rombel::find($value);
+                    $rombel = Rombel::with('tahunAjaran')->find($value);
+                    $tahun = TahunAjaran::find($this->input('tahun_ajaran_id'));
 
-                    if ($rombel && (int) $rombel->tahun_ajaran_id !== (int) $this->input('tahun_ajaran_id')) {
+                    if ($rombel && $tahun && $tahun->nama !== $rombel->tahunAjaran->nama) {
                         $fail('Rombel tidak berada di periode ini.');
                     }
                 },

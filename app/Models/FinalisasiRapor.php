@@ -31,7 +31,7 @@ class FinalisasiRapor extends Model
         $rombel->loadMissing('tahunAjaran');
 
         return static::where('rombel_id', $rombel->id)
-            ->where('tahun_ajaran_id', $rombel->tahun_ajaran_id)
+            ->where('tahun_ajaran_id', $rombel->tahunAjaran->efektif()->id)
             ->exists();
     }
 }

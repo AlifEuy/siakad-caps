@@ -3,7 +3,10 @@
         <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
             <div class="flex items-center justify-between px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Daftar Tahun Ajaran</h2>
-                <a href="{{ route('admin.tahun-ajaran.create') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-container shadow-sm transition-colors"><span class="material-symbols-outlined text-[18px]">add</span>Tambah Tahun Ajaran</a>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('admin.tahun-ajaran.salin') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 border border-outline-variant text-on-surface text-sm font-semibold rounded-lg hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-[18px]">content_copy</span>Salin Struktur</a>
+                    <a href="{{ route('admin.tahun-ajaran.create') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-container shadow-sm transition-colors"><span class="material-symbols-outlined text-[18px]">add</span>Tambah Tahun Ajaran</a>
+                </div>
             </div>
             <table id="tabel-tahun" class="w-full text-sm">
                 <thead>

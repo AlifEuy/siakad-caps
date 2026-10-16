@@ -42,7 +42,7 @@
                 'guru.ekskul.*' => ['Ekstrakurikuler', 'guru.ekskul.index'],
                 'guru.catatan.*' => ['Catatan Wali', 'guru.catatan.index'],
                 'guru.rapor.*' => ['Rapor', 'guru.rapor.index'],
-                'guru.kenaikan.*' => ['Kenaikan Kelas', 'guru.kenaikan.index'],
+                'guru.kenaikan.*' => ['Kenaikan', 'guru.kenaikan.index'],
                 'admin.jadwal.*' => ['Jadwal', 'admin.jadwal.index'],
                 'admin.tp.*' => ['TP & KKTP', 'admin.tp.index'],
                 'admin.nilai.*' => ['Nilai', 'admin.nilai.index'],
@@ -53,7 +53,7 @@
                 'admin.catatan.*' => ['Catatan Wali', 'admin.catatan.index'],
                 'admin.rapor.*' => ['Rapor', 'admin.rapor.index'],
                 'admin.hari-libur.*' => ['Hari Libur', 'admin.hari-libur.index'],
-                'admin.kenaikan.*' => ['Kenaikan Kelas', 'admin.kenaikan.index'],
+                'admin.kenaikan.*' => ['Kenaikan', 'admin.kenaikan.index'],
                 'admin.pengumuman.*' => ['Pengumuman', 'admin.pengumuman.index'],                'guru.pengumuman.*' => ['Pengumuman', 'guru.pengumuman.index'],
                 'orang-tua.pengumuman.*' => ['Pengumuman', 'orang-tua.pengumuman.index'],
                 'orang-tua.beranda' => ['Portal Anak', 'orang-tua.beranda'],
@@ -101,7 +101,7 @@
                     ['label' => 'Ekstrakurikuler', 'ikon' => 'hiking', 'href' => route('guru.ekskul.index'), 'aktif' => request()->routeIs('guru.ekskul.*')],
                     $isWali ? ['label' => 'Catatan Wali', 'ikon' => 'edit_note', 'href' => route('guru.catatan.index'), 'aktif' => request()->routeIs('guru.catatan.*')] : null,
                     $isWali ? ['label' => 'Rapor', 'ikon' => 'workspace_premium', 'href' => route('guru.rapor.index'), 'aktif' => request()->routeIs('guru.rapor.*')] : null,
-                    $isWali ? ['label' => 'Kenaikan Kelas', 'ikon' => 'trending_up', 'href' => route('guru.kenaikan.index'), 'aktif' => request()->routeIs('guru.kenaikan.*')] : null,
+                    $isWali ? ['label' => 'Kenaikan', 'ikon' => 'trending_up', 'href' => route('guru.kenaikan.index'), 'aktif' => request()->routeIs('guru.kenaikan.*')] : null,
                 ]))];
                 $grupTautan[] = ['judul' => 'Acuan', 'items' => [
                     ['label' => 'TP & KKTP', 'ikon' => 'target', 'href' => route('guru.tp.index'), 'aktif' => request()->routeIs('guru.tp.*')],
@@ -131,7 +131,7 @@
                         ['label' => 'Ekstrakurikuler', 'ikon' => 'hiking', 'href' => route('admin.ekskul.index'), 'aktif' => request()->routeIs('admin.ekskul.*') || request()->routeIs('admin.ekskul-nilai.*')],
                         ['label' => 'Catatan Wali', 'ikon' => 'edit_note', 'href' => route('admin.catatan.index'), 'aktif' => request()->routeIs('admin.catatan.*')],
                         ['label' => 'Rapor', 'ikon' => 'workspace_premium', 'href' => route('admin.rapor.index'), 'aktif' => request()->routeIs('admin.rapor.*')],
-                        ['label' => 'Kenaikan Kelas', 'ikon' => 'trending_up', 'href' => route('admin.kenaikan.index'), 'aktif' => request()->routeIs('admin.kenaikan.*')],
+                        ['label' => 'Kenaikan', 'ikon' => 'trending_up', 'href' => route('admin.kenaikan.index'), 'aktif' => request()->routeIs('admin.kenaikan.*')],
                     ]],
                     ['judul' => 'Informasi', 'items' => [
                         ['label' => 'Pengumuman', 'ikon' => 'campaign', 'href' => route('admin.pengumuman.index'), 'aktif' => request()->routeIs('admin.pengumuman.*')],

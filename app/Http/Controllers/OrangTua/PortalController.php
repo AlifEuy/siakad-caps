@@ -61,9 +61,10 @@ class PortalController extends Controller
         }
 
         $laporan = $data->untuk($anak);
+        $periode = $anak->rombel->tahunAjaran->efektif();
         $riwayat = Absensi::where('siswa_id', $anak->id)
             ->where('rombel_id', $anak->rombel_id)
-            ->whereBetween('tanggal', [$anak->rombel->tahunAjaran->tanggal_mulai, $anak->rombel->tahunAjaran->tanggal_selesai])
+            ->whereBetween('tanggal', [$periode->tanggal_mulai, $periode->tanggal_selesai])
             ->orderByDesc('tanggal')
             ->get();
 

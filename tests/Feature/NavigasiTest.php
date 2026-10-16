@@ -22,7 +22,7 @@ test('guru melihat grup ruang kelas tanpa menu wali', function () {
 
     expect($html)->toContain('Mengajar')
         ->and($html)->not->toContain('Ruang Kelas')
-        ->and($html)->not->toContain('Kenaikan Kelas');
+        ->and($html)->not->toContain('Kenaikan');
 });
 
 test('popup akun header ada dan form logout hanya di tempatnya', function () {

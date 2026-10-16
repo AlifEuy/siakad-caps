@@ -110,7 +110,9 @@ class BuildAdminDashboard
             return [];
         }
 
-        $rombelIds = Rombel::where('tahun_ajaran_id', $tahun->id)->pluck('id');
+        $identitasId = $tahun->identitas()->id;
+        $semesterId = $tahun->id;
+        $rombelIds = Rombel::where('tahun_ajaran_id', $identitasId)->pluck('id');
         $siswaPerRombel = Siswa::whereIn('rombel_id', $rombelIds)->get()->groupBy('rombel_id');
         $mapelIds = Jadwal::whereIn('rombel_id', $rombelIds)->where('jenis', 'mapel')->distinct()->pluck('mapel_id')->filter()->values();
         $mapels = Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get();
@@ -122,6 +124,7 @@ class BuildAdminDashboard
             ->get(['mapel_id', 'rombel_id'])
             ->groupBy('mapel_id');
         $terisiPerTp = Nilai::whereIn('tp_id', $tpPerMapel->flatten()->pluck('id'))
+            ->where('tahun_ajaran_id', $semesterId)
             ->whereNotNull('sumatif')
             ->selectRaw('tp_id, COUNT(*) as jumlah')
             ->groupBy('tp_id')
@@ -161,7 +164,7 @@ class BuildAdminDashboard
 
         $hasil = [];
 
-        foreach (Rombel::with('tahunAjaran')->where('tahun_ajaran_id', $tahun->id)->orderBy('tingkat')->orderBy('nama')->get() as $rombel) {
+        foreach (Rombel::with('tahunAjaran')->where('tahun_ajaran_id', $tahun->identitas()->id)->orderBy('tingkat')->orderBy('nama')->get() as $rombel) {
             $siap = $this->kesiapan->untukRombel($rombel, 'admin');
 
             $hasil[] = [
@@ -185,7 +188,8 @@ class BuildAdminDashboard
         }
 
         if ($tahun) {
-            $rombels = Rombel::where('tahun_ajaran_id', $tahun->id)->get();
+            $identitasId = $tahun->identitas()->id;
+            $rombels = Rombel::where('tahun_ajaran_id', $identitasId)->get();
             $final = FinalisasiRapor::where('tahun_ajaran_id', $tahun->id)->pluck('rombel_id')->all();
             $belumFinal = $rombels->whereNotIn('id', $final)->count();
 
@@ -193,7 +197,7 @@ class BuildAdminDashboard
                 $daftar[] = ['teks' => "{$belumFinal} rombel belum finalisasi rapor.", 'rute' => 'admin.rapor.index'];
             }
 
-            $sidang = Kenaikan::where('tahun_ajaran_id', $tahun->id)->distinct()->pluck('rombel_asal_id')->all();
+            $sidang = Kenaikan::where('tahun_ajaran_id', $identitasId)->distinct()->pluck('rombel_asal_id')->all();
             $belumSidang = collect($final)->diff($sidang)->count();
 
             if ($belumSidang > 0) {
