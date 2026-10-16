@@ -44,7 +44,7 @@ class EkskulGrid
 
         if ($rombel && $ekskul) {
             $rombel->loadMissing('tahunAjaran');
-            $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
+            $siswa = Siswa::where('rombel_id', $rombel->id)->aktif()->orderBy('nama')->get();
             $nilai = NilaiEkskul::where('ekskul_id', $ekskul->id)
                 ->where('tahun_ajaran_id', $rombel->tahunAjaran->efektif()->id)
                 ->whereIn('siswa_id', $siswa->pluck('id'))

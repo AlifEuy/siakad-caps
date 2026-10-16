@@ -37,6 +37,12 @@ class StatusPesan
         'absensi-disimpan' => 'Presensi berhasil disimpan.',
         'profile-updated' => 'Profil berhasil diperbarui.',
         'password-updated' => 'Kata sandi berhasil diperbarui.',
+        'siswa-diaktifkan' => 'Siswa berhasil diaktifkan.',
+        'siswa-dinonaktifkan' => 'Siswa berhasil dinonaktifkan.',
+        'siswa-dibuat' => 'Siswa berhasil dibuat.',
+        'siswa-diubah' => 'Siswa berhasil diubah.',
+        'siswa-dihapus' => 'Siswa berhasil dihapus.',
+        'siswa-diimpor' => 'Siswa berhasil diimpor.',
         'daftar-ulang-berhasil' => 'Daftar ulang berhasil.',
     ];
 

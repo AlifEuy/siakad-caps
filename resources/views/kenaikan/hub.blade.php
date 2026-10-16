@@ -11,7 +11,7 @@
                         <span class="material-symbols-outlined text-primary text-[24px]">trending_up</span>
                         <p class="font-bold text-on-surface text-[16px]">Naik Kelas</p>
                     </div>
-                    <p class="mt-2 text-[13px] text-on-surface-variant">Sidang per rombel dan eksekusi kolektif: rekomendasi hijau/kuning/merah, musyawarah kasus merah, pindah rombel, dan status lulus/pindah/keluar.</p>
+                    <p class="mt-2 text-[13px] text-on-surface-variant">Sidang per rombel dan eksekusi kolektif: rekomendasi hijau/kuning/merah, musyawarah kasus merah, pindah rombel, dan status lulus.</p>
                     <p class="mt-3 text-primary text-sm font-semibold">Buka sidang ›</p>
                 </a>
 

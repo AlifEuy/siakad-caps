@@ -60,11 +60,16 @@
                         <select id="ortu_user_id" name="ortu_user_id" class="mt-1 block w-full border-outline-variant rounded-md shadow-sm">
                             <option value="">— Buat akun baru —</option>
                             @foreach ($ortu as $akun)
-                                <option value="{{ $akun->id }}" @selected(old('ortu_user_id') == $akun->id)>{{ $akun->name }} ({{ $akun->username }})</option>
+                                @forelse ($akun->anak as $anak)
+                                    <option value="{{ $akun->id }}" @selected(old('ortu_user_id') == $akun->id)>{{ $akun->name }} - {{ $anak->nama }}</option>
+                                @empty
+                                    <option value="{{ $akun->id }}" @selected(old('ortu_user_id') == $akun->id)>{{ $akun->name }}</option>
+                                @endforelse
                             @endforeach
                         </select>
                         <x-input-error class="mt-2" :messages="$errors->get('ortu_user_id')" />
                     </div>
+                    <div id="ortu-baru">
                     <div class="grid sm:grid-cols-2 gap-6">
                         <div>
                             <x-input-label for="ortu_nama" value="Nama Ortu Baru" />
@@ -93,6 +98,7 @@
                             <x-text-input id="ortu_password_confirmation" name="ortu_password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
                         </div>
                     </div>
+                    </div>
 
                     <x-primary-button>Simpan</x-primary-button>
                 </form>
@@ -105,8 +111,25 @@
                 <ul class="mt-3 space-y-2 text-[13px] text-on-surface-variant list-disc pl-5">
                     <li>NIS unik per sekolah; NISN 10 digit, boleh kosong dan dilengkapi belakangan.</li>
                     <li>Pilih akun Ortu yang ada, atau isi data baru untuk membuatkan akunnya sekaligus.</li>
-                    <li>Status pindah/keluar/lulus diisi lewat Kenaikan &amp; Kelulusan.</li>
+                    <li>Status awal selalu Aktif; Nonaktif via tombol daftar, Lulus via kenaikan kelas 6.</li>
                 </ul>
             </div>
         </div>
+
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var pilih = document.getElementById('ortu_user_id');
+            var panel = document.getElementById('ortu-baru');
+            if (!pilih || !panel) return;
+
+            function segarkan() {
+                panel.classList.toggle('hidden', !!pilih.value);
+            }
+
+            pilih.addEventListener('change', segarkan);
+            segarkan();
+        });
+    </script>
+    @endpush
 </x-app-layout>

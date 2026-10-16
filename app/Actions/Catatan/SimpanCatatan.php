@@ -15,7 +15,7 @@ class SimpanCatatan
         $tahun = $rombel->tahunAjaran->efektif();
 
         DB::transaction(function () use ($rombel, $tahun, $catatan) {
-            $ids = Siswa::where('rombel_id', $rombel->id)->pluck('id');
+            $ids = Siswa::where('rombel_id', $rombel->id)->aktif()->pluck('id');
 
             foreach ($ids as $siswaId) {
                 $teks = trim((string) ($catatan[$siswaId] ?? ''));

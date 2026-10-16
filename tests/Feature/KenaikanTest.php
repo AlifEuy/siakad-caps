@@ -191,19 +191,15 @@ test('kelulusan kelas 6 melepas rombel', function () {
         ->and($siswa->rombel_id)->toBeNull();
 });
 
-test('pindah menghentikan data akademik', function () {
+test('keputusan pindah keluar ditolak sidang', function () {
     nilaiSemua(80);
     finalisasiSidang();
 
-    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', paketEksekusi([
+    $this->actingAs($this->admin)->from('/admin/kenaikan/'.$this->rombel->id)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', paketEksekusi([
         'keputusan' => [Siswa::first()->id => 'pindah'],
-    ]))->assertSessionHasNoErrors();
+    ]))->assertSessionHasErrors('keputusan.'.Siswa::first()->id);
 
-    $siswa = Siswa::first();
-
-    expect(Kenaikan::first()->keputusan)->toBe('pindah')
-        ->and($siswa->status)->toBe('pindah')
-        ->and($siswa->rombel_id)->toBeNull();
+    expect(Kenaikan::count())->toBe(0);
 });
 
 test('keputusan tampil di rapor', function () {

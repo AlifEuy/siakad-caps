@@ -29,7 +29,7 @@ class KesiapanRapor
     {
         $rombel->loadMissing('tahunAjaran');
         $tahunId = $rombel->tahunAjaran->efektif()->id;
-        $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
+        $siswa = Siswa::where('rombel_id', $rombel->id)->aktif()->orderBy('nama')->get();
 
         $mapels = $this->mapelRombel($rombel->id);
         $projeks = ProjekP5::where('tahun_ajaran_id', $tahunId)->orderBy('id')->get();

@@ -57,7 +57,7 @@ class PendaftarController extends Controller
 
         return view('admin.ppdb-pendaftar.daftar-ulang', [
             'pendaftar' => $pendaftar,
-            'rombel' => Rombel::withCount('siswa')->where('tahun_ajaran_id', $tahunId)->where('tingkat', 1)->orderBy('nama')->get(),
+            'rombel' => Rombel::withCount(['siswa' => fn ($query) => $query->aktif()])->where('tahun_ajaran_id', $tahunId)->where('tingkat', 1)->orderBy('nama')->get(),
             'kredensial' => session('kredensial'),
         ]);
     }
@@ -72,7 +72,7 @@ class PendaftarController extends Controller
             'rombel_id' => ['required', 'exists:rombel,id'],
         ]);
 
-        $rombel = Rombel::withCount('siswa')->findOrFail($data['rombel_id']);
+        $rombel = Rombel::withCount(['siswa' => fn ($query) => $query->aktif()])->findOrFail($data['rombel_id']);
 
         if ($rombel->tingkat !== 1 || $rombel->tahun_ajaran_id !== $pendaftar->periode->tahun_ajaran_id) {
             return back()->withErrors(['rombel_id' => 'Rombel harus kelas 1 di tahun ajaran periode ini.']);
@@ -84,12 +84,7 @@ class PendaftarController extends Controller
 
         return DB::transaction(function () use ($pendaftar, $rombel) {
             $tahunMasuk = $pendaftar->periode->tahunMasuk();
-            $urutan = Siswa::where('nis', 'like', $tahunMasuk.'%')->count() + 1;
-
-            do {
-                $nis = $tahunMasuk.str_pad((string) $urutan, 4, '0', STR_PAD_LEFT);
-                $urutan++;
-            } while (Siswa::where('nis', $nis)->exists());
+            $nis = Siswa::saranNis($tahunMasuk);
 
             $username = Str::slug($pendaftar->ortu_nama, '.');
             $dasar = $username;

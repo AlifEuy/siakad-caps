@@ -19,7 +19,7 @@ class Kenaikan extends Model
 
     public const KELUAR = 'keluar';
 
-    public const KEPUTUSAN = [self::NAIK, self::TINGGAL, self::LULUS, self::PINDAH, self::KELUAR];
+    public const KEPUTUSAN = [self::NAIK, self::TINGGAL, self::LULUS];
 
     public const HIJAU = 'hijau';
 

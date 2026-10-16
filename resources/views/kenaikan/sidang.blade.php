@@ -3,12 +3,10 @@
         \App\Models\Kenaikan::NAIK => $rombel->tingkat >= 6 ? 'Lulus' : 'Naik kelas',
         \App\Models\Kenaikan::TINGGAL => 'Tinggal kelas',
         \App\Models\Kenaikan::LULUS => 'Lulus',
-        \App\Models\Kenaikan::PINDAH => 'Pindah sekolah',
-        \App\Models\Kenaikan::KELUAR => 'Keluar',
     ];
     $opsi = $rombel->tingkat >= 6
-        ? \Illuminate\Support\Arr::only($opsiSemua, [\App\Models\Kenaikan::LULUS, \App\Models\Kenaikan::TINGGAL, \App\Models\Kenaikan::PINDAH, \App\Models\Kenaikan::KELUAR])
-        : \Illuminate\Support\Arr::only($opsiSemua, [\App\Models\Kenaikan::NAIK, \App\Models\Kenaikan::TINGGAL, \App\Models\Kenaikan::PINDAH, \App\Models\Kenaikan::KELUAR]);
+        ? \Illuminate\Support\Arr::only($opsiSemua, [\App\Models\Kenaikan::LULUS, \App\Models\Kenaikan::TINGGAL])
+        : \Illuminate\Support\Arr::only($opsiSemua, [\App\Models\Kenaikan::NAIK, \App\Models\Kenaikan::TINGGAL]);
 @endphp
 <x-app-layout>
     <div class="w-full">
@@ -148,7 +146,7 @@
                 @if ($bisaEksekusi)
                     <div class="sticky bottom-0 bg-surface-container-lowest py-3">
                         <button type="submit" class="w-full py-2.5 rounded-full bg-primary-container text-on-primary text-sm font-semibold shadow">Eksekusi Kenaikan</button>
-                        <p class="mt-2 text-center text-[12px] text-on-surface-variant">Eksekusi tidak bisa dibatalkan: memindahkan yang naik, mencatat TP tertinggal, dan mengubah status lulus/pindah/keluar.</p>
+                        <p class="mt-2 text-center text-[12px] text-on-surface-variant">Eksekusi tidak bisa dibatalkan: memindahkan yang naik, mencatat TP tertinggal, dan mengubah status lulus.</p>
                     </div>
                     </form>
                 @endif

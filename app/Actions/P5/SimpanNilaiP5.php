@@ -13,7 +13,7 @@ class SimpanNilaiP5
     public function handle(ProjekP5 $projek, Rombel $rombel, array $nilai): void
     {
         DB::transaction(function () use ($projek, $rombel, $nilai) {
-            $ids = Siswa::where('rombel_id', $rombel->id)->pluck('id');
+            $ids = Siswa::where('rombel_id', $rombel->id)->aktif()->pluck('id');
 
             foreach ($ids as $siswaId) {
                 $isi = $nilai[$siswaId] ?? [];

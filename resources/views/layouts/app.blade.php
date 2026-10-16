@@ -54,13 +54,13 @@
                 'admin.rapor.*' => ['Rapor', 'admin.rapor.index'],
                 'admin.hari-libur.*' => ['Hari Libur', 'admin.hari-libur.index'],
                 'admin.kenaikan.*' => ['Kenaikan', 'admin.kenaikan.index'],
-                'admin.pengumuman.*' => ['Pengumuman', 'admin.pengumuman.index'],                'guru.pengumuman.*' => ['Pengumuman', 'guru.pengumuman.index'],
+                'admin.pengumuman.*' => ['Pengumuman', 'admin.pengumuman.index'],
+                'guru.pengumuman.*' => ['Pengumuman', 'guru.pengumuman.index'],
                 'orang-tua.pengumuman.*' => ['Pengumuman', 'orang-tua.pengumuman.index'],
                 'orang-tua.beranda' => ['Portal Anak', 'orang-tua.beranda'],
                 'orang-tua.nilai.*' => ['Nilai Anak', 'orang-tua.beranda'],
                 'orang-tua.kehadiran.*' => ['Kehadiran Anak', 'orang-tua.beranda'],
                 'orang-tua.buku-rapor.*' => ['Buku Rapor', 'orang-tua.beranda'],
-                'orang-tua.rapor.*' => ['Rapor Anak', 'orang-tua.beranda'],
                 'orang-tua.rapor.*' => ['Rapor Anak', 'orang-tua.rapor.index'],
                 'admin.cp.*' => ['Acuan CP', 'admin.cp.index'],
                 'admin.absensi.*' => ['Monitoring Absensi', 'admin.absensi.index'],
@@ -75,7 +75,7 @@
                     break;
                 }
             }
-            $aksiHalaman = ['create' => 'Tambah', 'edit' => 'Ubah', 'show' => 'Detail'][Str::afterLast($namaRute, '.')] ?? null;
+            $aksiHalaman = ['create' => 'Tambah', 'edit' => 'Ubah', 'show' => 'Detail', 'impor' => 'Impor', 'salin' => 'Salin', 'ganti-wali' => 'Ganti Wali'][Str::afterLast($namaRute, '.')] ?? null;
             $jejak = [['Beranda', 'dashboard']];
             if ($namaRute !== 'dashboard') {
                 if ($aksiHalaman && $ruteInduk) {

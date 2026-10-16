@@ -27,7 +27,7 @@ class KenaikanSidang
     {
         $rombel->loadMissing('tahunAjaran');
         $tahunId = $rombel->tahunAjaran->efektif()->id;
-        $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
+        $siswa = Siswa::where('rombel_id', $rombel->id)->aktif()->orderBy('nama')->get();
 
         $mapels = Mapel::whereIn('id', $this->ampuan->mapelRombelIds($rombel->id))->orderBy('nama')->get();
         $tps = Tp::with('kktp')->whereIn('mapel_id', $mapels->pluck('id'))->orderBy('urutan')->get();

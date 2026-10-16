@@ -57,9 +57,12 @@
                         <div>
                             <x-input-label for="status" value="Status" />
                             <select id="status" name="status" class="mt-1 block w-full border-outline-variant rounded-md shadow-sm">
-                                @foreach (['aktif' => 'Aktif', 'lulus' => 'Lulus', 'pindah' => 'Pindah', 'keluar' => 'Keluar'] as $nilai => $label)
+                                @foreach (['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif'] as $nilai => $label)
                                     <option value="{{ $nilai }}" @selected(old('status', $siswa->status) === $nilai)>{{ $label }}</option>
                                 @endforeach
+                                @if ($siswa->status === 'lulus')
+                                    <option value="lulus" @selected(old('status', $siswa->status) === 'lulus')>Lulus (riwayat)</option>
+                                @endif
                             </select>
                             <x-input-error class="mt-2" :messages="$errors->get('status')" />
                         </div>
@@ -69,7 +72,11 @@
                         <select id="ortu_user_id" name="ortu_user_id" class="mt-1 block w-full border-outline-variant rounded-md shadow-sm">
                             <option value="">— Tanpa tautan —</option>
                             @foreach ($ortu as $akun)
-                                <option value="{{ $akun->id }}" @selected(old('ortu_user_id', $siswa->ortu_user_id) == $akun->id)>{{ $akun->name }} ({{ $akun->username }})</option>
+                                @forelse ($akun->anak as $anak)
+                                    <option value="{{ $akun->id }}" @selected(old('ortu_user_id', $siswa->ortu_user_id) == $akun->id)>{{ $akun->name }} - {{ $anak->nama }}</option>
+                                @empty
+                                    <option value="{{ $akun->id }}" @selected(old('ortu_user_id', $siswa->ortu_user_id) == $akun->id)>{{ $akun->name }}</option>
+                                @endforelse
                             @endforeach
                         </select>
                         <x-input-error class="mt-2" :messages="$errors->get('ortu_user_id')" />

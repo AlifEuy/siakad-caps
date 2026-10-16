@@ -16,7 +16,7 @@ class SimpanNilaiEkskul
         $tahun = $rombel->tahunAjaran->efektif();
 
         DB::transaction(function () use ($ekskul, $rombel, $tahun, $nilai) {
-            $ids = Siswa::where('rombel_id', $rombel->id)->pluck('id');
+            $ids = Siswa::where('rombel_id', $rombel->id)->aktif()->pluck('id');
 
             foreach ($ids as $siswaId) {
                 $isi = $nilai[$siswaId] ?? [];

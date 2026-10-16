@@ -89,7 +89,7 @@ class RaporController extends Controller
 
     public function unduhRombel(UnduhRaporRequest $request, Rombel $rombel, RaporData $data)
     {
-        $laporans = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get()
+        $laporans = Siswa::where('rombel_id', $rombel->id)->aktif()->orderBy('nama')->get()
             ->map(fn (Siswa $anak) => $data->untuk($anak))
             ->all();
 

@@ -43,7 +43,7 @@ class P5Grid
         $keterisian = ['terisi' => 0, 'total' => 0];
 
         if ($rombel && $projek) {
-            $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
+            $siswa = Siswa::where('rombel_id', $rombel->id)->aktif()->orderBy('nama')->get();
             $nilai = NilaiP5::where('projek_id', $projek->id)->whereIn('siswa_id', $siswa->pluck('id'))->get()->keyBy('siswa_id');
 
             $baris = $siswa->map(fn ($anak) => ['siswa' => $anak, 'nilai' => $nilai->get($anak->id)]);

@@ -95,3 +95,85 @@ test('ortu tertaut harus akun orang tua', function () {
 
     $response->assertSessionHasErrors('ortu_user_id');
 });
+
+function buatSiswaStatus(): Siswa
+{
+    return Siswa::create([
+        'nis' => '010',
+        'nama' => 'Anak Status',
+        'jk' => 'L',
+        'tanggal_lahir' => '2018-05-01',
+        'rombel_id' => Rombel::first()->id,
+    ]);
+}
+
+test('toggle menonaktifkan dan mengaktifkan siswa', function () {
+    $siswa = buatSiswaStatus();
+
+    $this->actingAs($this->admin)->patch("/admin/siswa/{$siswa->id}/status", ['status' => 'nonaktif'])
+        ->assertSessionHasNoErrors();
+
+    expect($siswa->refresh()->status)->toBe('nonaktif');
+
+    $this->actingAs($this->admin)->patch("/admin/siswa/{$siswa->id}/status", ['status' => 'aktif'])
+        ->assertSessionHasNoErrors();
+
+    expect($siswa->refresh()->status)->toBe('aktif');
+});
+
+test('status lulus tertutup jalur manual', function () {
+    $siswa = buatSiswaStatus();
+
+    $this->actingAs($this->admin)->from("/admin/siswa/{$siswa->id}/edit")->put("/admin/siswa/{$siswa->id}", [
+        'nis' => '010',
+        'nama' => 'Anak Status',
+        'jk' => 'L',
+        'tanggal_lahir' => '2018-05-01',
+        'rombel_id' => Rombel::first()->id,
+        'status' => 'lulus',
+    ])->assertSessionHasErrors('status');
+
+    expect($siswa->refresh()->status)->toBe('aktif');
+});
+
+test('filter status dan tahun menyaring daftar', function () {
+    buatSiswaStatus();
+    Siswa::create([
+        'nis' => '011',
+        'nama' => 'Anak Nonaktif',
+        'jk' => 'P',
+        'tanggal_lahir' => '2018-06-01',
+        'rombel_id' => Rombel::first()->id,
+        'status' => 'nonaktif',
+    ]);
+
+    $this->actingAs($this->admin)->get('/admin/siswa/tabel?status=nonaktif')
+        ->assertOk()
+        ->assertSee('Anak Nonaktif')
+        ->assertDontSee('Anak Status');
+
+    $this->actingAs($this->admin)->get('/admin/siswa')
+        ->assertOk()
+        ->assertSee("initTabelData('#tabel-siswa'", false);
+});
+
+test('dropdown rombel form hanya tahun aktif', function () {
+    $aktif = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'ganjil',
+        'tanggal_mulai' => '2026-07-01',
+        'tanggal_selesai' => '2026-12-31',
+        'aktif' => true,
+    ]);
+    $wali = User::factory()->create(['role' => 'guru_kelas']);
+    $baru = Rombel::create([
+        'tahun_ajaran_id' => $aktif->id,
+        'tingkat' => 4,
+        'nama' => '4A',
+        'wali_user_id' => $wali->id,
+    ]);
+
+    $html = $this->actingAs($this->admin)->get('/admin/siswa/create')->getContent();
+
+    expect($html)->toContain('value="'.$baru->id.'"');
+});

@@ -17,6 +17,7 @@ class RaporController extends Controller
     {
         $anak = Siswa::with('rombel.tahunAjaran')
             ->whereIn('id', $ampuan->anakIds($request->user()))
+            ->whereNotNull('rombel_id')
             ->orderBy('nama')
             ->get();
 
@@ -25,6 +26,8 @@ class RaporController extends Controller
 
     public function unduh(UnduhRaporRequest $request, Siswa $siswa, RaporData $data)
     {
+        abort_unless($siswa->rombel_id, 404);
+
         $pdf = Pdf::loadView('rapor.pdf', ['laporans' => [$data->untuk($siswa)]]);
         $pdf->setPaper($request->ukuranKertas(), 'portrait');
 
@@ -33,6 +36,8 @@ class RaporController extends Controller
 
     public function unduhP5(UnduhRaporRequest $request, Siswa $siswa, RaporData $data)
     {
+        abort_unless($siswa->rombel_id, 404);
+
         $pdf = Pdf::loadView('rapor.pdf_p5', ['laporans' => [$data->untuk($siswa)]]);
         $pdf->setPaper($request->ukuranKertas(), 'portrait');
 
@@ -41,14 +46,14 @@ class RaporController extends Controller
 
     public function show(Request $request, Siswa $siswa, AmpuanGuru $ampuan, RaporData $data): View
     {
-        abort_unless(in_array($siswa->id, $ampuan->anakIds($request->user()), true), 404);
+        abort_unless(in_array($siswa->id, $ampuan->anakIds($request->user()), true) && $siswa->rombel_id, 404);
 
         return view('rapor.show', ['laporan' => $data->untuk($siswa), 'konteks' => 'orang-tua']);
     }
 
     public function showP5(Request $request, Siswa $siswa, AmpuanGuru $ampuan, RaporData $data): View
     {
-        abort_unless(in_array($siswa->id, $ampuan->anakIds($request->user()), true), 404);
+        abort_unless(in_array($siswa->id, $ampuan->anakIds($request->user()), true) && $siswa->rombel_id, 404);
 
         return view('rapor.show_p5', ['laporan' => $data->untuk($siswa), 'konteks' => 'orang-tua']);
     }

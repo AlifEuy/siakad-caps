@@ -1,0 +1,55 @@
+<table id="tabel-siswa" class="w-full text-sm">
+    <thead>
+        <tr>
+            <th>NIS</th>
+            <th>Nama</th>
+            <th>Rombel</th>
+            <th>L/P</th>
+            <th>Status</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach ($siswa as $row)
+            <tr>
+                <td>{{ $row->nis }}</td>
+                <td>{{ $row->nama }}</td>
+                <td>{{ $row->rombel?->nama ?? '-' }}</td>
+                <td>{{ $row->jk }}</td>
+                <td>
+                    @if ($row->status === 'aktif')
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>
+                    @elseif ($row->status === 'nonaktif')
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container-high text-on-surface-variant">Nonaktif</span>
+                    @else
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-primary-fixed text-on-primary-fixed-variant">Lulus</span>
+                    @endif
+                </td>
+                <td class="whitespace-nowrap">
+                    <div class="flex items-center gap-1">
+                        <a href="{{ route('admin.siswa.edit', $row) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Ubah">
+                            <span class="material-symbols-outlined text-[20px]">edit</span>
+                        </a>
+                        @if ($row->status !== 'lulus')
+                            <form method="post" action="{{ route('admin.siswa.status', $row) }}" class="inline" data-konfirmasi="{{ $row->status === 'aktif' ? 'Siswa dinonaktifkan dari daftar operasional.' : 'Siswa diaktifkan kembali.' }}" data-judul="{{ $row->status === 'aktif' ? 'Nonaktifkan siswa?' : 'Aktifkan siswa?' }}" data-ya="{{ $row->status === 'aktif' ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}" data-varian="{{ $row->status === 'aktif' ? 'bahaya' : 'hijau' }}">
+                                @csrf
+                                @method('patch')
+                                <input type="hidden" name="status" value="{{ $row->status === 'aktif' ? 'nonaktif' : 'aktif' }}">
+                                <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg {{ $row->status === 'aktif' ? 'text-error hover:bg-error-container' : 'text-green-600 hover:bg-green-50' }} transition-colors cursor-pointer" title="{{ $row->status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}">
+                                    <span class="material-symbols-outlined text-[20px]">{{ $row->status === 'aktif' ? 'block' : 'check_circle' }}</span>
+                                </button>
+                            </form>
+                        @endif
+                        <form method="post" action="{{ route('admin.siswa.destroy', $row) }}" class="inline" data-konfirmasi="Data yang dihapus tidak bisa dikembalikan." data-judul="Hapus siswa?" data-ya="Ya, Hapus" data-varian="bahaya">
+                            @csrf
+                            @method('delete')
+                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-error hover:bg-error-container transition-colors cursor-pointer" title="Hapus">
+                                <span class="material-symbols-outlined text-[20px]">delete</span>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        @endforeach
+    </tbody>
+</table>

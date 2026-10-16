@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Siswa;
 use App\Models\User;
 use App\Support\Peran;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -22,6 +23,11 @@ class SiswaRequest extends FormRequest
     public function rules(): array
     {
         $abaikan = $this->route('siswa')?->id;
+        $boleh = [Siswa::AKTIF, Siswa::NONAKTIF];
+
+        if ($this->route('siswa')?->status === Siswa::LULUS) {
+            $boleh[] = Siswa::LULUS;
+        }
 
         $rules = [
             'nis' => ['required', 'string', 'max:30', Rule::unique('siswa')->ignore($abaikan)],
@@ -31,7 +37,7 @@ class SiswaRequest extends FormRequest
             'tanggal_lahir' => ['required', 'date', 'before:today'],
             'alamat' => ['nullable', 'string'],
             'rombel_id' => ['nullable', 'exists:rombel,id'],
-            'status' => ['sometimes', Rule::in(['aktif', 'lulus', 'pindah', 'keluar'])],
+            'status' => ['sometimes', Rule::in($boleh)],
             'ortu_user_id' => [
                 'nullable',
                 'exists:users,id',

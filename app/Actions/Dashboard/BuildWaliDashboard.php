@@ -37,7 +37,7 @@ class BuildWaliDashboard
 
         return [
             'rombel' => $rombel,
-            'jumlahSiswa' => $rombel ? Siswa::where('rombel_id', $rombel->id)->count() : 0,
+            'jumlahSiswa' => $rombel ? Siswa::where('rombel_id', $rombel->id)->aktif()->count() : 0,
             'jadwalHariIni' => $jadwalHariIni,
             'absensiTerisi' => $absensiTerisi,
             'namaHari' => $namaHari,

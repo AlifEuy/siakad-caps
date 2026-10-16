@@ -113,7 +113,7 @@ class BuildAdminDashboard
         $identitasId = $tahun->identitas()->id;
         $semesterId = $tahun->id;
         $rombelIds = Rombel::where('tahun_ajaran_id', $identitasId)->pluck('id');
-        $siswaPerRombel = Siswa::whereIn('rombel_id', $rombelIds)->get()->groupBy('rombel_id');
+        $siswaPerRombel = Siswa::whereIn('rombel_id', $rombelIds)->aktif()->get()->groupBy('rombel_id');
         $mapelIds = Jadwal::whereIn('rombel_id', $rombelIds)->where('jenis', 'mapel')->distinct()->pluck('mapel_id')->filter()->values();
         $mapels = Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get();
         $tpPerMapel = Tp::whereIn('mapel_id', $mapelIds)->get()->groupBy('mapel_id');

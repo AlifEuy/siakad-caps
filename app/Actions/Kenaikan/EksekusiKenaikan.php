@@ -63,8 +63,6 @@ class EksekusiKenaikan
                     Kenaikan::NAIK => $siswa->update(['rombel_id' => $tujuan->id, 'status' => 'aktif']),
                     Kenaikan::TINGGAL => $siswa->update(['status' => 'aktif']),
                     Kenaikan::LULUS => $siswa->update(['rombel_id' => null, 'status' => 'lulus']),
-                    Kenaikan::PINDAH => $siswa->update(['rombel_id' => null, 'status' => 'pindah']),
-                    Kenaikan::KELUAR => $siswa->update(['rombel_id' => null, 'status' => 'keluar']),
                 };
             }
 

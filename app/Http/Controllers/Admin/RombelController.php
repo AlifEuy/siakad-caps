@@ -17,7 +17,7 @@ class RombelController extends Controller
     public function index(): View
     {
         return view('admin.rombel.index', [
-            'rombel' => Rombel::with(['tahunAjaran', 'wali'])->withCount('siswa')->orderByDesc('id')->get(),
+            'rombel' => Rombel::with(['tahunAjaran', 'wali'])->withCount(['siswa' => fn ($query) => $query->aktif()])->orderByDesc('id')->get(),
         ]);
     }
 
@@ -62,8 +62,8 @@ class RombelController extends Controller
 
     public function destroy(Rombel $rombel): RedirectResponse
     {
-        if ($rombel->siswa()->exists()) {
-            return back()->withErrors(['rombel' => 'Rombel berisi siswa sehingga tidak bisa dihapus.']);
+        if ($rombel->siswa()->aktif()->exists()) {
+            return back()->withErrors(['rombel' => 'Rombel berisi siswa aktif sehingga tidak bisa dihapus.']);
         }
 
         $rombel->delete();

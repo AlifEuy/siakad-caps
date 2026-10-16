@@ -21,8 +21,8 @@ class PortalController extends Controller
     {
         [$semua, $anak] = $this->anak($request, $ampuan);
 
-        if (! $anak) {
-            return view('orangtua.portal.kosong', ['semua' => $semua, 'anak' => null]);
+        if ($kosong = $this->butuhRombel($semua, $anak)) {
+            return $kosong;
         }
 
         $laporan = $data->untuk($anak);
@@ -41,8 +41,8 @@ class PortalController extends Controller
     {
         [$semua, $anak] = $this->anak($request, $ampuan);
 
-        if (! $anak) {
-            return view('orangtua.portal.kosong', ['semua' => $semua, 'anak' => null]);
+        if ($kosong = $this->butuhRombel($semua, $anak)) {
+            return $kosong;
         }
 
         return view('orangtua.portal.nilai', [
@@ -56,8 +56,8 @@ class PortalController extends Controller
     {
         [$semua, $anak] = $this->anak($request, $ampuan);
 
-        if (! $anak) {
-            return view('orangtua.portal.kosong', ['semua' => $semua, 'anak' => null]);
+        if ($kosong = $this->butuhRombel($semua, $anak)) {
+            return $kosong;
         }
 
         $laporan = $data->untuk($anak);
@@ -91,10 +91,23 @@ class PortalController extends Controller
 
         return view('orangtua.portal.rapor', [
             'semua' => $semua,
-            'anak' => $anak->load('rombel.tahunAjaran'),
+            'anak' => $anak?->load('rombel.tahunAjaran'),
             'arsip' => $arsip,
-            'aktifId' => $anak->rombel->tahun_ajaran_id,
+            'aktifId' => $anak?->rombel?->tahun_ajaran_id,
         ]);
+    }
+
+    private function butuhRombel(object $semua, ?Siswa $anak): ?View
+    {
+        if (! $anak || ! $anak->rombel) {
+            return view('orangtua.portal.kosong', [
+                'semua' => $semua,
+                'anak' => null,
+                'pesan' => 'Anak ini tidak bersekolah aktif. Lihat arsip di Buku Rapor.',
+            ]);
+        }
+
+        return null;
     }
 
     /** @return array{0: Collection, 1: ?Siswa} */

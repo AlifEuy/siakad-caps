@@ -71,7 +71,7 @@ class AbsensiController extends Controller
                     $this->catatTerkunci($rombel, $tanggal);
                 }
 
-                $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
+                $siswa = Siswa::where('rombel_id', $rombel->id)->aktif()->orderBy('nama')->get();
                 $ada = Absensi::where('rombel_id', $rombel->id)->whereDate('tanggal', $tanggal)->get()->keyBy('siswa_id');
                 $baris = $siswa->map(fn ($anak) => ['siswa' => $anak, 'absensi' => $ada->get($anak->id)]);
             }
@@ -113,7 +113,7 @@ class AbsensiController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $rombel, $tanggal, $masukan) {
-            foreach (Siswa::where('rombel_id', $rombel->id)->get() as $anak) {
+            foreach (Siswa::where('rombel_id', $rombel->id)->aktif()->get() as $anak) {
                 $isi = $masukan['presensi'][$anak->id] ?? ['status' => 'hadir', 'catatan' => null];
                 $data = [
                     'status' => $isi['status'],

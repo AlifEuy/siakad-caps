@@ -36,4 +36,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Rombel::class, 'wali_user_id');
     }
+
+    public function anak(): HasMany
+    {
+        return $this->hasMany(Siswa::class, 'ortu_user_id');
+    }
 }

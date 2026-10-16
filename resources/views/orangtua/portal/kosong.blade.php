@@ -9,7 +9,7 @@
             </div>
 
             <div class="px-6 pb-6">
-                <p class="text-sm text-on-surface-variant py-8 text-center">Belum ada data anak tertaut pada akun ini.</p>
+                <p class="text-sm text-on-surface-variant py-8 text-center">{{ $pesan ?? 'Belum ada data anak tertaut pada akun ini.' }}</p>
             </div>
         </div>
     </div>

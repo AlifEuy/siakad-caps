@@ -17,7 +17,7 @@ class SimpanNilai
         $tahunId = $rombel->tahunAjaran->efektif()->id;
 
         DB::transaction(function () use ($tp, $rombel, $tahunId, $nilai) {
-            $ids = Siswa::where('rombel_id', $rombel->id)->pluck('id');
+            $ids = Siswa::where('rombel_id', $rombel->id)->aktif()->pluck('id');
             $rubrik = $tp->kktp?->only([
                 'perlu_bimbingan', 'cukup', 'baik', 'sangat_baik',
             ]);

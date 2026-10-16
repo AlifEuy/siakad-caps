@@ -59,7 +59,7 @@ class AbsensiController extends Controller
             abort(404);
         }
 
-        $siswa = Siswa::where('rombel_id', $rombel->id)->orderBy('nama')->get();
+        $siswa = Siswa::where('rombel_id', $rombel->id)->aktif()->orderBy('nama')->get();
         $ada = Absensi::where('rombel_id', $rombel->id)->whereDate('tanggal', $tgl)->get()->keyBy('siswa_id');
         $baris = $siswa->map(fn ($anak) => ['siswa' => $anak, 'absensi' => $ada->get($anak->id)]);
 

@@ -191,10 +191,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/guru/{guru}', [GuruController::class, 'destroy'])->name('guru.destroy');
 
     Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
+    Route::get('/siswa/tabel', [SiswaController::class, 'table'])->name('siswa.table');
+    Route::get('/siswa/impor', [SiswaController::class, 'impor'])->name('siswa.impor');
+    Route::get('/siswa/contoh', [SiswaController::class, 'contoh'])->name('siswa.contoh');
+    Route::post('/siswa/impor', [SiswaController::class, 'proses'])->name('siswa.proses');
+    Route::get('/siswa/kredensial', [SiswaController::class, 'kredensial'])->name('siswa.kredensial');
     Route::get('/siswa/create', [SiswaController::class, 'create'])->name('siswa.create');
     Route::post('/siswa', [SiswaController::class, 'store'])->name('siswa.store');
     Route::get('/siswa/{siswa}/edit', [SiswaController::class, 'edit'])->name('siswa.edit');
     Route::put('/siswa/{siswa}', [SiswaController::class, 'update'])->name('siswa.update');
+    Route::patch('/siswa/{siswa}/status', [SiswaController::class, 'updateStatus'])->name('siswa.status');
     Route::delete('/siswa/{siswa}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
 
     Route::get('/jadwal', [AdminJadwalController::class, 'index'])->name('jadwal.index');
