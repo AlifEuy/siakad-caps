@@ -95,6 +95,12 @@ class RombelRequest extends FormRequest
                         return;
                     }
 
+                    if (! $wali->is_active) {
+                        $fail('Wali harus akun aktif. Aktifkan dulu atau pilih guru lain.');
+
+                        return;
+                    }
+
                     $sudah = Rombel::where('tahun_ajaran_id', $tahunId)
                         ->where('wali_user_id', $value)
                         ->when($abaikan, fn ($query) => $query->where('id', '!=', $abaikan))

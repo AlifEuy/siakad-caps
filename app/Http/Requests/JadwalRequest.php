@@ -82,6 +82,8 @@ class JadwalRequest extends FormRequest
 
                     if ($pengajar === null || ! in_array($pengajar->role, [Peran::GURU_KELAS, Peran::GURU_MAPEL], true)) {
                         $fail('Pengajar harus Guru Kelas atau Guru Mapel.');
+                    } elseif (! $pengajar->is_active) {
+                        $fail('Pengajar harus akun aktif. Aktifkan dulu atau pilih guru lain.');
                     }
                 },
                 function ($attribute, $value, $fail) use ($abaikan) {

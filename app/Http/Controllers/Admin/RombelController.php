@@ -26,7 +26,7 @@ class RombelController extends Controller
         return view('admin.rombel.create', [
             'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
             'tahunAktif' => TahunAjaran::aktif(),
-            'wali' => User::where('role', Peran::GURU_KELAS)->orderBy('name')->get(),
+            'wali' => User::where('role', Peran::GURU_KELAS)->where('is_active', true)->orderBy('name')->get(),
             ...$this->petaForm(),
         ]);
     }
@@ -40,10 +40,15 @@ class RombelController extends Controller
 
     public function edit(Rombel $rombel): View
     {
+        $wali = User::where('role', Peran::GURU_KELAS)
+            ->where(fn ($query) => $query->where('is_active', true)->orWhereKey($rombel->wali_user_id))
+            ->orderBy('name')
+            ->get();
+
         return view('admin.rombel.edit', [
             'rombel' => $rombel,
             'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
-            'wali' => User::where('role', Peran::GURU_KELAS)->orderBy('name')->get(),
+            'wali' => $wali,
             ...$this->petaForm(),
         ]);
     }

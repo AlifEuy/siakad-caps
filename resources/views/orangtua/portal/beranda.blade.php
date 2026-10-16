@@ -11,7 +11,7 @@
             <div class="px-6 pb-6 space-y-4">
                 <div class="rounded-xl bg-surface-container-low p-4">
                     <p class="font-bold text-on-surface text-[15px]">{{ $anak->nama }}</p>
-                    <p class="mt-1 text-[13px] text-on-surface-variant">NIS {{ $anak->nis }} &middot; Kelas {{ $anak->rombel->nama }} &middot; Wali: {{ $anak->rombel->wali->name ?? '—' }}</p>
+                    <p class="mt-1 text-[13px] text-on-surface-variant">NIS {{ $anak->nis }} &middot; Kelas {{ $anak->rombel->nama }} &middot; Wali: {{ $anak->rombel->wali->name ?? '—' }}@if ($anak->rombel->wali && ! $anak->rombel->wali->is_active) (Nonaktif)@endif</p>
                 </div>
 
                 <div class="grid sm:grid-cols-2 gap-4">
@@ -80,7 +80,7 @@
                         <a href="{{ route('orang-tua.rapor.unduh', $anak) }}?kertas=A4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-[13px] font-semibold">Unduh A4</a>
                         <a href="{{ route('orang-tua.rapor.unduh', $anak) }}?kertas=F4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-[13px] font-semibold">F4</a>
                     </div>
-                    <p class="mt-2 text-[12px] text-on-surface-variant">Butuh bantuan? Hubungi wali kelas: {{ $anak->rombel->wali->name ?? '—' }}.</p>
+                    <p class="mt-2 text-[12px] text-on-surface-variant">Butuh bantuan? Hubungi wali kelas: {{ $anak->rombel->wali->name ?? '—' }}@if ($anak->rombel->wali && ! $anak->rombel->wali->is_active) (Nonaktif)@endif.</p>
                 </div>
             </div>
         </div>

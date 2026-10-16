@@ -181,6 +181,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/guru', [GuruController::class, 'index'])->name('guru.index');
     Route::get('/guru/tabel', [GuruController::class, 'table'])->name('guru.table');
+    Route::patch('/guru/{guru}/status', [GuruController::class, 'updateStatus'])->name('guru.status');
+    Route::get('/guru/{guru}/ganti-wali', [GuruController::class, 'gantiWali'])->name('guru.ganti-wali');
+    Route::post('/guru/{guru}/ganti-wali', [GuruController::class, 'simpanWali'])->name('guru.simpan-wali');
     Route::get('/guru/create', [GuruController::class, 'create'])->name('guru.create');
     Route::post('/guru', [GuruController::class, 'store'])->name('guru.store');
     Route::get('/guru/{guru}/edit', [GuruController::class, 'edit'])->name('guru.edit');

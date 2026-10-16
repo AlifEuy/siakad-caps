@@ -26,6 +26,14 @@
                         <a href="{{ route('admin.guru.edit', $row) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Ubah">
                             <span class="material-symbols-outlined text-[20px]">edit</span>
                         </a>
+                        <form method="post" action="{{ route('admin.guru.status', $row) }}" class="inline" data-konfirmasi="{{ $row->is_active ? 'Akun dinonaktifkan dan tidak bisa login.' : 'Akun diaktifkan kembali.' }}" data-judul="{{ $row->is_active ? 'Nonaktifkan guru?' : 'Aktifkan guru?' }}" data-ya="{{ $row->is_active ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}" data-varian="{{ $row->is_active ? 'bahaya' : 'hijau' }}">
+                            @csrf
+                            @method('patch')
+                            <input type="hidden" name="is_active" value="{{ $row->is_active ? '0' : '1' }}">
+                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg {{ $row->is_active ? 'text-error hover:bg-error-container' : 'text-green-600 hover:bg-green-50' }} transition-colors cursor-pointer" title="{{ $row->is_active ? 'Nonaktifkan' : 'Aktifkan' }}">
+                                <span class="material-symbols-outlined text-[20px]">{{ $row->is_active ? 'block' : 'check_circle' }}</span>
+                            </button>
+                        </form>
                         <form method="post" action="{{ route('admin.guru.destroy', $row) }}" class="inline" data-konfirmasi="Data yang dihapus tidak bisa dikembalikan." data-judul="Hapus guru?" data-ya="Ya, Hapus" data-varian="bahaya">
                             @csrf
                             @method('delete')

@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Guru\SimpanWaliPengganti;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\GantiWaliRequest;
 use App\Http\Requests\Admin\GuruRequest;
+use App\Http\Requests\Admin\PenggunaStatusRequest;
 use App\Http\Requests\FilterGuruRequest;
+use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use App\Models\User;
+use App\Queries\AmpuanGuru;
 use App\Queries\GuruGrid;
 use App\Support\Peran;
 use Illuminate\Http\RedirectResponse;
@@ -61,6 +66,38 @@ class GuruController extends Controller
         $guru->update($request->validated());
 
         return redirect()->route('admin.guru.index')->with('status', 'guru-diubah');
+    }
+
+    public function updateStatus(PenggunaStatusRequest $request, User $guru): RedirectResponse
+    {
+        abort_unless(in_array($guru->role, [Peran::GURU_KELAS, Peran::GURU_MAPEL], true), 404);
+
+        $guru->update(['is_active' => $request->boolean('is_active')]);
+
+        if (! $guru->is_active && $guru->rombelDiwalikan()->exists()) {
+            return redirect()->route('admin.guru.ganti-wali', $guru)->with('status', 'guru-dinonaktifkan');
+        }
+
+        return back()->with('status', $guru->is_active ? 'guru-diaktifkan' : 'guru-dinonaktifkan');
+    }
+
+    public function gantiWali(User $guru, AmpuanGuru $ampuan): View
+    {
+        abort_unless(in_array($guru->role, [Peran::GURU_KELAS, Peran::GURU_MAPEL], true), 404);
+
+        $rombels = $guru->rombelDiwalikan()->with('tahunAjaran')->orderByDesc('id')->get();
+        $calon = $rombels->mapWithKeys(fn (Rombel $rombel) => [$rombel->id => $ampuan->calonWali($rombel, $guru->id)]);
+
+        return view('admin.guru.ganti-wali', ['guru' => $guru, 'rombels' => $rombels, 'calon' => $calon]);
+    }
+
+    public function simpanWali(GantiWaliRequest $request, User $guru, SimpanWaliPengganti $aksi): RedirectResponse
+    {
+        abort_unless(in_array($guru->role, [Peran::GURU_KELAS, Peran::GURU_MAPEL], true), 404);
+
+        $aksi->handle($guru, $request->input('wali', []), $request->input('baru', []));
+
+        return redirect()->route('admin.guru.index')->with('status', 'wali-diganti');
     }
 
     public function destroy(User $guru): RedirectResponse

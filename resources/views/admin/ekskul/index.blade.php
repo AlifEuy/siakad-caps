@@ -20,7 +20,7 @@
                         <tr>
                             <td>{{ $row->nama }}</td>
                             <td>{{ ucfirst($row->jenis) }}</td>
-                            <td>{{ $row->pembina?->name ?? '—' }}</td>
+                            <td>{{ $row->pembina?->name ?? '—' }}@if ($row->pembina && ! $row->pembina->is_active) <span class="ml-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container-high text-on-surface-variant">Nonaktif</span>@endif</td>
                             <td class="whitespace-nowrap">
                                 <div class="flex items-center gap-1">
                                     <a href="{{ route('admin.ekskul.edit', $row) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Ubah">

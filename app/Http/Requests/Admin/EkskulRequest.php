@@ -37,6 +37,8 @@ class EkskulRequest extends FormRequest
 
                     if ($pembina === null || ! in_array($pembina->role, [Peran::GURU_KELAS, Peran::GURU_MAPEL], true)) {
                         $fail('Pembina harus Guru Kelas atau Guru Mapel.');
+                    } elseif (! $pembina->is_active) {
+                        $fail('Pembina harus akun aktif. Aktifkan dulu atau pilih guru lain.');
                     }
                 },
             ],

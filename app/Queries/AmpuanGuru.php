@@ -10,6 +10,7 @@ use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Models\User;
 use App\Support\Peran;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Satu-satunya sumber kebenaran "siapa mengampu apa".
@@ -221,6 +222,22 @@ class AmpuanGuru
         }
 
         return $ids;
+    }
+
+    /** Guru layak menjadi wali rombel: aktif, belum wali di tahun itu, bukan yang diganti. */
+    public function calonWali(Rombel $rombel, int $kecualiId): Collection
+    {
+        $terisi = Rombel::where('tahun_ajaran_id', $rombel->tahun_ajaran_id)
+            ->where('id', '!=', $rombel->id)
+            ->pluck('wali_user_id')
+            ->push($kecualiId)
+            ->all();
+
+        return User::where('role', Peran::GURU_KELAS)
+            ->where('is_active', true)
+            ->whereNotIn('id', $terisi)
+            ->orderBy('name')
+            ->get();
     }
 
     /** Id mapel yang dijadwalkan di satu rombel (sumber baris nilai rapor). */

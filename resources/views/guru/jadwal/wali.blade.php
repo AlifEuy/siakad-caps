@@ -25,7 +25,7 @@
                                         <span class="text-[12px] font-bold text-primary whitespace-nowrap">{{ substr($sel->jam_mulai, 0, 5) }}–{{ substr($sel->jam_selesai, 0, 5) }}</span>
                                         <div class="min-w-0 flex-1">
                                             <p class="font-semibold text-on-surface text-[14px]">{{ $sel->label() }}{{ $sel->jenis === 'mapel' ? ' — '.$sel->mapel->nama : '' }}</p>
-                                            <p class="text-[12px] text-on-surface-variant">{{ $sel->pengajar?->name ?? '—' }}</p>
+                                            <p class="text-[12px] text-on-surface-variant">{{ $sel->pengajar?->name ?? '—' }}@if ($sel->pengajar && ! $sel->pengajar->is_active) <span class="ml-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-surface-container-high text-on-surface-variant">Nonaktif</span>@endif</p>
                                         </div>
                                     </div>
                                 @empty

@@ -109,3 +109,110 @@ test('badge status hijau hanya untuk aktif dan tabel memakai datatables', functi
     expect($html)->toContain('bg-green-100')
         ->and($html)->toContain("initTabelData('#tabel-guru'");
 });
+
+test('toggle menonaktifkan guru tanpa rombel', function () {
+    $guru = User::factory()->create(['role' => 'guru_mapel']);
+
+    $this->actingAs($this->admin)->patch("/admin/guru/{$guru->id}/status", ['is_active' => '0'])
+        ->assertSessionHasNoErrors();
+
+    expect($guru->refresh()->is_active)->toBeFalse();
+});
+
+test('nonaktifkan wali mengarah ke ganti wali', function () {
+    $wali = User::factory()->create(['role' => 'guru_kelas']);
+    $tahun = TahunAjaran::create(['nama' => '2026/2027', 'semester' => 'ganjil']);
+    $rombel = Rombel::create([
+        'tahun_ajaran_id' => $tahun->id,
+        'tingkat' => 4,
+        'nama' => '4',
+        'wali_user_id' => $wali->id,
+    ]);
+
+    $this->actingAs($this->admin)->patch("/admin/guru/{$wali->id}/status", ['is_active' => '0'])
+        ->assertRedirect("/admin/guru/{$wali->id}/ganti-wali");
+
+    expect($wali->refresh()->is_active)->toBeFalse();
+});
+
+test('ganti wali dengan guru yang ada', function () {
+    $wali = User::factory()->create(['role' => 'guru_kelas']);
+    $pengganti = User::factory()->create(['role' => 'guru_kelas']);
+    $tahun = TahunAjaran::create(['nama' => '2026/2027', 'semester' => 'ganjil']);
+    $rombel = Rombel::create([
+        'tahun_ajaran_id' => $tahun->id,
+        'tingkat' => 4,
+        'nama' => '4',
+        'wali_user_id' => $wali->id,
+    ]);
+
+    $this->actingAs($this->admin)->post("/admin/guru/{$wali->id}/ganti-wali", [
+        'wali' => [$rombel->id => (string) $pengganti->id],
+    ])->assertSessionHasNoErrors();
+
+    expect($rombel->refresh()->wali_user_id)->toBe($pengganti->id);
+});
+
+test('ganti wali dengan mendaftarkan guru baru', function () {
+    $wali = User::factory()->create(['role' => 'guru_kelas']);
+    $tahun = TahunAjaran::create(['nama' => '2026/2027', 'semester' => 'ganjil']);
+    $rombel = Rombel::create([
+        'tahun_ajaran_id' => $tahun->id,
+        'tingkat' => 4,
+        'nama' => '4',
+        'wali_user_id' => $wali->id,
+    ]);
+
+    $this->actingAs($this->admin)->post("/admin/guru/{$wali->id}/ganti-wali", [
+        'wali' => [$rombel->id => 'baru'],
+        'baru' => [$rombel->id => [
+            'nama' => 'Guru Baru',
+            'username' => 'guru.baru',
+            'email' => 'guru.baru@sekolah.id',
+            'password' => 'rahasia-123',
+            'password_confirmation' => 'rahasia-123',
+        ]],
+    ])->assertSessionHasNoErrors();
+
+    $baru = User::where('username', 'guru.baru')->first();
+
+    expect($baru)->not->toBeNull()
+        ->and($baru->role)->toBe('guru_kelas')
+        ->and($rombel->refresh()->wali_user_id)->toBe($baru->id);
+});
+
+test('ganti wali menolak yang kosong dan tak layak', function () {
+    $wali = User::factory()->create(['role' => 'guru_kelas']);
+    $mapel = User::factory()->create(['role' => 'guru_mapel']);
+    $tahun = TahunAjaran::create(['nama' => '2026/2027', 'semester' => 'ganjil']);
+    $rombel = Rombel::create([
+        'tahun_ajaran_id' => $tahun->id,
+        'tingkat' => 4,
+        'nama' => '4',
+        'wali_user_id' => $wali->id,
+    ]);
+
+    $this->actingAs($this->admin)->from("/admin/guru/{$wali->id}/ganti-wali")->post("/admin/guru/{$wali->id}/ganti-wali", [
+        'wali' => [],
+    ])->assertSessionHasErrors("wali.{$rombel->id}");
+
+    $this->actingAs($this->admin)->from("/admin/guru/{$wali->id}/ganti-wali")->post("/admin/guru/{$wali->id}/ganti-wali", [
+        'wali' => [$rombel->id => (string) $mapel->id],
+    ])->assertSessionHasErrors("wali.{$rombel->id}");
+
+    expect($rombel->refresh()->wali_user_id)->toBe($wali->id);
+});
+
+test('akun nonaktif ditolak sebagai wali dan pengajar baru', function () {
+    $nonaktif = User::factory()->create(['role' => 'guru_kelas', 'is_active' => false]);
+    $tahun = TahunAjaran::create(['nama' => '2026/2027', 'semester' => 'ganjil']);
+
+    $this->actingAs($this->admin)->from('/admin/rombel/create')->post('/admin/rombel', [
+        'tahun_ajaran_id' => $tahun->id,
+        'tingkat' => 4,
+        'nama' => '4',
+        'wali_user_id' => $nonaktif->id,
+    ])->assertSessionHasErrors('wali_user_id');
+
+    expect(Rombel::count())->toBe(0);
+});
