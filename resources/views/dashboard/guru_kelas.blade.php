@@ -5,7 +5,7 @@
 
         @if ($rombel)
             <div class="mt-6 grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                <x-stat-card label="Rombel Saya" ikon="meeting_room" :nilai="'Kelas '.$rombel->tingkat.$rombel->nama" :sub="$jumlahSiswa.' siswa'" />
+                <x-stat-card label="Rombel Saya" ikon="meeting_room" :nilai="'Kelas '.$rombel->nama" :sub="$jumlahSiswa.' siswa'" />
                 <x-stat-card label="Absensi Hari Ini" ikon="fact_check" :nilai="$absensiTerisi > 0 ? 'Sudah diisi' : 'Belum diisi'" :sub="ucfirst($namaHari).' • '.$absensiTerisi.' catatan'" />
                 <x-stat-card label="Kegiatan Hari Ini" ikon="calendar_month" :nilai="count($jadwalHariIni)" :sub="ucfirst($namaHari)" />
             </div>

@@ -16,7 +16,7 @@
                                     <span class="text-[12px] font-bold text-primary whitespace-nowrap">{{ substr($sel->jam_mulai, 0, 5) }}–{{ substr($sel->jam_selesai, 0, 5) }}</span>
                                     <div class="min-w-0 flex-1">
                                         <p class="font-semibold text-on-surface text-[14px]">{{ $sel->mapel->nama }}</p>
-                                        <p class="text-[12px] text-on-surface-variant">Kelas {{ $sel->rombel->tingkat }}{{ $sel->rombel->nama }} &middot; {{ $sel->rombel->tahunAjaran->nama }}</p>
+                                        <p class="text-[12px] text-on-surface-variant">Kelas {{ $sel->rombel->nama }} &middot; {{ $sel->rombel->tahunAjaran->nama }}</p>
                                     </div>
                                 </div>
                             @empty

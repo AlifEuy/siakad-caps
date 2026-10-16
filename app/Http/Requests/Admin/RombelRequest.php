@@ -17,6 +17,19 @@ class RombelRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('nama'))) {
+            $nama = strtoupper(trim($this->input('nama')));
+
+            if (preg_match('/^[A-Z]$/', $nama) && $this->input('tingkat') !== null) {
+                $nama = $this->input('tingkat').$nama;
+            }
+
+            $this->merge(['nama' => $nama]);
+        }
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -46,6 +59,29 @@ class RombelRequest extends FormRequest
                     ->where('tahun_ajaran_id', $tahunId)
                     ->where('tingkat', $this->input('tingkat'))
                     ->ignore($abaikan),
+                function ($attribute, $value, $fail) use ($tahunId, $abaikan) {
+                    $nama = strtoupper(trim((string) $value));
+                    $tingkat = (string) $this->input('tingkat');
+
+                    if (preg_match('/^[A-Z]$/', $nama)) {
+                        $nama = $tingkat.$nama;
+                    }
+
+                    $adaSaudara = Rombel::where('tahun_ajaran_id', $tahunId)
+                        ->where('tingkat', $this->input('tingkat'))
+                        ->when($abaikan, fn ($query) => $query->where('id', '!=', $abaikan))
+                        ->exists();
+
+                    if (! $adaSaudara && $nama !== $tingkat) {
+                        $fail('Satu-satunya kelas tingkat '.$tingkat.' dinamai '.$tingkat.'.');
+
+                        return;
+                    }
+
+                    if ($adaSaudara && ($nama === $tingkat || ! preg_match('/^\d[A-Z]$/', $nama) || ! str_starts_with($nama, $tingkat))) {
+                        $fail('Kelas ke-2 dst. memakai angka+huruf ('.$tingkat.'A).');
+                    }
+                },
             ],
             'wali_user_id' => [
                 'required',

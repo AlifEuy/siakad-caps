@@ -12,7 +12,7 @@
                         <span class="text-[12px] font-bold text-primary whitespace-nowrap">{{ substr($jadwal->jam_mulai, 0, 5) }}–{{ substr($jadwal->jam_selesai, 0, 5) }}</span>
                         <div class="min-w-0">
                             <p class="font-semibold text-on-surface text-[14px]">{{ $jadwal->mapel->nama }}</p>
-                            <p class="text-[12px] text-on-surface-variant">Kelas {{ $jadwal->rombel->tingkat }}{{ $jadwal->rombel->nama }}</p>
+                            <p class="text-[12px] text-on-surface-variant">Kelas {{ $jadwal->rombel->nama }}</p>
                         </div>
                     </div>
                 @endforeach

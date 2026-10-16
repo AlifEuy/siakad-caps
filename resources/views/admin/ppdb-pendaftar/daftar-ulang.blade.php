@@ -12,7 +12,7 @@
                     <x-input-label for="rombel_id" value="Rombel Kelas 1 Tujuan" />
                     <select id="rombel_id" name="rombel_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
                         @foreach ($rombel as $row)
-                            <option value="{{ $row->id }}" @selected(old('rombel_id') == $row->id)>Kelas {{ $row->tingkat }}{{ $row->nama }} — terisi {{ $row->siswa_count }}/{{ $row->kapasitas }}</option>
+                            <option value="{{ $row->id }}" @selected(old('rombel_id') == $row->id)>Kelas {{ $row->nama }} — terisi {{ $row->siswa_count }}/{{ $row->kapasitas }}</option>
                         @endforeach
                     </select>
                     <x-input-error class="mt-2" :messages="$errors->get('rombel_id')" />

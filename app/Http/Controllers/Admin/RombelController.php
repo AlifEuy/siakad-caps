@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Rombel\SimpanRombel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RombelRequest;
 use App\Models\Rombel;
@@ -26,12 +27,13 @@ class RombelController extends Controller
             'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
             'tahunAktif' => TahunAjaran::aktif(),
             'wali' => User::where('role', Peran::GURU_KELAS)->orderBy('name')->get(),
+            ...$this->petaForm(),
         ]);
     }
 
-    public function store(RombelRequest $request): RedirectResponse
+    public function store(RombelRequest $request, SimpanRombel $simpan): RedirectResponse
     {
-        Rombel::create($request->validated());
+        $simpan->handle($request->validated());
 
         return redirect()->route('admin.rombel.index')->with('status', 'rombel-dibuat');
     }
@@ -42,12 +44,13 @@ class RombelController extends Controller
             'rombel' => $rombel,
             'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
             'wali' => User::where('role', Peran::GURU_KELAS)->orderBy('name')->get(),
+            ...$this->petaForm(),
         ]);
     }
 
-    public function update(RombelRequest $request, Rombel $rombel): RedirectResponse
+    public function update(RombelRequest $request, Rombel $rombel, SimpanRombel $simpan): RedirectResponse
     {
-        $rombel->update($request->validated());
+        $simpan->handle($request->validated(), $rombel);
 
         return redirect()->route('admin.rombel.index')->with('status', 'rombel-diubah');
     }
@@ -61,5 +64,20 @@ class RombelController extends Controller
         $rombel->delete();
 
         return redirect()->route('admin.rombel.index')->with('status', 'rombel-dihapus');
+    }
+
+    /** Peta nama per tingkat dan wali terisi per tahun untuk bantuan form. */
+    private function petaForm(): array
+    {
+        $semua = Rombel::get(['tahun_ajaran_id', 'tingkat', 'nama', 'wali_user_id']);
+
+        return [
+            'petaNama' => $semua->groupBy('tahun_ajaran_id')->map(
+                fn ($rows) => $rows->groupBy('tingkat')->map(fn ($r) => $r->pluck('nama')->values())
+            ),
+            'waliTerisi' => $semua->groupBy('tahun_ajaran_id')->map(
+                fn ($rows) => $rows->pluck('wali_user_id')->values()
+            ),
+        ];
     }
 }

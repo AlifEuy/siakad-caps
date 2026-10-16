@@ -14,13 +14,13 @@ test('admin bisa membuat rombel dengan wali', function () {
     $response = $this->actingAs($this->admin)->post('/admin/rombel', [
         'tahun_ajaran_id' => $this->tahun->id,
         'tingkat' => 1,
-        'nama' => '1A',
+        'nama' => '1',
         'wali_user_id' => $this->wali->id,
         'kapasitas' => 28,
     ]);
 
     $response->assertSessionHasNoErrors()->assertRedirect('/admin/rombel');
-    expect(Rombel::where('nama', '1A')->exists())->toBeTrue();
+    expect(Rombel::where('nama', '1')->exists())->toBeTrue();
 });
 
 test('wali harus guru kelas', function () {
@@ -29,7 +29,7 @@ test('wali harus guru kelas', function () {
     $response = $this->actingAs($this->admin)->from('/admin/rombel')->post('/admin/rombel', [
         'tahun_ajaran_id' => $this->tahun->id,
         'tingkat' => 1,
-        'nama' => '1A',
+        'nama' => '1',
         'wali_user_id' => $mapel->id,
     ]);
 
@@ -40,14 +40,14 @@ test('satu guru hanya wali satu rombel per tahun ajaran', function () {
     Rombel::create([
         'tahun_ajaran_id' => $this->tahun->id,
         'tingkat' => 1,
-        'nama' => '1A',
+        'nama' => '1',
         'wali_user_id' => $this->wali->id,
     ]);
 
     $response = $this->actingAs($this->admin)->from('/admin/rombel')->post('/admin/rombel', [
         'tahun_ajaran_id' => $this->tahun->id,
         'tingkat' => 2,
-        'nama' => '2A',
+        'nama' => '2',
         'wali_user_id' => $this->wali->id,
     ]);
 
@@ -57,7 +57,7 @@ test('satu guru hanya wali satu rombel per tahun ajaran', function () {
     $boleh = $this->actingAs($this->admin)->post('/admin/rombel', [
         'tahun_ajaran_id' => $tahunLain->id,
         'tingkat' => 2,
-        'nama' => '2A',
+        'nama' => '2',
         'wali_user_id' => $this->wali->id,
     ]);
 
@@ -72,12 +72,19 @@ test('nama rombel unik per tingkat per tahun', function () {
         'nama' => '1A',
         'wali_user_id' => $this->wali->id,
     ]);
+    Rombel::create([
+        'tahun_ajaran_id' => $this->tahun->id,
+        'tingkat' => 1,
+        'nama' => '1B',
+        'wali_user_id' => $wali2->id,
+    ]);
 
+    $wali3 = User::factory()->create(['role' => 'guru_kelas']);
     $response = $this->actingAs($this->admin)->from('/admin/rombel')->post('/admin/rombel', [
         'tahun_ajaran_id' => $this->tahun->id,
         'tingkat' => 1,
         'nama' => '1A',
-        'wali_user_id' => $wali2->id,
+        'wali_user_id' => $wali3->id,
     ]);
 
     $response->assertSessionHasErrors('nama');
@@ -102,4 +109,55 @@ test('rombel berisi siswa tidak bisa dihapus', function () {
 
     $response->assertSessionHasErrors();
     expect(Rombel::find($rombel->id))->not->toBeNull();
+});
+
+function paketRombel(array $extra = []): array
+{
+    return [
+        'tahun_ajaran_id' => TahunAjaran::first()->id,
+        'tingkat' => 4,
+        'nama' => '4',
+        'wali_user_id' => User::factory()->create(['role' => 'guru_kelas'])->id,
+        'kapasitas' => 28,
+        ...$extra,
+    ];
+}
+
+test('kelas tunggal cukup angka tingkat', function () {
+    $this->actingAs($this->admin)->post('/admin/rombel', paketRombel())->assertSessionHasNoErrors();
+
+    expect(Rombel::where('nama', '4')->exists())->toBeTrue();
+});
+
+test('kelas kedua menormalkan huruf dan me-rename yang lama', function () {
+    $this->actingAs($this->admin)->post('/admin/rombel', paketRombel());
+
+    $this->actingAs($this->admin)->post('/admin/rombel', paketRombel(['nama' => 'b']))
+        ->assertSessionHasNoErrors();
+
+    expect(Rombel::where('nama', '4A')->exists())->toBeTrue()
+        ->and(Rombel::where('nama', '4B')->exists())->toBeTrue()
+        ->and(Rombel::where('nama', '4')->exists())->toBeFalse();
+});
+
+test('form create membawa peta nama dan label tahun lengkap', function () {
+    $this->actingAs($this->admin)->get('/admin/rombel/create')
+        ->assertOk()
+        ->assertSee('data-peta-nama', false)
+        ->assertSee('data-wali-terisi', false);
+});
+
+test('format nama di luar aturan ditolak', function () {
+    $this->actingAs($this->admin)->from('/admin/rombel/create')->post('/admin/rombel', paketRombel(['nama' => '4AB']))
+        ->assertSessionHasErrors('nama');
+
+    $this->actingAs($this->admin)->from('/admin/rombel/create')->post('/admin/rombel', paketRombel(['nama' => '5A']))
+        ->assertSessionHasErrors('nama');
+
+    $this->actingAs($this->admin)->post('/admin/rombel', paketRombel())->assertSessionHasNoErrors();
+
+    $this->actingAs($this->admin)->from('/admin/rombel/create')->post('/admin/rombel', paketRombel(['nama' => '4']))
+        ->assertSessionHasErrors('nama');
+
+    expect(Rombel::count())->toBe(1);
 });
