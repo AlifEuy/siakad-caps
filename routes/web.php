@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AbsensiController as AdminAbsensiController;
 use App\Http\Controllers\Admin\CpController;
 use App\Http\Controllers\Admin\EkskulController as AdminEkskulController;
 use App\Http\Controllers\Admin\GuruController;
+use App\Http\Controllers\Admin\HariLiburController as AdminHariLiburController;
 use App\Http\Controllers\Admin\JadwalController as AdminJadwalController;
 use App\Http\Controllers\Admin\KenaikanController as AdminKenaikanController;
 use App\Http\Controllers\Admin\MapelController;
@@ -142,6 +143,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/mapel/{mapel}/edit', [MapelController::class, 'edit'])->name('mapel.edit');
     Route::put('/mapel/{mapel}', [MapelController::class, 'update'])->name('mapel.update');
     Route::delete('/mapel/{mapel}', [MapelController::class, 'destroy'])->name('mapel.destroy');
+
+    Route::get('/hari-libur', [AdminHariLiburController::class, 'index'])->name('hari-libur.index');
+    Route::get('/hari-libur/create', [AdminHariLiburController::class, 'create'])->name('hari-libur.create');
+    Route::post('/hari-libur', [AdminHariLiburController::class, 'store'])->name('hari-libur.store');
+    Route::get('/hari-libur/{hari_libur}/edit', [AdminHariLiburController::class, 'edit'])->name('hari-libur.edit');
+    Route::put('/hari-libur/{hari_libur}', [AdminHariLiburController::class, 'update'])->name('hari-libur.update');
+    Route::delete('/hari-libur/{hari_libur}', [AdminHariLiburController::class, 'destroy'])->name('hari-libur.destroy');
 
     Route::get('/rombel', [RombelController::class, 'index'])->name('rombel.index');
     Route::get('/rombel/create', [RombelController::class, 'create'])->name('rombel.create');

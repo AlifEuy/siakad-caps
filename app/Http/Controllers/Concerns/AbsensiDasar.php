@@ -6,6 +6,7 @@ use App\Models\Absensi;
 use App\Models\AbsensiLock;
 use App\Models\AbsensiLog;
 use App\Models\AbsensiUnlock;
+use App\Models\HariLibur;
 use App\Models\Pengaturan;
 use App\Models\Rombel;
 use App\Models\Siswa;
@@ -36,7 +37,11 @@ trait AbsensiDasar
     {
         $libur = Pengaturan::current()->hari_libur ?? 'minggu';
 
-        return $this->namaHari($tanggal) === 'minggu' || $this->namaHari($tanggal) === $libur;
+        if ($this->namaHari($tanggal) === 'minggu' || $this->namaHari($tanggal) === $libur) {
+            return true;
+        }
+
+        return HariLibur::whereDate('tanggal', $tanggal->toDateString())->exists();
     }
 
     private function terkunci(Rombel $rombel, Carbon $tanggal): bool

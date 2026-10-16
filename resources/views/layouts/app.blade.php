@@ -52,6 +52,7 @@
                 'admin.ekskul-nilai.*' => ['Nilai Ekskul', 'admin.ekskul-nilai.index'],
                 'admin.catatan.*' => ['Catatan Wali', 'admin.catatan.index'],
                 'admin.rapor.*' => ['Rapor', 'admin.rapor.index'],
+                'admin.hari-libur.*' => ['Hari Libur', 'admin.hari-libur.index'],
                 'admin.kenaikan.*' => ['Kenaikan Kelas', 'admin.kenaikan.index'],
                 'admin.pengumuman.*' => ['Pengumuman', 'admin.pengumuman.index'],
                 'guru.pengumuman.*' => ['Pengumuman', 'guru.pengumuman.index'],
@@ -114,6 +115,7 @@
                 $grupTautan = array_merge($grupTautan, [
                     ['judul' => 'Data Master', 'items' => [
                         ['label' => 'Tahun Ajaran', 'ikon' => 'date_range', 'href' => route('admin.tahun-ajaran.index'), 'aktif' => request()->routeIs('admin.tahun-ajaran.*')],
+                        ['label' => 'Hari Libur', 'ikon' => 'event_busy', 'href' => route('admin.hari-libur.index'), 'aktif' => request()->routeIs('admin.hari-libur.*')],
                         ['label' => 'Mapel', 'ikon' => 'book', 'href' => route('admin.mapel.index'), 'aktif' => request()->routeIs('admin.mapel.*')],
                         ['label' => 'Rombel', 'ikon' => 'meeting_room', 'href' => route('admin.rombel.index'), 'aktif' => request()->routeIs('admin.rombel.*')],
                         ['label' => 'Guru', 'ikon' => 'person', 'href' => route('admin.guru.index'), 'aktif' => request()->routeIs('admin.guru.*')],
