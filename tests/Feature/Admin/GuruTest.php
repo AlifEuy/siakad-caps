@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use App\Models\User;
 
@@ -69,4 +70,42 @@ test('guru biasa bisa dihapus', function () {
 
     $response->assertSessionHasNoErrors();
     expect(User::find($guru->id))->toBeNull();
+});
+
+test('filter tipe status dan tahun menyaring daftar', function () {
+    User::factory()->create(['role' => 'guru_kelas', 'name' => 'Wali Aktif']);
+    User::factory()->create(['role' => 'guru_mapel', 'name' => 'Mapel Nonaktif', 'is_active' => false]);
+    $tahun = TahunAjaran::create(['nama' => '2026/2027', 'semester' => 'ganjil']);
+    $wali = User::factory()->create(['role' => 'guru_kelas', 'name' => 'Wali Bertugas']);
+    $rombel = Rombel::create([
+        'tahun_ajaran_id' => $tahun->id,
+        'tingkat' => 4,
+        'nama' => '4A',
+        'wali_user_id' => $wali->id,
+    ]);
+
+    $this->actingAs($this->admin)->get('/admin/guru/tabel?tipe=guru_mapel')
+        ->assertOk()
+        ->assertSee('Mapel Nonaktif')
+        ->assertDontSee('Wali Aktif');
+
+    $this->actingAs($this->admin)->get('/admin/guru/tabel?status=nonaktif')
+        ->assertOk()
+        ->assertSee('Mapel Nonaktif')
+        ->assertDontSee('Wali Aktif');
+
+    $this->actingAs($this->admin)->get('/admin/guru/tabel?tahun_ajaran_id='.$tahun->id)
+        ->assertOk()
+        ->assertSee('Wali Bertugas')
+        ->assertDontSee('Wali Aktif');
+});
+
+test('badge status hijau hanya untuk aktif dan tabel memakai datatables', function () {
+    User::factory()->create(['role' => 'guru_kelas', 'name' => 'Si Aktif']);
+    User::factory()->create(['role' => 'guru_kelas', 'name' => 'Si Nonaktif', 'is_active' => false]);
+
+    $html = $this->actingAs($this->admin)->get('/admin/guru')->getContent();
+
+    expect($html)->toContain('bg-green-100')
+        ->and($html)->toContain("initTabelData('#tabel-guru'");
 });

@@ -4,18 +4,35 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\GuruRequest;
+use App\Http\Requests\FilterGuruRequest;
+use App\Models\TahunAjaran;
 use App\Models\User;
+use App\Queries\GuruGrid;
 use App\Support\Peran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class GuruController extends Controller
 {
-    public function index(): View
+    public function index(FilterGuruRequest $request, GuruGrid $grid): View
     {
-        return view('admin.guru.index', [
-            'guru' => User::whereIn('role', [Peran::GURU_KELAS, Peran::GURU_MAPEL])->orderBy('name')->get(),
+        return view('admin.guru.index', $grid->data(
+            $request->input('tipe'),
+            $request->input('status'),
+            $request->input('tahun_ajaran_id') ? (int) $request->input('tahun_ajaran_id') : null
+        ) + [
+            'tahuns' => TahunAjaran::orderByDesc('nama')->orderBy('semester')->get(),
+            'filter' => $request->only(['tipe', 'status', 'tahun_ajaran_id']),
         ]);
+    }
+
+    public function table(FilterGuruRequest $request, GuruGrid $grid): View
+    {
+        return view('admin.guru._table', $grid->data(
+            $request->input('tipe'),
+            $request->input('status'),
+            $request->input('tahun_ajaran_id') ? (int) $request->input('tahun_ajaran_id') : null
+        ));
     }
 
     public function create(): View

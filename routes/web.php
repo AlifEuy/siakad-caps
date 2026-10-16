@@ -180,6 +180,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/absensi/kunci', [AdminAbsensiController::class, 'kunci'])->name('absensi.kunci');
 
     Route::get('/guru', [GuruController::class, 'index'])->name('guru.index');
+    Route::get('/guru/tabel', [GuruController::class, 'table'])->name('guru.table');
     Route::get('/guru/create', [GuruController::class, 'create'])->name('guru.create');
     Route::post('/guru', [GuruController::class, 'store'])->name('guru.store');
     Route::get('/guru/{guru}/edit', [GuruController::class, 'edit'])->name('guru.edit');
