@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Absensi;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
@@ -176,4 +177,63 @@ test('dropdown rombel form hanya tahun aktif', function () {
     $html = $this->actingAs($this->admin)->get('/admin/siswa/create')->getContent();
 
     expect($html)->toContain('value="'.$baru->id.'"');
+});
+
+test('hapus anak terakhir ikut menghapus akun ortu', function () {
+    $ortu = User::factory()->create(['role' => 'orang_tua']);
+    $siswa = Siswa::create([
+        'nis' => '020',
+        'nama' => 'Anak Terakhir',
+        'jk' => 'L',
+        'tanggal_lahir' => '2018-05-01',
+        'rombel_id' => Rombel::first()->id,
+        'ortu_user_id' => $ortu->id,
+    ]);
+
+    $this->actingAs($this->admin)->delete("/admin/siswa/{$siswa->id}")->assertSessionHasNoErrors();
+
+    expect(Siswa::find($siswa->id))->toBeNull()
+        ->and(User::find($ortu->id))->toBeNull();
+});
+
+test('hapus mempertahankan ortu yang masih punya anak', function () {
+    $ortu = User::factory()->create(['role' => 'orang_tua']);
+
+    foreach (['021', '022'] as $nis) {
+        Siswa::create([
+            'nis' => $nis,
+            'nama' => "Anak {$nis}",
+            'jk' => 'L',
+            'tanggal_lahir' => '2018-05-01',
+            'rombel_id' => Rombel::first()->id,
+            'ortu_user_id' => $ortu->id,
+        ]);
+    }
+
+    $hapus = Siswa::where('nis', '021')->first();
+    $this->actingAs($this->admin)->delete("/admin/siswa/{$hapus->id}")->assertSessionHasNoErrors();
+
+    expect(Siswa::find($hapus->id))->toBeNull()
+        ->and(User::find($ortu->id))->not->toBeNull();
+});
+
+test('hapus diblokir bila siswa sudah berdata akademik', function () {
+    $siswa = Siswa::create([
+        'nis' => '023',
+        'nama' => 'Anak Berdata',
+        'jk' => 'L',
+        'tanggal_lahir' => '2018-05-01',
+        'rombel_id' => Rombel::first()->id,
+    ]);
+    Absensi::create([
+        'rombel_id' => Rombel::first()->id,
+        'siswa_id' => $siswa->id,
+        'tanggal' => '2026-08-04',
+        'status' => 'hadir',
+    ]);
+
+    $this->actingAs($this->admin)->from('/admin/siswa')->delete("/admin/siswa/{$siswa->id}")
+        ->assertSessionHasErrors('siswa');
+
+    expect(Siswa::find($siswa->id))->not->toBeNull();
 });

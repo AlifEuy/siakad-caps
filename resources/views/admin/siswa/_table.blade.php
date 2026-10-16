@@ -40,7 +40,7 @@
                                 </button>
                             </form>
                         @endif
-                        <form method="post" action="{{ route('admin.siswa.destroy', $row) }}" class="inline" data-konfirmasi="Data yang dihapus tidak bisa dikembalikan." data-judul="Hapus siswa?" data-ya="Ya, Hapus" data-varian="bahaya">
+                        <form method="post" action="{{ route('admin.siswa.destroy', $row) }}" class="inline" data-konfirmasi="{{ $row->ortu_user_id && ($anakPerOrtu[$row->ortu_user_id] ?? 0) <= 1 ? 'Ini anak terakhir. Akun ortu '.$row->orangTua->name.' ikut dihapus.' : 'Data yang dihapus tidak bisa dikembalikan.' }}" data-judul="Hapus siswa?" data-ya="Ya, Hapus" data-varian="bahaya">
                             @csrf
                             @method('delete')
                             <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-error hover:bg-error-container transition-colors cursor-pointer" title="Hapus">

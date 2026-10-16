@@ -14,6 +14,11 @@ class SiswaGrid
             ->orderBy('nama')
             ->get();
 
-        return compact('siswa');
+        $anakPerOrtu = Siswa::whereIn('ortu_user_id', $siswa->pluck('ortu_user_id')->filter()->unique())
+            ->selectRaw('ortu_user_id, COUNT(*) as jumlah')
+            ->groupBy('ortu_user_id')
+            ->pluck('jumlah', 'ortu_user_id');
+
+        return compact('siswa', 'anakPerOrtu');
     }
 }

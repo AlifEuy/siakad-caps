@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Siswa\HapusSiswa;
 use App\Actions\Siswa\ImportSiswa;
 use App\Actions\Siswa\SimpanSiswa;
 use App\Exports\SiswaTemplate;
@@ -83,9 +84,9 @@ class SiswaController extends Controller
         return back()->with('status', $data['status'] === Siswa::AKTIF ? 'siswa-diaktifkan' : 'siswa-dinonaktifkan');
     }
 
-    public function destroy(Siswa $siswa): RedirectResponse
+    public function destroy(Siswa $siswa, HapusSiswa $hapus): RedirectResponse
     {
-        $siswa->delete();
+        $hapus->handle($siswa);
 
         return redirect()->route('admin.siswa.index')->with('status', 'siswa-dihapus');
     }
