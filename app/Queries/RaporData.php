@@ -138,7 +138,7 @@ class RaporData
 
     private function keputusan(Siswa $siswa, int $tahunId): ?string
     {
-        $putusan = Kenaikan::with('tujuan')->where('siswa_id', $siswa->id)->where('tahun_ajaran_id', $tahunId)->first();
+        $putusan = Kenaikan::with('tujuan')->where('siswa_id', $siswa->id)->latest('tahun_ajaran_id')->first();
 
         if (! $putusan) {
             return null;
@@ -148,8 +148,8 @@ class RaporData
             Kenaikan::NAIK => $putusan->tujuan ? 'Naik ke kelas '.$putusan->tujuan->nama : 'Naik kelas',
             Kenaikan::TINGGAL => 'Tinggal di kelas '.$siswa->rombel->nama,
             Kenaikan::LULUS => 'Lulus',
-            Kenaikan::PINDAH => 'Pindah sekolah',
-            Kenaikan::KELUAR => 'Keluar',
+            'pindah' => 'Pindah sekolah',
+            'keluar' => 'Keluar',
             default => null,
         };
     }
@@ -160,9 +160,12 @@ class RaporData
 
         return [
             'tanggal' => Carbon::now()->locale('id')->isoFormat('D MMMM YYYY'),
+            'kota' => $sekolah->kota,
             'sekolah' => $sekolah,
             'wali' => $siswa->rombel->wali,
+            'nip_wali' => $siswa->rombel->wali?->nip,
             'kepala' => $sekolah->kepala_sekolah,
+            'nip_kepala' => $sekolah->nip_kepala_sekolah,
             'ortu' => $siswa->orangTua,
         ];
     }

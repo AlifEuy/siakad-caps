@@ -54,11 +54,16 @@ class StatusController extends Controller
 
         $level = match ($pendaftar->status) {
             Pendaftar::STATUS_MENUNGGU => 1,
+            Pendaftar::STATUS_PERLU_PERBAIKAN => 2,
             Pendaftar::STATUS_TERVERIFIKASI => 2,
             Pendaftar::STATUS_LOLOS, Pendaftar::STATUS_CADANGAN, Pendaftar::STATUS_DITOLAK => 3,
             Pendaftar::STATUS_DAFTAR_ULANG => 4,
             default => 1,
         };
+
+        if ($pendaftar->status === Pendaftar::STATUS_PERLU_PERBAIKAN) {
+            $tahap[1]['deskripsi'] = 'Ada berkas yang perlu diperbaiki. Buka menu perbaikan berkas.';
+        }
 
         foreach ($tahap as $i => $item) {
             $tahap[$i]['selesai'] = $i + 1 < $level;

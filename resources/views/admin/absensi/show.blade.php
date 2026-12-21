@@ -12,7 +12,7 @@
                     <span class="px-2.5 py-1 rounded-full bg-green-100 text-green-800 text-[11px] font-bold">Terbuka</span>
                 @endif
             </div>
-            <table class="w-full text-sm">
+            <table id="tabel-absensi" class="w-full text-sm">
                 <thead>
                     <tr>
                         <th>No</th>
@@ -23,7 +23,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($baris as $i => $row)
+                    @foreach ($baris as $i => $row)
                         <tr>
                             <td>{{ $i + 1 }}</td>
                             <td>{{ $row['siswa']->nama }}</td>
@@ -37,9 +37,7 @@
                             </td>
                             <td>{{ $row['absensi']->catatan ?? '—' }}</td>
                         </tr>
-                    @empty
-                        <tr><td colspan="5" class="text-center text-on-surface-variant py-8">Belum ada data presensi.</td></tr>
-                    @endforelse
+                    @endforeach
                 </tbody>
             </table>
         </div>
@@ -109,4 +107,12 @@
             </div>
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            initTabelData('#tabel-absensi', 'Belum ada data presensi.');
+        });
+    </script>
+    @endpush
 </x-app-layout>

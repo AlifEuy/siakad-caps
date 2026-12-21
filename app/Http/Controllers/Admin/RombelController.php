@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Rombel\SimpanRombel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RombelRequest;
+use App\Http\Requests\FilterRombelRequest;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use App\Models\User;
@@ -14,10 +15,31 @@ use Illuminate\View\View;
 
 class RombelController extends Controller
 {
-    public function index(): View
+    public function index(FilterRombelRequest $request): View
     {
+        $tahunId = $this->tahunId($request);
+
         return view('admin.rombel.index', [
-            'rombel' => Rombel::with(['tahunAjaran', 'wali'])->withCount(['siswa' => fn ($query) => $query->aktif()])->orderByDesc('id')->get(),
+            'rombel' => $this->daftarRombel($tahunId),
+            'tahuns' => TahunAjaran::orderByDesc('nama')->orderBy('semester')->get(),
+            'tahunId' => $tahunId,
+        ]);
+    }
+
+    public function table(FilterRombelRequest $request): View
+    {
+        return view('admin.rombel._table', [
+            'rombel' => $this->daftarRombel($this->tahunId($request)),
+        ]);
+    }
+
+    public function show(Rombel $rombel): View
+    {
+        $rombel->loadMissing(['tahunAjaran', 'wali']);
+
+        return view('admin.rombel.show', [
+            'rombel' => $rombel,
+            'siswa' => $rombel->siswa()->orderBy('nama')->get(),
         ]);
     }
 
@@ -69,6 +91,21 @@ class RombelController extends Controller
         $rombel->delete();
 
         return redirect()->route('admin.rombel.index')->with('status', 'rombel-dihapus');
+    }
+
+    /** Tahun terpilih, default ke tahun ajaran aktif. */
+    private function tahunId(FilterRombelRequest $request): ?int
+    {
+        return $request->input('tahun_ajaran_id') ? (int) $request->input('tahun_ajaran_id') : TahunAjaran::aktif()?->id;
+    }
+
+    private function daftarRombel(?int $tahunId)
+    {
+        return Rombel::with(['tahunAjaran', 'wali'])
+            ->withCount(['siswa' => fn ($query) => $query->aktif()])
+            ->when($tahunId, fn ($query) => $query->where('tahun_ajaran_id', $tahunId))
+            ->orderByDesc('id')
+            ->get();
     }
 
     /** Peta nama per tingkat dan wali terisi per tahun untuk bantuan form. */

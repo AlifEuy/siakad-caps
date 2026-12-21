@@ -40,8 +40,9 @@
                 'guru.nilai.*' => ['Nilai', 'guru.nilai.index'],
                 'guru.p5.*' => ['Nilai P5', 'guru.p5.index'],
                 'guru.ekskul.*' => ['Ekstrakurikuler', 'guru.ekskul.index'],
-                'guru.catatan.*' => ['Catatan Wali', 'guru.catatan.index'],
+                'guru.rapor.show-p5' => ['Rapor P5', 'guru.rapor.index', 'Rapor'],
                 'guru.rapor.*' => ['Rapor', 'guru.rapor.index'],
+                'guru.kenaikan.sidang' => ['Kenaikan', null],
                 'guru.kenaikan.*' => ['Kenaikan', 'guru.kenaikan.index'],
                 'admin.jadwal.*' => ['Jadwal', 'admin.jadwal.index'],
                 'admin.tp.*' => ['TP & KKTP', 'admin.tp.index'],
@@ -50,9 +51,11 @@
                 'admin.p5-nilai.*' => ['Nilai P5', 'admin.p5-nilai.index'],
                 'admin.ekskul.*' => ['Ekstrakurikuler', 'admin.ekskul.index'],
                 'admin.ekskul-nilai.*' => ['Nilai Ekskul', 'admin.ekskul-nilai.index'],
-                'admin.catatan.*' => ['Catatan Wali', 'admin.catatan.index'],
+                'admin.rapor.show-p5' => ['Rapor P5', 'admin.rapor.index', 'Rapor'],
                 'admin.rapor.*' => ['Rapor', 'admin.rapor.index'],
                 'admin.hari-libur.*' => ['Hari Libur', 'admin.hari-libur.index'],
+                'admin.kenaikan.kelas' => ['Naik Kelas', 'admin.kenaikan.index'],
+                'admin.kenaikan.sidang' => ['Sidang', 'admin.kenaikan.index'],
                 'admin.kenaikan.*' => ['Kenaikan', 'admin.kenaikan.index'],
                 'admin.pengumuman.*' => ['Pengumuman', 'admin.pengumuman.index'],
                 'guru.pengumuman.*' => ['Pengumuman', 'guru.pengumuman.index'],
@@ -68,23 +71,37 @@
             $namaRute = request()->route()?->getName() ?? 'dashboard';
             $judulHalaman = 'Beranda';
             $ruteInduk = 'dashboard';
-            foreach ($petaHalaman as $pola => [$label, $induk]) {
+            foreach ($petaHalaman as $pola => $halaman) {
+                [$label, $induk] = $halaman;
+                $labelIndukKhusus = $halaman[2] ?? null;
                 if (request()->routeIs($pola)) {
                     $judulHalaman = $label;
                     $ruteInduk = $induk;
                     break;
                 }
             }
-            $aksiHalaman = ['create' => 'Tambah', 'edit' => 'Ubah', 'show' => 'Detail', 'impor' => 'Impor', 'salin' => 'Salin', 'ganti-wali' => 'Ganti Wali'][Str::afterLast($namaRute, '.')] ?? null;
-            $jejak = [['Beranda', 'dashboard']];
+            $aksiHalaman = ['create' => 'Tambah', 'edit' => 'Ubah', 'show' => 'Detail', 'show-p5' => 'Detail', 'impor' => 'Impor', 'salin' => 'Salin', 'ganti-wali' => 'Ganti Wali'][Str::afterLast($namaRute, '.')] ?? null;
+            $jejak = Auth::user()?->role === 'orang_tua' ? [] : [['Beranda', 'dashboard']];
             if ($namaRute !== 'dashboard') {
                 if ($aksiHalaman && $ruteInduk) {
-                    $jejak[] = [$judulHalaman, $ruteInduk];
+                    $jejak[] = [$labelIndukKhusus ?? $judulHalaman, $ruteInduk];
                     $jejak[] = ["{$aksiHalaman} {$judulHalaman}", null];
                     $judulHalaman = "{$aksiHalaman} {$judulHalaman}";
-                } else {
-                    $jejak[] = [$judulHalaman, null];
+            } else {
+                $labelInduk = null;
+                if ($ruteInduk && $ruteInduk !== 'dashboard') {
+                    foreach ($petaHalaman as $pola => [$lbl, $induk]) {
+                        if (\Illuminate\Support\Str::is($pola, $ruteInduk)) {
+                            $labelInduk = $lbl;
+                            break;
+                        }
+                    }
                 }
+                if ($labelInduk && $labelInduk !== $judulHalaman) {
+                    $jejak[] = [$labelInduk, $ruteInduk];
+                }
+                $jejak[] = [$judulHalaman, null];
+            }
             }
         @endphp
         @php
@@ -95,11 +112,14 @@
                 $isWali = Auth::user()->role === 'guru_kelas';
                 $grupTautan[] = ['judul' => $isWali ? 'Ruang Kelas' : 'Mengajar', 'items' => array_values(array_filter([
                     ['label' => 'Jadwal', 'ikon' => 'calendar_month', 'href' => route('guru.jadwal.index'), 'aktif' => request()->routeIs('guru.jadwal.*')],
-                    ['label' => 'Absensi', 'ikon' => 'fact_check', 'href' => route('guru.absensi.index'), 'aktif' => request()->routeIs('guru.absensi.*')],
+                    $isWali ? ['label' => 'Absensi', 'ikon' => 'fact_check', 'href' => route('guru.absensi.index'), 'aktif' => request()->routeIs('guru.absensi.*')] : null,
                     ['label' => 'Nilai', 'ikon' => 'grade', 'href' => route('guru.nilai.index'), 'aktif' => request()->routeIs('guru.nilai.*')],
-                    ['label' => 'Nilai P5', 'ikon' => 'diversity_3', 'href' => route('guru.p5.index'), 'aktif' => request()->routeIs('guru.p5.*')],
-                    ['label' => 'Ekstrakurikuler', 'ikon' => 'hiking', 'href' => route('guru.ekskul.index'), 'aktif' => request()->routeIs('guru.ekskul.*')],
-                    $isWali ? ['label' => 'Catatan Wali', 'ikon' => 'edit_note', 'href' => route('guru.catatan.index'), 'aktif' => request()->routeIs('guru.catatan.*')] : null,
+                    (Auth::user()->role === 'guru_kelas' || \App\Models\ProjekP5::where('pembina_user_id', Auth::id())->exists())
+                        ? ['label' => 'Nilai P5', 'ikon' => 'diversity_3', 'href' => route('guru.p5.index'), 'aktif' => request()->routeIs('guru.p5.*')]
+                        : null,
+                    (Auth::user()->role === 'guru_kelas' || \App\Models\Ekskul::where('pembina_user_id', Auth::id())->exists())
+                        ? ['label' => 'Ekstrakurikuler', 'ikon' => 'hiking', 'href' => route('guru.ekskul.index'), 'aktif' => request()->routeIs('guru.ekskul.*')]
+                        : null,
                     $isWali ? ['label' => 'Rapor', 'ikon' => 'workspace_premium', 'href' => route('guru.rapor.index'), 'aktif' => request()->routeIs('guru.rapor.*')] : null,
                     $isWali ? ['label' => 'Kenaikan', 'ikon' => 'trending_up', 'href' => route('guru.kenaikan.index'), 'aktif' => request()->routeIs('guru.kenaikan.*')] : null,
                 ]))];
@@ -129,7 +149,6 @@
                         ['label' => 'Projek P5', 'ikon' => 'diversity_3', 'href' => route('admin.p5.index'), 'aktif' => request()->routeIs('admin.p5.*')],
                         ['label' => 'Nilai P5', 'ikon' => 'stars', 'href' => route('admin.p5-nilai.index'), 'aktif' => request()->routeIs('admin.p5-nilai.*')],
                         ['label' => 'Ekstrakurikuler', 'ikon' => 'hiking', 'href' => route('admin.ekskul.index'), 'aktif' => request()->routeIs('admin.ekskul.*') || request()->routeIs('admin.ekskul-nilai.*')],
-                        ['label' => 'Catatan Wali', 'ikon' => 'edit_note', 'href' => route('admin.catatan.index'), 'aktif' => request()->routeIs('admin.catatan.*')],
                         ['label' => 'Rapor', 'ikon' => 'workspace_premium', 'href' => route('admin.rapor.index'), 'aktif' => request()->routeIs('admin.rapor.*')],
                         ['label' => 'Kenaikan', 'ikon' => 'trending_up', 'href' => route('admin.kenaikan.index'), 'aktif' => request()->routeIs('admin.kenaikan.*')],
                     ]],
@@ -143,6 +162,7 @@
                 ]);
             }
             if (Auth::user()->role === 'orang_tua') {
+                $beranda = null;
                 $tautanDatar = [
                     ['label' => 'Portal Anak', 'ikon' => 'family_restroom', 'href' => route('orang-tua.beranda'), 'aktif' => request()->routeIs('orang-tua.beranda') || request()->routeIs('orang-tua.nilai.*') || request()->routeIs('orang-tua.kehadiran.*') || request()->routeIs('orang-tua.buku-rapor.*') || request()->routeIs('orang-tua.rapor.*')],
                     ['label' => 'Pengumuman', 'ikon' => 'campaign', 'href' => route('orang-tua.pengumuman.index'), 'aktif' => request()->routeIs('orang-tua.pengumuman.*')],

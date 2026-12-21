@@ -29,28 +29,34 @@
                             <x-text-input id="nip" name="nip" type="text" class="mt-1 block w-full" :value="old('nip')" />
                             <x-input-error class="mt-2" :messages="$errors->get('nip')" />
                         </div>
-                        <div>
-                            <x-input-label for="role" value="Peran" />
-                            <select id="role" name="role" class="mt-1 block w-full border-outline-variant rounded-md shadow-sm">
-                                @foreach (['admin' => 'Admin', 'guru_kelas' => 'Guru Kelas', 'guru_mapel' => 'Guru Mapel', 'orang_tua' => 'Orang Tua'] as $nilai => $label)
-                                    <option value="{{ $nilai }}" @selected(old('role') === $nilai)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                            <x-input-error class="mt-2" :messages="$errors->get('role')" />
-                        </div>
+                    <div>
+                        <x-input-label value="Peran" />
+                        <p class="mt-1 text-[13px] font-semibold text-on-surface">Admin</p>
+                        <input type="hidden" name="role" value="admin">
+                        <x-input-error class="mt-2" :messages="$errors->get('role')" />
+                    </div>
                     </div>
 
                     <h3 class="font-bold text-on-surface text-[15px] pt-2">Kredensial Awal</h3>
 
                     <div class="grid sm:grid-cols-2 gap-6">
-                        <div>
-                            <x-input-label for="password" value="Password Awal" />
-                            <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
-                            <x-input-error class="mt-2" :messages="$errors->get('password')" />
+                    <div>
+                        <x-input-label for="password" value="Password Awal (opsional)" />
+                        <div class="mt-1 flex items-center gap-2">
+                            <x-text-input id="password" name="password" type="password" class="block w-full" autocomplete="new-password" />
+                            <button type="button" onclick="togglePassword('password', this)" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors" title="Tampilkan/sembunyikan">
+                                <span class="material-symbols-outlined text-[20px]">visibility</span>
+                            </button>
+                            <button type="button" onclick="generatePassword('password')" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors" title="Generate password">
+                                <span class="material-symbols-outlined text-[20px]">casino</span>
+                            </button>
                         </div>
+                        <x-input-error class="mt-2" :messages="$errors->get('password')" />
+                        <p class="mt-1 text-[11px] text-on-surface-variant">Kosongkan untuk generate otomatis (10 karakter).</p>
+                    </div>
                         <div>
                             <x-input-label for="password_confirmation" value="Konfirmasi Password" />
-                            <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
+                            <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
                         </div>
                     </div>
 
@@ -71,4 +77,24 @@
                 </ul>
             </div>
         </div>
-</x-app-layout>
+
+        @push('scripts')
+        <script>
+            function generatePassword(fieldId) {
+                var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+                var out = '';
+                for (var i = 0; i < 10; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+                var el = document.getElementById(fieldId);
+                if (el) { el.value = out; el.type = 'text'; }
+                var conf = document.getElementById('password_confirmation');
+                if (conf) { conf.value = out; conf.type = 'text'; }
+            }
+            function togglePassword(fieldId, btn) {
+                var el = document.getElementById(fieldId);
+                if (!el) return;
+                if (el.type === 'password') { el.type = 'text'; btn.querySelector('span').textContent = 'visibility_off'; }
+                else { el.type = 'password'; btn.querySelector('span').textContent = 'visibility'; }
+            }
+        </script>
+        @endpush
+    </x-app-layout>

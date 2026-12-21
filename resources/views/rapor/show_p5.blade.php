@@ -1,4 +1,5 @@
 <x-app-layout>
+    @php($paramsRapor = $konteks === 'orang-tua' ? ['siswa' => $laporan['siswa']] : ['rombel' => $laporan['rombel'], 'siswa' => $laporan['siswa']])
     <div class="w-full">
         <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
@@ -7,9 +8,10 @@
                     <p class="text-[13px] text-on-surface-variant">Kelas {{ $laporan['rombel']->nama }} &middot; {{ $laporan['tahun']->nama }} {{ ucfirst($laporan['tahun']->semester) }}</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route($konteks.'.rapor.unduh-p5', [$laporan['rombel'], $laporan['siswa']]) }}?kertas=A4" class="px-4 py-2 rounded-full bg-primary text-on-primary text-sm font-semibold">Unduh A4</a>
-                    <a href="{{ route($konteks.'.rapor.unduh-p5', [$laporan['rombel'], $laporan['siswa']]) }}?kertas=F4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">F4</a>
-                    <a href="{{ route($konteks.'.rapor.show', [$laporan['rombel'], $laporan['siswa']]) }}" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">‹ Rapor Utama</a>
+                    <a href="{{ route($konteks.'.rapor.pratinjau-p5', $paramsRapor) }}?kertas=A4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Pratinjau</a>
+                    <a href="{{ route($konteks.'.rapor.unduh-p5', $paramsRapor) }}?kertas=A4" class="px-4 py-2 rounded-full bg-primary text-on-primary text-sm font-semibold">Unduh A4</a>
+                    <a href="{{ route($konteks.'.rapor.unduh-p5', $paramsRapor) }}?kertas=F4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">F4</a>
+                    <a href="{{ route($konteks.'.rapor.show', $paramsRapor) }}" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">‹ Rapor Utama</a>
                 </div>
             </div>
 

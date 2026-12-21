@@ -9,6 +9,7 @@ use App\Models\FinalisasiRapor as Finalisasi;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Queries\AmpuanGuru;
+use App\Queries\CatatanGrid;
 use App\Queries\KesiapanRapor;
 use App\Queries\RaporData;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -36,13 +37,14 @@ class RaporController extends Controller
         ]);
     }
 
-    public function rombel(Rombel $rombel, KesiapanRapor $kesiapan): View
+    public function rombel(Rombel $rombel, KesiapanRapor $kesiapan, CatatanGrid $grid): View
     {
         return view('rapor.rombel', [
             'rombel' => $rombel->load('tahunAjaran'),
             'siap' => $kesiapan->untukRombel($rombel, 'admin'),
             'terkunci' => Finalisasi::terkunci($rombel),
             'konteks' => 'admin',
+            'catatanBaris' => $grid->data($rombel->id, null)['baris'],
         ]);
     }
 
@@ -74,7 +76,9 @@ class RaporController extends Controller
         $pdf = Pdf::loadView('rapor.pdf', ['laporans' => [$data->untuk($siswa)]]);
         $pdf->setPaper($request->ukuranKertas(), 'portrait');
 
-        return $pdf->download("rapor-{$siswa->nis}.pdf");
+        return $request->boolean('pratinjau')
+            ? $pdf->stream("rapor-{$siswa->nis}.pdf")
+            : $pdf->download("rapor-{$siswa->nis}.pdf");
     }
 
     public function unduhP5(UnduhRaporRequest $request, Rombel $rombel, Siswa $siswa, RaporData $data)
@@ -84,7 +88,9 @@ class RaporController extends Controller
         $pdf = Pdf::loadView('rapor.pdf_p5', ['laporans' => [$data->untuk($siswa)]]);
         $pdf->setPaper($request->ukuranKertas(), 'portrait');
 
-        return $pdf->download("rapor-p5-{$siswa->nis}.pdf");
+        return $request->boolean('pratinjau')
+            ? $pdf->stream("rapor-p5-{$siswa->nis}.pdf")
+            : $pdf->download("rapor-p5-{$siswa->nis}.pdf");
     }
 
     public function unduhRombel(UnduhRaporRequest $request, Rombel $rombel, RaporData $data)
@@ -96,7 +102,52 @@ class RaporController extends Controller
         $pdf = Pdf::loadView('rapor.pdf', ['laporans' => $laporans]);
         $pdf->setPaper($request->ukuranKertas(), 'portrait');
 
-        return $pdf->download("rapor-{$rombel->nama}.pdf");
+        return $request->boolean('pratinjau')
+            ? $pdf->stream("rapor-{$rombel->nama}.pdf")
+            : $pdf->download("rapor-{$rombel->nama}.pdf");
+    }
+
+    public function pratinjau(UnduhRaporRequest $request, Rombel $rombel, Siswa $siswa): View
+    {
+        $this->periksa($rombel, $siswa);
+
+        return view('rapor.pratinjau', [
+            'konteks' => 'admin',
+            'dokumen' => 'rapor',
+            'params' => [$rombel->id, $siswa->id],
+            'judul' => 'Rapor — '.$siswa->nama,
+            'subjudul' => 'Kelas '.$rombel->nama,
+            'kertas' => $request->input('kertas', 'A4'),
+            'urlKembali' => route('admin.rapor.show', [$rombel, $siswa]),
+        ]);
+    }
+
+    public function pratinjauP5(UnduhRaporRequest $request, Rombel $rombel, Siswa $siswa): View
+    {
+        $this->periksa($rombel, $siswa);
+
+        return view('rapor.pratinjau', [
+            'konteks' => 'admin',
+            'dokumen' => 'p5',
+            'params' => [$rombel->id, $siswa->id],
+            'judul' => 'Rapor P5 — '.$siswa->nama,
+            'subjudul' => 'Kelas '.$rombel->nama,
+            'kertas' => $request->input('kertas', 'A4'),
+            'urlKembali' => route('admin.rapor.show-p5', [$rombel, $siswa]),
+        ]);
+    }
+
+    public function pratinjauRombel(UnduhRaporRequest $request, Rombel $rombel): View
+    {
+        return view('rapor.pratinjau', [
+            'konteks' => 'admin',
+            'dokumen' => 'rombel',
+            'params' => [$rombel->id],
+            'judul' => 'Rapor Kolektif — '.$rombel->nama,
+            'subjudul' => 'Seluruh siswa rombel',
+            'kertas' => $request->input('kertas', 'A4'),
+            'urlKembali' => route('admin.rapor.rombel', [$rombel]),
+        ]);
     }
 
     private function periksa(Rombel $rombel, Siswa $siswa): void

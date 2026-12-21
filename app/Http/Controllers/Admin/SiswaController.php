@@ -47,9 +47,19 @@ class SiswaController extends Controller
         ]);
     }
 
+    public function show(Siswa $siswa): View
+    {
+        $siswa->load(['rombel.tahunAjaran', 'orangTua']);
+
+        return view('admin.siswa.show', ['siswa' => $siswa]);
+    }
+
     public function store(SiswaRequest $request, SimpanSiswa $simpan): RedirectResponse
     {
-        $simpan->handle($request->validated());
+        $data = $request->validated();
+        unset($data['foto'], $data['hapus_foto']);
+
+        $simpan->handle($data, null, $request->file('foto'));
 
         return redirect()->route('admin.siswa.index')->with('status', 'siswa-dibuat');
     }
@@ -71,7 +81,11 @@ class SiswaController extends Controller
 
     public function update(SiswaRequest $request, Siswa $siswa, SimpanSiswa $simpan): RedirectResponse
     {
-        $simpan->handle($request->validated(), $siswa);
+        $data = $request->validated();
+        $hapusFoto = (bool) ($data['hapus_foto'] ?? false);
+        unset($data['foto'], $data['hapus_foto']);
+
+        $simpan->handle($data, $siswa, $request->file('foto'), $hapusFoto);
 
         return redirect()->route('admin.siswa.index')->with('status', 'siswa-diubah');
     }
@@ -80,6 +94,8 @@ class SiswaController extends Controller
     {
         $data = $request->validate(['status' => ['required', Rule::in([Siswa::AKTIF, Siswa::NONAKTIF])]]);
         $siswa->update(['status' => $data['status']]);
+
+        $siswa->refresh()->orangTua?->sinkronkanStatusOrtu();
 
         return back()->with('status', $data['status'] === Siswa::AKTIF ? 'siswa-diaktifkan' : 'siswa-dinonaktifkan');
     }

@@ -146,7 +146,8 @@ test('admin melihat detail read-only', function () {
     $this->actingAs($this->admin)->get("/admin/absensi/{$this->rombel->id}/2026-10-14")
         ->assertOk()
         ->assertSee('Anak Uji')
-        ->assertDontSee('name="presensi');
+        ->assertDontSee('name="presensi')
+        ->assertSee("initTabelData('#tabel-absensi'", false);
 });
 
 test('kunci absensi hanya oleh admin', function () {
@@ -243,7 +244,28 @@ test('guru mapel preview dan ortu ditolak', function () {
     $mapel = User::factory()->create(['role' => 'guru_mapel']);
     $ortu = User::factory()->create(['role' => 'orang_tua']);
 
-    $this->actingAs($mapel)->get('/guru/absensi?rombel_id='.$this->rombel->id)->assertOk();
+    $this->actingAs($mapel)->get('/guru/absensi?rombel_id='.$this->rombel->id)->assertForbidden();
     $this->actingAs($mapel)->post('/guru/absensi', presensi())->assertForbidden();
     $this->actingAs($ortu)->get('/guru/absensi')->assertForbidden();
+});
+
+test('status tersimpan terpilih kembali saat dibuka ulang', function () {
+    $this->actingAs($this->wali)->post('/guru/absensi', [
+        'rombel_id' => $this->rombel->id,
+        'tanggal' => '2026-10-14',
+        'presensi' => [
+            $this->siswa->id => ['status' => 'sakit', 'catatan' => 'Demam'],
+        ],
+    ])->assertSessionHasNoErrors();
+
+    $html = $this->actingAs($this->wali)
+        ->get('/guru/absensi?rombel_id='.$this->rombel->id.'&tanggal=2026-10-14')
+        ->assertOk()
+        ->getContent();
+
+    expect(preg_match_all('/data-siswa="'.$this->siswa->id.'" value="sakit"[^>]*checked/', $html))->toBe(2)
+        ->and(preg_match_all('/data-siswa="'.$this->siswa->id.'" value="hadir"[^>]*checked/', $html))->toBe(0)
+        ->and(substr_count($html, 'name="presensi['.$this->siswa->id.'][status]"'))->toBe(4)
+        ->and(substr_count($html, 'value="Demam"'))->toBe(2)
+        ->and(Absensi::where('siswa_id', $this->siswa->id)->first()->catatan)->toBe('Demam');
 });

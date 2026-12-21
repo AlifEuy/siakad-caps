@@ -3,9 +3,15 @@
         <p class="text-on-surface-variant text-[13px]">{{ $tahunAktif ? 'T.A. '.$tahunAktif->nama : 'Belum ada tahun ajaran aktif' }}</p>
         <h1 class="text-headline-lg text-on-surface tracking-tight">Halo, {{ Auth::user()->name }}</h1>
 
-        <h2 class="mt-6 mb-3 text-[17px] font-bold text-on-surface">Mengajar Hari Ini ({{ ucfirst($namaHari) }})</h2>
+        <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <x-stat-card label="Mapel Diampu" ikon="book" :nilai="$mapelCount" :sub="$rombelCount.' rombel'" />
+            <x-stat-card label="Rombel Diajar" ikon="meeting_room" :nilai="$rombelCount" :sub="$mapelCount.' mapel'" />
+            <x-stat-card label="Projek P5 Dibina" ikon="diversity_3" :nilai="$projekDibina->count()" :sub="$ekskulDibina->count().' ekskul dibina'" />
+            <x-stat-card label="Kegiatan Hari Ini" ikon="calendar_month" :nilai="count($mengajarHariIni)" :sub="ucfirst($namaHari)" />
+        </div>
 
         @if ($mengajarHariIni->isNotEmpty())
+            <h2 class="mt-8 mb-3 text-[17px] font-bold text-on-surface">Mengajar Hari Ini ({{ ucfirst($namaHari) }})</h2>
             <div class="grid sm:grid-cols-2 gap-3">
                 @foreach ($mengajarHariIni as $jadwal)
                     <div class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
@@ -18,12 +24,40 @@
                 @endforeach
             </div>
         @else
-            <p class="text-on-surface-variant text-[15px]">Tidak ada jadwal mengajar hari ini.</p>
+            <p class="mt-6 text-on-surface-variant text-[15px]">Tidak ada jadwal mengajar hari ini.</p>
         @endif
 
-        <div class="mt-6">
-            <a href="{{ route('guru.absensi.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Rekap Absensi</a>
+        <div class="mt-6 flex flex-wrap gap-3">
+            <a href="{{ route('guru.nilai.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-container text-on-primary text-sm font-semibold shadow">Input Nilai</a>
+            @if ($projekDibina->isNotEmpty())
+                <a href="{{ route('guru.p5.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Nilai P5</a>
+            @endif
+            @if ($ekskulDibina->isNotEmpty())
+                <a href="{{ route('guru.ekskul.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Ekskul</a>
+            @endif
+            <a href="{{ route('guru.jadwal.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Lihat Jadwal</a>
         </div>
+
+        @if ($tugasTertunda !== [])
+            <h2 class="mt-8 mb-3 text-[17px] font-bold text-on-surface">Tugas Tertunda</h2>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                @foreach ($tugasTertunda as $tugas)
+                    <a href="{{ route($tugas['rute'], $tugas['param']) }}" class="flex items-center justify-between gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:bg-surface-container transition-colors">
+                        <span class="text-[13px] text-on-surface">{{ $tugas['pesan'] }}</span>
+                        <span class="material-symbols-outlined text-primary text-[18px] shrink-0">arrow_forward</span>
+                    </a>
+                @endforeach
+            </div>
+        @else
+            <p class="mt-6 text-on-surface-variant text-[15px]">Tidak ada tugas tertunda.</p>
+        @endif
+
+        @if ($keterisianMapel !== [])
+            <div class="mt-8 rounded-xl bg-surface-container-lowest p-4 shadow">
+                <h2 class="text-[15px] font-bold text-on-surface">Keterisian Nilai per Mapel (%)</h2>
+                <div class="w-full min-w-0" id="grafik-mapel" data-data='@json($keterisianMapel)'></div>
+            </div>
+        @endif
 
         <div class="mt-6 flex items-center justify-between">
             <h2 class="text-[17px] font-bold text-on-surface">Pengumuman</h2>
@@ -42,4 +76,29 @@
             @endforelse
         </div>
     </div>
+
+    @if ($keterisianMapel !== [])
+        @push('scripts')
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof window.ApexCharts === 'undefined') return;
+                var ponsel = window.matchMedia('(max-width: 639px)').matches;
+                var el = document.getElementById('grafik-mapel');
+                if (!el) return;
+                var data = JSON.parse(el.dataset.data);
+                if (!data || data.length === 0) { el.innerHTML = '<p class="text-on-surface-variant text-[13px] py-6 text-center">Belum ada data.</p>'; return; }
+                new window.ApexCharts(el, {
+                    chart: { type: 'bar', height: Math.max(200, data.length * 32), toolbar: { show: false } },
+                    series: [{ name: 'Terisi', data: data.map(function (row) { return row.persen; }) }],
+                    xaxis: { categories: data.map(function (row) { return row.label; }) },
+                    plotOptions: { bar: { horizontal: true, distributed: true } },
+                    legend: { show: false },
+                    dataLabels: { enabled: false },
+                    yaxis: { max: 100 },
+                    colors: ['#1275e2'],
+                }).render();
+            });
+        </script>
+        @endpush
+    @endif
 </x-app-layout>

@@ -26,8 +26,8 @@ class PenggunaStoreRequest extends FormRequest
             'username' => ['required', 'string', 'lowercase', 'max:255', Rule::unique(User::class)],
             'nip' => ['nullable', 'string', 'max:30', Rule::unique(User::class)],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)],
-            'password' => ['required', 'confirmed', Password::min(8)],
-            'role' => ['required', Rule::in(Peran::ALL)],
+            'password' => ['nullable', 'confirmed', Password::min(8)],
+            'role' => ['required', Rule::in([Peran::ADMIN])],
         ];
     }
 }

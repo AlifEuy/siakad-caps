@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Berkas\SimpanGambarWebp;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PengaturanRequest;
 use App\Models\Pengaturan;
@@ -17,14 +18,14 @@ class PengaturanController extends Controller
         ]);
     }
 
-    public function update(PengaturanRequest $request): RedirectResponse
+    public function update(PengaturanRequest $request, SimpanGambarWebp $gambar): RedirectResponse
     {
         $pengaturan = Pengaturan::current();
         $data = $request->validated();
         unset($data['logo']);
 
         if ($request->hasFile('logo')) {
-            $data['logo_path'] = $request->file('logo')->store('logo', 'public');
+            $data['logo_path'] = $gambar->handle($request->file('logo'), 'logo', 512, 90, 'transparan', 'logo');
         }
 
         $pengaturan->update($data);

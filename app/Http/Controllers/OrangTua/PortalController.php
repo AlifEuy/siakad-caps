@@ -4,6 +4,7 @@ namespace App\Http\Controllers\OrangTua;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\FinalisasiRapor;
 use App\Models\Kenaikan;
 use App\Models\Pendaftar;
 use App\Models\Pengumuman;
@@ -34,6 +35,14 @@ class PortalController extends Controller
             'hadirHariIni' => Absensi::where('siswa_id', $anak->id)->whereDate('tanggal', Carbon::today())->first()?->status,
             'pengumuman' => Pengumuman::tayang()->untukPeran($request->user()->role)->terbaru()->limit(3)->get(),
             'ppdb' => Pendaftar::with('periode.tahunAjaran')->whereIn('siswa_id', $semua->pluck('id'))->orderByDesc('id')->get(),
+            'trenPresensi' => $this->trenPresensi($anak),
+            'raporTerkunci' => $anak->rombel ? FinalisasiRapor::terkunci($anak->rombel) : false,
+            'rekapSemester' => [
+                ['label' => 'Hadir', 'jumlah' => $laporan['presensi']['hadir']],
+                ['label' => 'Sakit', 'jumlah' => $laporan['presensi']['sakit']],
+                ['label' => 'Izin', 'jumlah' => $laporan['presensi']['izin']],
+                ['label' => 'Alpa', 'jumlah' => $laporan['presensi']['alpa']],
+            ],
         ]);
     }
 
@@ -76,7 +85,7 @@ class PortalController extends Controller
         ]);
     }
 
-    public function bukuRapor(Request $request, AmpuanGuru $ampuan): View
+    public function bukuRapor(Request $request, AmpuanGuru $ampuan, RaporData $data): View
     {
         [$semua, $anak] = $this->anak($request, $ampuan);
 
@@ -84,17 +93,49 @@ class PortalController extends Controller
             return view('orangtua.portal.kosong', ['semua' => $semua, 'anak' => null]);
         }
 
+        $anak->load('rombel.tahunAjaran');
         $arsip = Kenaikan::with(['tahunAjaran', 'asal'])
             ->where('siswa_id', $anak->id)
             ->orderByDesc('id')
             ->get();
 
+        $laporan = $anak->rombel ? $data->untuk($anak) : null;
+
         return view('orangtua.portal.rapor', [
             'semua' => $semua,
-            'anak' => $anak?->load('rombel.tahunAjaran'),
+            'anak' => $anak,
             'arsip' => $arsip,
-            'aktifId' => $anak?->rombel?->tahun_ajaran_id,
+            'aktifId' => $anak->rombel?->tahun_ajaran_id,
+            'raporTerkunci' => $anak->rombel ? FinalisasiRapor::terkunci($anak->rombel) : false,
+            'catatan' => $laporan['catatan'] ?? null,
         ]);
+    }
+
+    private function trenPresensi(Siswa $anak): array
+    {
+        $awal = Carbon::today()->subDays(29);
+
+        $baris = Absensi::where('siswa_id', $anak->id)
+            ->whereDate('tanggal', '>=', $awal)
+            ->selectRaw('tanggal, status, COUNT(*) as jumlah')
+            ->groupBy('tanggal', 'status')
+            ->get()
+            ->groupBy(fn ($row) => Carbon::parse($row->tanggal)->toDateString());
+
+        $label = [];
+        $seri = ['hadir' => [], 'izin' => [], 'sakit' => [], 'alpa' => []];
+
+        for ($tanggal = $awal->copy(); $tanggal->lte(Carbon::today()); $tanggal->addDay()) {
+            $kunci = $tanggal->toDateString();
+            $label[] = $tanggal->locale('id')->isoFormat('D MMM');
+            $hitungan = ($baris->get($kunci, collect()))->pluck('jumlah', 'status');
+
+            foreach ($seri as $status => $deret) {
+                $seri[$status][] = (int) ($hitungan[$status] ?? 0);
+            }
+        }
+
+        return ['label' => $label, 'seri' => $seri];
     }
 
     private function butuhRombel(object $semua, ?Siswa $anak): ?View

@@ -54,6 +54,7 @@
                         <x-input-error class="mt-2" :messages="$errors->get('kuota_pindah')" />
                     </div>
                 </div>
+                <p id="sisa-kuota" class="text-[13px] text-on-surface-variant"></p>
                 <div>
                     <x-input-label for="usia_minimal_tahun" value="Usia Minimal (tahun, per 1 Juli)" />
                     <x-text-input id="usia_minimal_tahun" name="usia_minimal_tahun" type="number" min="4" max="10" class="mt-1 block w-full" :value="old('usia_minimal_tahun', 6)" required />
@@ -75,4 +76,41 @@
                 </ul>
             </div>
         </div>
+
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var total = document.getElementById('kuota');
+            var jalur = ['kuota_zonasi', 'kuota_afirmasi', 'kuota_pindah'].map(function (id) {
+                return document.getElementById(id);
+            });
+            var info = document.getElementById('sisa-kuota');
+
+            function angka(el) {
+                var n = parseInt(el && el.value, 10);
+                return isNaN(n) ? 0 : n;
+            }
+
+            function perbarui() {
+                var maks = angka(total);
+                var jumlah = 0;
+                jalur.forEach(function (el) { jumlah += angka(el); });
+                var sisa = maks - jumlah;
+
+                info.textContent = 'Sisa kuota: ' + sisa + ' dari ' + maks;
+                info.classList.toggle('text-error', sisa < 0);
+                info.classList.toggle('text-on-surface-variant', sisa >= 0);
+
+                jalur.forEach(function (el) {
+                    el.max = Math.max(0, maks - (jumlah - angka(el)));
+                });
+            }
+
+            [total].concat(jalur).forEach(function (el) {
+                if (el) el.addEventListener('input', perbarui);
+            });
+            perbarui();
+        });
+    </script>
+    @endpush
 </x-app-layout>

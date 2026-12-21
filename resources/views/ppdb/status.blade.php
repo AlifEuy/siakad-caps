@@ -1,6 +1,17 @@
 <x-ppdb-layout>
+    <div class="max-w-3xl mx-auto">
     <h1 class="text-headline-lg text-on-surface tracking-tight">Cek Status Pendaftaran</h1>
     <p class="mt-1 text-on-surface-variant text-[15px]">Masukkan nomor registrasi dan tanggal lahir calon siswa.</p>
+
+    @if (session('status') === 'berkas-perbaikan-dikirim')
+        <div class="mt-4 rounded-xl bg-primary-fixed text-on-primary-fixed-variant px-4 py-3 text-[13px] font-semibold" role="status">
+            Berkas perbaikan berhasil dikirim. Tunggu verifikasi ulang panitia.
+        </div>
+    @elseif (session('status') === 'tidak-ada-perbaikan')
+        <div class="mt-4 rounded-xl bg-surface-container-low text-on-surface-variant px-4 py-3 text-[13px]" role="status">
+            Tidak ada berkas yang perlu diperbaiki.
+        </div>
+    @endif
 
     <form method="post" action="{{ route('ppdb.status.periksa') }}" class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
         @csrf
@@ -19,11 +30,11 @@
 
     @isset($hasil)
         <div class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow">
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <div class="w-11 h-11 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold flex-shrink-0">
                     {{ strtoupper(mb_substr($hasil->nama, 0, 1)) }}
                 </div>
-                <div>
+                <div class="min-w-0">
                     <p class="font-bold text-on-surface text-[15px]">{{ $hasil->nama }}</p>
                     <p class="text-[12px] text-on-surface-variant">{{ $hasil->no_registrasi }}</p>
                 </div>
@@ -31,11 +42,30 @@
             </div>
 
             <div class="mt-4 rounded-xl bg-surface-container-low px-4 py-3 text-[13px] font-semibold text-primary">
-                {{ ['menunggu_verifikasi' => 'Menunggu Verifikasi Berkas', 'terverifikasi' => 'Lolos Verifikasi Berkas — menunggu pengumuman', 'lolos' => 'Dinyatakan Lolos — segera daftar ulang', 'cadangan' => 'Masuk Daftar Cadangan', 'ditolak' => 'Belum Berhasil — lihat catatan', 'daftar_ulang' => 'Sudah Daftar Ulang'][$hasil->status] ?? $hasil->status }}
+                {{ ['menunggu_verifikasi' => 'Menunggu Verifikasi Berkas', 'perlu_perbaikan' => 'Berkas Perlu Diperbaiki', 'terverifikasi' => 'Lolos Verifikasi Berkas — menunggu pengumuman', 'lolos' => 'Dinyatakan Lolos — segera daftar ulang', 'cadangan' => 'Masuk Daftar Cadangan', 'ditolak' => 'Belum Berhasil — lihat catatan', 'daftar_ulang' => 'Sudah Daftar Ulang'][$hasil->status] ?? $hasil->status }}
                 @if ($hasil->status === 'ditolak' && $hasil->catatan_verifikasi)
                     <span class="block mt-1 font-normal text-on-surface-variant">{{ $hasil->catatan_verifikasi }}</span>
                 @endif
             </div>
+
+            @if ($hasil->status === 'perlu_perbaikan')
+                <div class="mt-3 rounded-xl bg-error-container/60 p-4">
+                    <p class="text-[13px] font-bold text-on-error-container">Berkas yang perlu diperbaiki</p>
+                    <ul class="mt-2 space-y-2 text-[13px] text-on-error-container">
+                        @foreach (\App\Models\Pendaftar::BERKAS as $jenis => $kolom)
+                            @if ($hasil->statusVerifikasi($jenis) === \App\Models\Pendaftar::VERIF_TIDAK_SESUAI)
+                                <li>
+                                    <strong>{{ ['kk' => 'Kartu Keluarga', 'akta' => 'Akta Kelahiran', 'foto' => 'Pas Foto'][$jenis] }}</strong>
+                                    @if ($hasil->catatanVerifikasiBerkas($jenis))
+                                        — {{ $hasil->catatanVerifikasiBerkas($jenis) }}
+                                    @endif
+                                </li>
+                            @endif
+                        @endforeach
+                    </ul>
+                    <a href="{{ route('ppdb.perbaikan') }}" class="mt-4 inline-flex items-center justify-center gap-2 w-full py-3 rounded-full bg-primary-container text-on-primary font-semibold text-[14px]">Perbaiki Berkas Sekarang</a>
+                </div>
+            @endif
 
             @isset($peringkat)
                 <div class="mt-3 grid grid-cols-2 gap-3 text-center">
@@ -73,4 +103,5 @@
             </div>
         </div>
     @endisset
-</x-ppdb.layout>
+    </div>
+</x-ppdb-layout>

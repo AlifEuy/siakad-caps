@@ -6,17 +6,12 @@
                 @method('put')
                 <div class="grid sm:grid-cols-2 gap-6">
                     <div>
-                        <x-input-label for="nama" value="Tahun (contoh: 2025/2026)" />
-                        <x-text-input id="nama" name="nama" type="text" class="mt-1 block w-full" :value="old('nama', $tahun->nama)" required />
-                        <x-input-error class="mt-2" :messages="$errors->get('nama')" />
+                        <x-input-label for="nama_display" value="Tahun" />
+                        <x-text-input id="nama_display" type="text" readonly disabled class="mt-1 block w-full bg-surface-container-low" :value="$tahun->nama" />
                     </div>
                     <div>
-                        <x-input-label for="semester" value="Semester" />
-                        <select id="semester" name="semester" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
-                            <option value="ganjil" @selected(old('semester', $tahun->semester) === 'ganjil')>Ganjil</option>
-                            <option value="genap" @selected(old('semester', $tahun->semester) === 'genap')>Genap</option>
-                        </select>
-                        <x-input-error class="mt-2" :messages="$errors->get('semester')" />
+                        <x-input-label for="semester_display" value="Semester" />
+                        <x-text-input id="semester_display" type="text" readonly disabled class="mt-1 block w-full bg-surface-container-low" :value="ucfirst($tahun->semester)" />
                     </div>
                 </div>
                 <div class="grid sm:grid-cols-2 gap-6">
@@ -49,7 +44,7 @@
             </div>
             <ul class="mt-3 space-y-2 text-[13px] text-on-surface-variant list-disc pl-5">
                 <li>Satu baris = satu semester berjalan.</li>
-                <li>Kombinasi tahun + semester tidak boleh ganda.</li>
+                <li>Tahun + Semester terkunci setelah dibuat.</li>
                 <li>Hanya satu periode yang aktif dalam satu waktu.</li>
                 <li>Rombel dan PPDB mengacu ke baris Ganjil sebagai identitas tahun.</li>
             </ul>

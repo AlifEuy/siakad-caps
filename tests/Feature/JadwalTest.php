@@ -41,14 +41,48 @@ function slotJadwal(array $extra = []): array
     ];
 }
 
-test('admin bisa menyusun jadwal ngaji pagi', function () {
+test('admin bisa menyusun kegiatan custom bebas', function () {
     $response = $this->actingAs($this->admin)->post('/admin/jadwal', slotJadwal([
-        'jenis' => 'ngaji',
+        'jam_mulai' => '06:30',
+        'jam_selesai' => '07:00',
+        'jenis' => 'custom',
         'mapel_id' => null,
+        'kegiatan' => 'Upacara',
+        'pengajar_user_id' => null,
     ]));
 
     $response->assertSessionHasNoErrors();
-    expect(Jadwal::where('jenis', 'ngaji')->exists())->toBeTrue();
+
+    $jadwal = Jadwal::where('jenis', 'custom')->first();
+
+    expect($jadwal)->not->toBeNull()
+        ->and($jadwal->kegiatan)->toBe('Upacara')
+        ->and($jadwal->mapel_id)->toBeNull()
+        ->and($jadwal->label())->toBe('Upacara');
+});
+
+test('custom wajib bernama dan mapel dibuang', function () {
+    $response = $this->actingAs($this->admin)->from('/admin/jadwal')->post('/admin/jadwal', slotJadwal([
+        'jam_mulai' => '06:30',
+        'jam_selesai' => '07:00',
+        'jenis' => 'custom',
+        'mapel_id' => null,
+        'kegiatan' => null,
+        'pengajar_user_id' => null,
+    ]));
+
+    $response->assertSessionHasErrors('kegiatan');
+
+    $this->actingAs($this->admin)->post('/admin/jadwal', slotJadwal([
+        'jam_mulai' => '06:30',
+        'jam_selesai' => '07:00',
+        'jenis' => 'custom',
+        'mapel_id' => Mapel::where('kode', 'MTK')->first()->id,
+        'kegiatan' => 'Ngaji',
+        'pengajar_user_id' => null,
+    ]))->assertSessionHasNoErrors();
+
+    expect(Jadwal::where('jenis', 'custom')->first()->mapel_id)->toBeNull();
 });
 
 test('istirahat tanpa mapel dan pengajar bisa disimpan', function () {
@@ -147,4 +181,20 @@ test('guru mapel read-only dan ortu ditolak', function () {
     $this->actingAs($mapel)->get('/guru/jadwal')->assertOk();
     $this->actingAs($mapel)->post('/admin/jadwal', slotJadwal())->assertForbidden();
     $this->actingAs($ortu)->get('/guru/jadwal')->assertForbidden();
+});
+
+test('pengajar wajib hanya untuk jenis mapel', function () {
+    $this->actingAs($this->admin)->from('/admin/jadwal')->post('/admin/jadwal', slotJadwal([
+        'pengajar_user_id' => null,
+    ]))->assertSessionHasErrors('pengajar_user_id');
+});
+
+test('form jadwal memuat filter tingkat dan input custom', function () {
+    $html = $this->actingAs($this->admin)->get('/admin/jadwal/create')->getContent();
+
+    expect($html)->toContain('data-tingkat')
+        ->toContain('bungkus_kegiatan')
+        ->toContain('Custom')
+        ->not->toContain('value="ngaji"')
+        ->not->toContain('value="upacara"');
 });

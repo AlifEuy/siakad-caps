@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\Peran;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -35,6 +35,21 @@ class User extends Authenticatable
     public function rombelDiwalikan(): HasMany
     {
         return $this->hasMany(Rombel::class, 'wali_user_id');
+    }
+
+    public function sinkronkanStatusOrtu(): void
+    {
+        if ($this->role !== Peran::ORANG_TUA) {
+            return;
+        }
+
+        $aktif = \App\Models\Siswa::where('ortu_user_id', $this->id)
+            ->where('status', \App\Models\Siswa::AKTIF)
+            ->exists();
+
+        if ($this->is_active !== $aktif) {
+            $this->update(['is_active' => $aktif]);
+        }
     }
 
     public function anak(): HasMany

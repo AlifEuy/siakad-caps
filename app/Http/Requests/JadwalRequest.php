@@ -56,6 +56,7 @@ class JadwalRequest extends FormRequest
             'jenis' => ['required', Rule::in(Jadwal::JENIS)],
             'mapel_id' => [
                 Rule::requiredIf($this->input('jenis') === 'mapel'),
+                Rule::excludeIf($this->input('jenis') !== 'mapel'),
                 'nullable',
                 'exists:mapel,id',
                 function ($attribute, $value, $fail) {
@@ -70,8 +71,15 @@ class JadwalRequest extends FormRequest
                     }
                 },
             ],
+            'kegiatan' => [
+                Rule::requiredIf($this->input('jenis') === 'custom'),
+                Rule::excludeIf($this->input('jenis') !== 'custom'),
+                'nullable',
+                'string',
+                'max:50',
+            ],
             'pengajar_user_id' => [
-                Rule::requiredIf($this->input('jenis') !== 'istirahat'),
+                Rule::requiredIf($this->input('jenis') === 'mapel'),
                 'nullable',
                 'exists:users,id',
                 function ($attribute, $value, $fail) {

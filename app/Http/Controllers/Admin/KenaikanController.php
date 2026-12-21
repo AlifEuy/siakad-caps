@@ -19,6 +19,9 @@ class KenaikanController extends Controller
     {
         $aktif = TahunAjaran::aktif();
 
+        $adaTahunBerikut = $aktif
+            && TahunAjaran::ganjil()->where('nama', '>', $aktif->nama)->exists();
+
         return view('kenaikan.hub', [
             'aktif' => $aktif,
             'genap' => $aktif && $aktif->semester === TahunAjaran::SEMESTER_GANJIL
@@ -27,6 +30,7 @@ class KenaikanController extends Controller
             'finalBelum' => $aktif && $aktif->semester === TahunAjaran::SEMESTER_GANJIL
                 ? $this->belumFinal($aktif)
                 : 0,
+            'adaTahunBerikut' => $adaTahunBerikut,
         ]);
     }
 
@@ -41,17 +45,47 @@ class KenaikanController extends Controller
         return view('kenaikan.index', ['rombels' => $rombels, 'ringkasan' => $ringkasan, 'ruteSidang' => 'admin.kenaikan.sidang']);
     }
 
-    public function sidang(Rombel $rombel, KenaikanSidang $sidang): View
+    public function sidang(Rombel $rombel, KenaikanSidang $sidang): View|RedirectResponse
     {
-        $tujuanTahun = TahunAjaran::ganjil()->orderByDesc('nama')->first();
+        $aktif = TahunAjaran::aktif();
+        $bisaNaikKelas = $aktif && $aktif->semester === TahunAjaran::SEMESTER_GENAP;
+
+        $identitas = $rombel->tahunAjaran->identitas();
+        $parts = explode('/', $identitas->nama);
+        $nextNama = count($parts) === 2 ? ((int) $parts[0] + 1).'/'.((int) $parts[1] + 1) : null;
+        $tujuanTahun = $nextNama
+            ? TahunAjaran::ganjil()->where('nama', $nextNama)->first()
+            : null;
+
+        if (! $bisaNaikKelas || $tujuanTahun === null) {
+            return redirect()->route('admin.kenaikan.index')
+                ->withErrors(['kenaikan' => 'Naik kelas hanya dari semester Genap dan butuh tahun ajaran '.($nextNama ?? '').' Ganjil. Naik semester / buat tahun ajaran dulu.']);
+        }
+
+        $targetsNaik = $tujuanTahun
+            ? Rombel::with('tahunAjaran')->where('tahun_ajaran_id', $tujuanTahun->id)->where('tingkat', $rombel->tingkat + 1)->orderByDesc('id')->get()
+            : collect();
+        $targetsTinggal = $tujuanTahun
+            ? Rombel::with('tahunAjaran')->where('tahun_ajaran_id', $tujuanTahun->id)->where('tingkat', $rombel->tingkat)->orderByDesc('id')->get()
+            : collect();
+
+        $letter = mb_substr($rombel->nama, -1);
+        $defaultNaikId = $targetsNaik->first(fn ($t) => mb_substr($t->nama, -1) === $letter)?->id ?? $targetsNaik->first()?->id;
+        $defaultTinggalId = $targetsTinggal->first(fn ($t) => $t->nama === $rombel->nama)?->id ?? $targetsTinggal->first()?->id;
 
         return view('kenaikan.sidang', [
             'rombel' => $rombel->load('tahunAjaran'),
             'sidang' => $sidang->untukRombel($rombel),
             'terkunci' => Finalisasi::terkunci($rombel),
-            'targets' => $tujuanTahun
-                ? Rombel::with('tahunAjaran')->where('tahun_ajaran_id', $tujuanTahun->id)->where('tingkat', $rombel->tingkat + 1)->orderByDesc('id')->get()
-                : collect(),
+            'targets' => collect(),
+            'targetsNaik' => $targetsNaik,
+            'targetsTinggal' => $targetsTinggal,
+            'defaultNaikId' => $defaultNaikId,
+            'defaultTinggalId' => $defaultTinggalId,
+            'tujuanTahun' => $tujuanTahun,
+            'nextNama' => $nextNama,
+            'bisaNaikKelas' => $bisaNaikKelas,
+            'aktif' => $aktif,
             'bisaEksekusi' => true,
         ]);
     }
@@ -60,7 +94,7 @@ class KenaikanController extends Controller
     {
         $aksi->handle(
             $rombel,
-            $request->input('tujuan_rombel_id') ? (int) $request->input('tujuan_rombel_id') : null,
+            $request->input('tujuan', []),
             $request->input('keputusan', []),
             $request->input('catatan', []),
             $request->input('ikut', []),

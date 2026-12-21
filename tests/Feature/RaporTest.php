@@ -5,12 +5,15 @@ use App\Models\Ekskul;
 use App\Models\FinalisasiRapor;
 use App\Models\Jadwal;
 use App\Models\Mapel;
+use App\Models\Pengaturan;
 use App\Models\ProjekP5;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Models\Tp;
 use App\Models\User;
+use App\Queries\RaporData;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->admin = User::factory()->create(['role' => 'admin']);
@@ -92,7 +95,7 @@ function lengkapiRapor(): void
         'nilai' => [$siswaId => ['predikat' => 'Baik', 'deskripsi' => 'Rajin latihan']],
     ])->assertSessionHasNoErrors();
 
-    test()->actingAs($wali)->post('/guru/catatan', [
+    test()->actingAs($wali)->post('/guru/rapor/catatan', [
         'rombel_id' => $rombelId,
         'catatan' => [$siswaId => 'Anak yang rajin dan sopan.'],
     ])->assertSessionHasNoErrors();
@@ -165,7 +168,9 @@ test('pratinjau memuat seluruh komponen normatif', function () {
     $this->actingAs($this->wali)->get('/guru/rapor/'.$this->rombel->id.'/siswa/'.$this->siswa->id.'/p5')
         ->assertOk()
         ->assertSee('Pasar Kreasi')
-        ->assertSee('BSH');
+        ->assertSee('BSH')
+        ->assertSee('<a href="'.route('guru.rapor.index').'" class="hover:text-primary hover:underline">Rapor</a>', false)
+        ->assertSee('<span class="font-semibold text-on-surface">Detail Rapor P5</span>', false);
 });
 
 test('unduh PDF A4 F4 satuan kolektif dan P5', function () {
@@ -183,6 +188,46 @@ test('unduh PDF A4 F4 satuan kolektif dan P5', function () {
     $this->actingAs($this->wali)->get($unduh.'?kertas=F5')->assertSessionHasErrors('kertas');
 });
 
+test('pratinjau pdf tampil inline sedangkan unduhan tetap attachment', function () {
+    lengkapiRapor();
+
+    $rombel = '/guru/rapor/'.$this->rombel->id;
+    $siswa = $rombel.'/siswa/'.$this->siswa->id;
+
+    foreach ([$siswa.'/unduh?kertas=A4&pratinjau=1', $siswa.'/unduh-p5?kertas=A4&pratinjau=1', $rombel.'/unduh?kertas=A4&pratinjau=1'] as $url) {
+        $respon = $this->actingAs($this->wali)->get($url);
+
+        $respon->assertOk()->assertHeader('content-type', 'application/pdf');
+        expect($respon->headers->get('content-disposition'))->toStartWith('inline');
+    }
+
+    $unduh = $this->actingAs($this->wali)->get($siswa.'/unduh?kertas=A4');
+
+    expect($unduh->headers->get('content-disposition'))->toStartWith('attachment');
+});
+
+test('halaman pratinjau menampilkan iframe pdf untuk rapor p5 dan kolektif', function () {
+    lengkapiRapor();
+
+    $rombel = '/guru/rapor/'.$this->rombel->id;
+    $siswa = $rombel.'/siswa/'.$this->siswa->id;
+
+    foreach ([$siswa.'/pratinjau', $siswa.'/pratinjau-p5', $rombel.'/pratinjau'] as $url) {
+        $this->actingAs($this->wali)->get($url)
+            ->assertOk()
+            ->assertSee('<iframe', false)
+            ->assertSee('pratinjau=1', false);
+    }
+
+    $this->actingAs($this->wali)->get($siswa.'/pratinjau?kertas=F4')
+        ->assertOk()
+        ->assertSee('Unduh F4');
+
+    $this->actingAs($this->admin)->get('/admin/rapor/'.$this->rombel->id.'/siswa/'.$this->siswa->id.'/pratinjau')
+        ->assertOk()
+        ->assertSee('<iframe', false);
+});
+
 test('matriks peran rapor', function () {
     $mapel = User::factory()->create(['role' => 'guru_mapel']);
 
@@ -192,8 +237,114 @@ test('matriks peran rapor', function () {
     $this->actingAs($this->ortu)->get('/admin/rapor')->assertForbidden();
 });
 
+test('pdf rapor memuat baris kop dinas dan tanggal di kolom kepala sekolah', function () {
+    lengkapiRapor();
+
+    Pengaturan::current()->update([
+        'pemerintah' => 'Pemerintah Kab. Sleman',
+        'dinas_pendidikan' => 'Dinas Pendidikan Kab. Sleman',
+        'kota' => 'Probolinggo',
+        'nip_kepala_sekolah' => '197012311994031001',
+    ]);
+
+    $laporan = app(RaporData::class)->untuk($this->siswa);
+    $tanggal = $laporan['pengesahan']['tanggal'];
+    $namaOrtu = $laporan['pengesahan']['ortu']->name ?? '....................';
+    $namaWali = $laporan['pengesahan']['wali']->name ?? '....................';
+    $namaKepala = $laporan['pengesahan']['kepala'] ?? '....................';
+
+    $html = view('rapor.pdf', ['laporans' => [$laporan]])->render();
+
+    expect($html)
+        ->toContain('<div class="kop-atas">Pemerintah Kab. Sleman</div>')
+        ->toContain('<div class="kop-atas kop-atas-dinas">Dinas Pendidikan Kab. Sleman</div>')
+        ->toContain('<p class="ttd-tanggal">Probolinggo, '.$tanggal.'</p>')
+        ->toContain('<p class="ttd-mengetahui">Mengetahui,</p>')
+        ->toContain('<span class="label">Nama</span><span class="titik">:</span>')
+        ->toContain('<span class="label">NIS / NISN</span><span class="titik">:</span>')
+        ->toContain('<th style="width: 33%;">Muatan Pelajaran</th><th style="width: 12%;">Nilai</th>')
+        ->toContain('<th style="width: 33%;">Kegiatan</th><th style="width: 12%;">Predikat</th>')
+        ->toContain('<td>Kepala Sekolah<br><br><div class="ruang">')
+        ->toContain('<strong>'.$namaOrtu.'</strong>')
+        ->toContain('<strong>'.$namaWali.'</strong>')
+        ->toContain('<strong>'.$namaKepala.'</strong>')
+        ->toContain('NIP 197012311994031001')
+        ->not->toContain('<br>( ')
+        ->not->toContain($tanggal.'<br>Wali Kelas');
+
+    $htmlP5 = view('rapor.pdf_p5', ['laporans' => [$laporan]])->render();
+
+    expect($htmlP5)
+        ->toContain('<div class="kop-atas kop-atas-dinas">Dinas Pendidikan Kab. Sleman</div>')
+        ->toContain('<p class="ttd-tanggal">Probolinggo, '.$tanggal.'</p>')
+        ->toContain('<p class="ttd-mengetahui">Mengetahui,</p>')
+        ->toContain('<td>Kepala Sekolah<br><br><div class="ruang">')
+        ->toContain('<strong>'.$namaWali.'</strong>')
+        ->toContain('<strong>'.$namaKepala.'</strong>')
+        ->toContain('NIP 197012311994031001')
+        ->not->toContain('<br>( ')
+        ->not->toContain($tanggal.'<br>Wali Kelas');
+
+    expect($html)->toContain('NIP ....................')
+        ->and($htmlP5)->toContain('NIP ....................');
+
+    $this->wali->update(['nip' => '198001012005011002']);
+
+    $laporanWali = app(RaporData::class)->untuk($this->siswa->fresh());
+    $htmlWali = view('rapor.pdf', ['laporans' => [$laporanWali]])->render();
+    $htmlP5Wali = view('rapor.pdf_p5', ['laporans' => [$laporanWali]])->render();
+
+    expect($htmlWali)->toContain('NIP 198001012005011002')
+        ->and($htmlP5Wali)->toContain('NIP 198001012005011002');
+});
+
+test('tanggal pengesahan memakai titik-titik saat kota belum diisi', function () {
+    lengkapiRapor();
+
+    Pengaturan::current()->update(['kota' => null]);
+
+    $laporan = app(RaporData::class)->untuk($this->siswa);
+    $tanggal = $laporan['pengesahan']['tanggal'];
+
+    expect(view('rapor.pdf', ['laporans' => [$laporan]])->render())
+        ->toContain('<p class="ttd-tanggal">...................., '.$tanggal.'</p>')
+        ->and(view('rapor.pdf_p5', ['laporans' => [$laporan]])->render())
+        ->toContain('<p class="ttd-tanggal">...................., '.$tanggal.'</p>');
+});
+
+test('pdf rapor menampilkan logo sekolah dari disk publik', function () {
+    lengkapiRapor();
+    Storage::fake('public');
+    Storage::disk('public')->put('logo/uji.png', 'isi-logo');
+
+    Pengaturan::current()->update(['logo_path' => 'logo/uji.png']);
+
+    $laporan = app(RaporData::class)->untuk($this->siswa);
+    $pathLogo = Storage::disk('public')->path('logo/uji.png');
+
+    expect(view('rapor.pdf', ['laporans' => [$laporan]])->render())
+        ->toContain('<img src="'.$pathLogo.'"')
+        ->and(view('rapor.pdf_p5', ['laporans' => [$laporan]])->render())
+        ->toContain('<img src="'.$pathLogo.'"');
+
+    Pengaturan::current()->update(['logo_path' => null]);
+    $laporanTanpaLogo = app(RaporData::class)->untuk($this->siswa);
+
+    expect(view('rapor.pdf', ['laporans' => [$laporanTanpaLogo]])->render())
+        ->not->toContain('<img src="');
+});
+
 test('orang tua mengunduh rapor anaknya sendiri', function () {
     lengkapiRapor();
+
+    $rombel = Rombel::where('nama', '4A')->first();
+    $admin = User::where('role', 'admin')->first();
+    FinalisasiRapor::create([
+        'rombel_id' => $rombel->id,
+        'tahun_ajaran_id' => $rombel->tahunAjaran->id,
+        'finalized_at' => now(),
+        'finalized_by' => $admin->id,
+    ]);
 
     $milik = '/orang-tua/rapor/'.$this->siswa->id.'/unduh?kertas=A4';
     $milikP5 = '/orang-tua/rapor/'.$this->siswa->id.'/unduh-p5?kertas=A4';
@@ -205,6 +356,20 @@ test('orang tua mengunduh rapor anaknya sendiri', function () {
     $this->actingAs($this->ortu)->get($milik)->assertOk()->assertHeader('content-type', 'application/pdf');
     $this->actingAs($this->ortu)->get($milikP5)->assertOk()->assertHeader('content-type', 'application/pdf');
 
+    $this->actingAs($this->ortu)->get('/orang-tua/rapor/'.$this->siswa->id.'/pratinjau')
+        ->assertOk()
+        ->assertSee('<iframe', false)
+        ->assertSee('pratinjau=1', false);
+
+    $this->actingAs($this->ortu)->get('/orang-tua/rapor/'.$this->siswa->id)
+        ->assertOk()
+        ->assertSee('/orang-tua/rapor/'.$this->siswa->id.'/pratinjau', false)
+        ->assertSee('/orang-tua/rapor/'.$this->siswa->id.'/unduh?kertas=A4', false);
+
+    $inline = $this->actingAs($this->ortu)->get('/orang-tua/rapor/'.$this->siswa->id.'/unduh?kertas=A4&pratinjau=1');
+
+    expect($inline->headers->get('content-disposition'))->toStartWith('inline');
+
     $anakLain = Siswa::create([
         'nis' => '002',
         'nisn' => '1234567891',
@@ -215,4 +380,11 @@ test('orang tua mengunduh rapor anaknya sendiri', function () {
     ]);
 
     $this->actingAs($this->ortu)->get('/orang-tua/rapor/'.$anakLain->id.'/unduh')->assertForbidden();
+});
+
+test('pratinjau orang tua terkunci sebelum rapor difinalisasi', function () {
+    lengkapiRapor();
+
+    $this->actingAs($this->ortu)->get('/orang-tua/rapor/'.$this->siswa->id.'/pratinjau')->assertForbidden();
+    $this->actingAs($this->ortu)->get('/orang-tua/rapor/'.$this->siswa->id.'/unduh?pratinjau=1')->assertForbidden();
 });

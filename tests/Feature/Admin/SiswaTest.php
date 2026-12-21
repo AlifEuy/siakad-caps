@@ -5,6 +5,8 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->admin = User::factory()->create(['role' => 'admin']);
@@ -179,7 +181,7 @@ test('dropdown rombel form hanya tahun aktif', function () {
     expect($html)->toContain('value="'.$baru->id.'"');
 });
 
-test('hapus anak terakhir ikut menghapus akun ortu', function () {
+test('hapus anak terakhir menonaktifkan akun ortu (bukan hapus, demi arsip)', function () {
     $ortu = User::factory()->create(['role' => 'orang_tua']);
     $siswa = Siswa::create([
         'nis' => '020',
@@ -193,7 +195,8 @@ test('hapus anak terakhir ikut menghapus akun ortu', function () {
     $this->actingAs($this->admin)->delete("/admin/siswa/{$siswa->id}")->assertSessionHasNoErrors();
 
     expect(Siswa::find($siswa->id))->toBeNull()
-        ->and(User::find($ortu->id))->toBeNull();
+        ->and(User::find($ortu->id))->not->toBeNull()
+        ->and(User::find($ortu->id)->is_active)->toBeFalse();
 });
 
 test('hapus mempertahankan ortu yang masih punya anak', function () {
@@ -215,6 +218,78 @@ test('hapus mempertahankan ortu yang masih punya anak', function () {
 
     expect(Siswa::find($hapus->id))->toBeNull()
         ->and(User::find($ortu->id))->not->toBeNull();
+});
+
+test('foto siswa disimpan sebagai webp maksimal 600 piksel', function () {
+    Storage::fake('public');
+    $ortu = User::factory()->create(['role' => 'orang_tua']);
+
+    $response = $this->actingAs($this->admin)->post('/admin/siswa', [
+        'nis' => '024',
+        'nisn' => '1234567890',
+        'nama' => 'Anak Berfoto',
+        'jk' => 'L',
+        'tanggal_lahir' => '2018-05-01',
+        'ortu_user_id' => $ortu->id,
+        'foto' => UploadedFile::fake()->image('foto.png', 900, 900),
+    ]);
+
+    $response->assertSessionHasNoErrors();
+
+    $siswa = Siswa::where('nis', '024')->first();
+
+    expect($siswa->foto)->toEndWith('.webp');
+    Storage::disk('public')->assertExists($siswa->foto);
+
+    [$lebar, $tinggi] = getimagesize(Storage::disk('public')->path($siswa->foto));
+    expect(max($lebar, $tinggi))->toBe(600);
+});
+
+test('halaman detail siswa menampilkan identitas dan foto', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('siswa/foto/uji.webp', 'foto');
+
+    $siswa = Siswa::create([
+        'nis' => '025',
+        'nama' => 'Anak Detail',
+        'foto' => 'siswa/foto/uji.webp',
+        'jk' => 'P',
+        'tanggal_lahir' => '2018-05-01',
+        'rombel_id' => Rombel::first()->id,
+    ]);
+
+    $this->actingAs($this->admin)->get("/admin/siswa/{$siswa->id}")
+        ->assertOk()
+        ->assertSee('Anak Detail')
+        ->assertSee('025');
+});
+
+test('hapus foto siswa tidak menghapus berkas ppdb yang dipakai bersama', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('ppdb/1/foto.webp', 'foto-bersama');
+
+    $siswa = Siswa::create([
+        'nis' => '026',
+        'nama' => 'Anak Tanpa Foto',
+        'foto' => 'ppdb/1/foto.webp',
+        'jk' => 'L',
+        'tanggal_lahir' => '2018-05-01',
+        'rombel_id' => Rombel::first()->id,
+    ]);
+
+    $response = $this->actingAs($this->admin)->put("/admin/siswa/{$siswa->id}", [
+        'nis' => '026',
+        'nama' => 'Anak Tanpa Foto',
+        'jk' => 'L',
+        'tanggal_lahir' => '2018-05-01',
+        'rombel_id' => Rombel::first()->id,
+        'hapus_foto' => '1',
+    ]);
+
+    $response->assertSessionHasNoErrors();
+
+    expect($siswa->refresh()->foto)->toBeNull();
+    Storage::disk('public')->assertExists('ppdb/1/foto.webp');
 });
 
 test('hapus diblokir bila siswa sudah berdata akademik', function () {

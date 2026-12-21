@@ -85,6 +85,10 @@ class AmpuanGuru
 
         if ($user->role === Peran::GURU_MAPEL) {
             $query->where('pembina_user_id', $user->id);
+        } elseif ($user->role === Peran::GURU_KELAS && Rombel::where('wali_user_id', $user->id)->exists()) {
+            $query->whereNull('pembina_user_id');
+        } else {
+            return [];
         }
 
         return $query->pluck('id')->all();
@@ -99,14 +103,25 @@ class AmpuanGuru
             return [];
         }
 
-        $rombels = Rombel::whereHas('tahunAjaran', fn ($query) => $query->where('nama', $projek->tahunAjaran->nama));
+        // Projek punya pembina → hanya pembina yang input, lintas rombel.
+        if ($projek->pembina_user_id !== null) {
+            if ($projek->pembina_user_id === $user->id) {
+                return Rombel::whereHas('tahunAjaran', fn ($query) => $query->where('nama', $projek->tahunAjaran->nama))
+                    ->orderByDesc('id')
+                    ->pluck('id')
+                    ->all();
+            }
 
-        if ($projek->pembina_user_id === $user->id) {
-            return (clone $rombels)->orderByDesc('id')->pluck('id')->all();
+            return [];
         }
 
+        // Projek tanpa pembina → fallback wali kelas (rombelnya sendiri).
         if ($user->role === Peran::GURU_KELAS) {
-            return $rombels->where('wali_user_id', $user->id)->orderByDesc('id')->pluck('id')->all();
+            return Rombel::whereHas('tahunAjaran', fn ($query) => $query->where('nama', $projek->tahunAjaran->nama))
+                ->where('wali_user_id', $user->id)
+                ->orderByDesc('id')
+                ->pluck('id')
+                ->all();
         }
 
         return [];
@@ -117,11 +132,11 @@ class AmpuanGuru
         return in_array($rombelId, $this->rombelP5Ids($user, $projekId), true);
     }
 
-    /** Ekskul yang boleh dinilai user. */
+    /** Ekskul yang boleh dinilai user. (Opsi C: pembina jika ada, fallback wali jika tanpa pembina.) */
     public function ekskulIds(User $user): array
     {
         if ($user->role === Peran::GURU_KELAS && Rombel::where('wali_user_id', $user->id)->exists()) {
-            return Ekskul::orderBy('nama')->pluck('id')->all();
+            return Ekskul::whereNull('pembina_user_id')->orderBy('nama')->pluck('id')->all();
         }
 
         return Ekskul::where('pembina_user_id', $user->id)->orderBy('nama')->pluck('id')->all();
@@ -136,10 +151,16 @@ class AmpuanGuru
             return [];
         }
 
-        if ($ekskul->pembina_user_id === $user->id) {
-            return Rombel::with('tahunAjaran')->orderByDesc('id')->pluck('id')->all();
+        // Ekskul punya pembina → hanya pembina yang input, lintas rombel.
+        if ($ekskul->pembina_user_id !== null) {
+            if ($ekskul->pembina_user_id === $user->id) {
+                return Rombel::with('tahunAjaran')->orderByDesc('id')->pluck('id')->all();
+            }
+
+            return [];
         }
 
+        // Ekskul tanpa pembina → fallback wali kelas (rombelnya sendiri).
         if ($user->role === Peran::GURU_KELAS) {
             return Rombel::where('wali_user_id', $user->id)->orderByDesc('id')->pluck('id')->all();
         }

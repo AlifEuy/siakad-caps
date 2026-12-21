@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Pendaftar;
+use App\Models\Pengaturan;
 use App\Models\PpdbPeriode;
 use App\Models\TahunAjaran;
 use Illuminate\Http\UploadedFile;
@@ -79,7 +80,13 @@ test('alur tiga langkah menyimpan draf lalu terkirim', function () {
 
     $draf->refresh();
     expect($draf->status)->toBe('menunggu_verifikasi')
-        ->and($draf->no_registrasi)->toStartWith('PPDB-2026-SD01-');
+        ->and($draf->no_registrasi)->toStartWith('PPDB-2026-SD01-')
+        ->and($draf->dok_foto)->toEndWith('.webp');
+
+    Storage::disk('public')->assertExists($draf->dok_foto);
+
+    [$lebarFoto, $tinggiFoto] = getimagesize(Storage::disk('public')->path($draf->dok_foto));
+    expect(max($lebarFoto, $tinggiFoto))->toBeLessThanOrEqual(800);
 
     $this->get("/ppdb/sukses/{$draf->id}")->assertOk()->assertSee($draf->no_registrasi);
 });
@@ -127,4 +134,18 @@ test('bukti pendaftaran bisa diunduh pdf', function () {
 
     $response->assertOk();
     expect($response->headers->get('content-type'))->toContain('application/pdf');
+});
+
+test('beranda menampilkan nama sekolah dari pengaturan', function () {
+    Pengaturan::current()->update(['nama_sekolah' => 'SD Negeri Contoh Uji']);
+
+    $this->get('/ppdb')->assertOk()->assertSee('SD Negeri Contoh Uji');
+});
+
+test('halaman publik memakai navigasi responsif tanpa bottom bar', function () {
+    $this->get('/ppdb')
+        ->assertOk()
+        ->assertSee('Buka menu')
+        ->assertSee('lg:max-w-6xl', false)
+        ->assertDontSee('fixed bottom-0', false);
 });

@@ -12,7 +12,7 @@
                 <x-input-label for="jenis" value="Jenis" />
                 <select id="jenis" name="jenis" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
                     @foreach (\App\Models\Ekskul::JENIS as $nilai)
-                        <option value="{{ $nilai }}" @selected(old('jenis', $ekskul->jenis) === $nilai>{{ ucfirst($nilai) }}</option>
+                        <option value="{{ $nilai }}" @selected(old('jenis', $ekskul->jenis) === $nilai)>{{ ucfirst($nilai) }}</option>
                     @endforeach
                 </select>
                 <x-input-error class="mt-2" :messages="$errors->get('jenis')" />

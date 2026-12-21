@@ -2,18 +2,27 @@
 
 namespace App\Actions\Siswa;
 
+use App\Actions\Berkas\SimpanGambarWebp;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Support\Peran;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SimpanSiswa
 {
-    public function handle(array $data, ?Siswa $siswa = null): Siswa
-    {
-        return DB::transaction(function () use ($data, $siswa) {
+    public function __construct(private SimpanGambarWebp $gambar) {}
+
+    public function handle(
+        array $data,
+        ?Siswa $siswa = null,
+        ?UploadedFile $foto = null,
+        bool $hapusFoto = false,
+    ): Siswa {
+        return DB::transaction(function () use ($data, $siswa, $foto, $hapusFoto) {
             [$ortuId, $sandi] = $this->ortuId($data, $siswa);
 
             $isi = [
@@ -21,11 +30,27 @@ class SimpanSiswa
                 'ortu_user_id' => $ortuId,
             ];
 
+            $fotoLama = $siswa?->foto;
+
+            if ($foto) {
+                $isi['foto'] = $this->gambar->handle($foto, 'siswa/foto', 600, 80, 'putih', 'foto');
+            } elseif ($hapusFoto) {
+                $isi['foto'] = null;
+            }
+
             $siswa ??= new Siswa;
             $siswa->fill($isi);
             $siswa->save();
             $siswa = $siswa->refresh();
             $siswa->sandiBaru = $sandi;
+
+            if ($fotoLama && $fotoLama !== $siswa->foto && str_starts_with($fotoLama, 'siswa/foto/')) {
+                Storage::disk('public')->delete($fotoLama);
+            }
+
+            if ($siswa->orangTua) {
+                $siswa->orangTua->sinkronkanStatusOrtu();
+            }
 
             return $siswa;
         });

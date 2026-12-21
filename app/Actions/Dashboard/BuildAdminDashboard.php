@@ -181,10 +181,10 @@ class BuildAdminDashboard
     {
         $daftar = [];
 
-        $ppdb = Pendaftar::where('status', Pendaftar::STATUS_MENUNGGU)->count();
+        $ppdb = Pendaftar::whereIn('status', [Pendaftar::STATUS_MENUNGGU, Pendaftar::STATUS_PERLU_PERBAIKAN])->count();
 
         if ($ppdb > 0) {
-            $daftar[] = ['teks' => "{$ppdb} pendaftar menunggu verifikasi.", 'rute' => 'admin.ppdb-pendaftar.index'];
+            $daftar[] = ['teks' => "{$ppdb} pendaftar menunggu verifikasi atau perbaikan berkas.", 'rute' => 'admin.ppdb-pendaftar.index'];
         }
 
         if ($tahun) {

@@ -161,3 +161,71 @@ test('format nama di luar aturan ditolak', function () {
 
     expect(Rombel::count())->toBe(1);
 });
+
+function rombelDenganTahun(string $nama, string $semester, bool $aktif, string $namaRombel): Rombel
+{
+    $tahun = TahunAjaran::create([
+        'nama' => $nama,
+        'semester' => $semester,
+        'tanggal_mulai' => '2025-07-01',
+        'tanggal_selesai' => '2025-12-31',
+        'aktif' => $aktif,
+    ]);
+
+    return Rombel::create([
+        'tahun_ajaran_id' => $tahun->id,
+        'tingkat' => 4,
+        'nama' => $namaRombel,
+        'wali_user_id' => User::factory()->create(['role' => 'guru_kelas'])->id,
+    ]);
+}
+
+test('index default menampilkan tahun ajaran aktif', function () {
+    $aktif = rombelDenganTahun('2026/2027', 'ganjil', true, '4A');
+    $lama = rombelDenganTahun('2027/2028', 'ganjil', false, '4B');
+
+    $this->actingAs($this->admin)->get('/admin/rombel')
+        ->assertOk()
+        ->assertSee($aktif->nama)
+        ->assertDontSee($lama->nama)
+        ->assertSee("initTabelData('#tabel-rombel'", false);
+});
+
+test('filter dan tabel partial mengikuti tahun terpilih', function () {
+    $aktif = rombelDenganTahun('2026/2027', 'ganjil', true, '4A');
+    $lama = rombelDenganTahun('2027/2028', 'ganjil', false, '4B');
+
+    $this->actingAs($this->admin)->get('/admin/rombel?tahun_ajaran_id='.$lama->tahun_ajaran_id)
+        ->assertOk()
+        ->assertSee($lama->nama)
+        ->assertDontSee($aktif->nama);
+
+    $this->actingAs($this->admin)->get('/admin/rombel/tabel?tahun_ajaran_id='.$lama->tahun_ajaran_id)
+        ->assertOk()
+        ->assertSee($lama->nama)
+        ->assertDontSee($aktif->nama);
+});
+
+test('detail kelas menampilkan daftar siswa', function () {
+    $rombel = rombelDenganTahun('2026/2027', 'ganjil', true, '4A');
+    $rombel->siswa()->create([
+        'nis' => '001',
+        'nisn' => '1234567890',
+        'nama' => 'Anak Pertama',
+        'jk' => 'L',
+        'tanggal_lahir' => '2018-05-01',
+    ]);
+    $rombel->siswa()->create([
+        'nis' => '002',
+        'nisn' => '1234567891',
+        'nama' => 'Anak Kedua',
+        'jk' => 'P',
+        'tanggal_lahir' => '2018-06-01',
+    ]);
+
+    $this->actingAs($this->admin)->get("/admin/rombel/{$rombel->id}")
+        ->assertOk()
+        ->assertSee('Anak Pertama')
+        ->assertSee('Anak Kedua')
+        ->assertSee("initTabelData('#tabel-siswa-rombel'", false);
+});

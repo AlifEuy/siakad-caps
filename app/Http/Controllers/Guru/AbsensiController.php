@@ -23,6 +23,8 @@ class AbsensiController extends Controller
 
     public function index(Request $request): View
     {
+        abort_unless($request->user()->role === Peran::GURU_KELAS, 403);
+
         $user = $request->user();
 
         if ($user->role === Peran::GURU_MAPEL) {
@@ -91,6 +93,8 @@ class AbsensiController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless($request->user()->role === Peran::GURU_KELAS, 403);
+
         $rombel = Rombel::findOrFail($request->input('rombel_id'));
         abort_unless($this->bolehIsi($request->user(), $rombel), 403);
 
@@ -106,7 +110,7 @@ class AbsensiController extends Controller
 
         $masukan = $request->validate([
             'presensi' => ['nullable', 'array'],
-            'presensi.*.status' => ['required_with:presensi', 'in:hadir,izin,sakit,alpa'],
+            'presensi.*.status' => ['nullable', 'in:hadir,izin,sakit,alpa'],
             'presensi.*.catatan' => ['nullable', 'string', 'max:255'],
             'bukti' => ['nullable', 'array'],
             'bukti.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
@@ -114,9 +118,9 @@ class AbsensiController extends Controller
 
         DB::transaction(function () use ($request, $rombel, $tanggal, $masukan) {
             foreach (Siswa::where('rombel_id', $rombel->id)->aktif()->get() as $anak) {
-                $isi = $masukan['presensi'][$anak->id] ?? ['status' => 'hadir', 'catatan' => null];
+                $isi = $masukan['presensi'][$anak->id] ?? [];
                 $data = [
-                    'status' => $isi['status'],
+                    'status' => $isi['status'] ?? 'hadir',
                     'catatan' => $isi['catatan'] ?? null,
                 ];
 
@@ -143,6 +147,9 @@ class AbsensiController extends Controller
             ]);
         });
 
-        return back()->with('status', 'absensi-disimpan');
+        return redirect()->route('guru.absensi.index', [
+            'rombel_id' => $rombel->id,
+            'tanggal' => $tanggal->format('Y-m-d'),
+        ])->with('status', 'absensi-disimpan');
     }
 }

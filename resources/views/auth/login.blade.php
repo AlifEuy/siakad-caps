@@ -42,7 +42,7 @@
                         <label class="block text-on-surface font-semibold mb-1.5 text-[13px]" for="login">Username atau Email</label>
                         <div class="relative rounded-xl bg-surface-container-low transition-all focus-within:bg-surface-container-lowest focus-within:shadow-md">
                             <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none">badge</span>
-                            <input class="w-full pl-11 pr-4 py-3.5 text-[14px] bg-transparent text-on-surface placeholder:text-outline-variant focus:outline-none rounded-xl" id="login" name="login" type="text" placeholder="misal: nip.19850120... atau email resmi" value="{{ old('login') }}" required autofocus>
+                            <input class="w-full pl-11 pr-4 py-3.5 text-[14px] bg-transparent text-on-surface placeholder:text-outline-variant focus:outline-none rounded-xl" id="login" name="login" type="text" placeholder="misal: andiahmad atau email resmi" value="{{ old('login') }}" required autofocus>
                         </div>
                     </div>
                     <div>

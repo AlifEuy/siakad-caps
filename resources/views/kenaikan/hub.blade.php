@@ -6,14 +6,33 @@
             </div>
 
             <div class="px-6 pb-6 grid sm:grid-cols-2 gap-4">
-                <a href="{{ route('admin.kenaikan.kelas') }}" class="block rounded-xl bg-surface-container-low p-5 hover:bg-surface-container transition-colors">
+                @php($siapNaikKelas = ($aktif && $aktif->semester === 'genap' && ($finalBelum ?? 0) === 0 && ($adaTahunBerikut ?? false)))
+                <div class="rounded-xl bg-surface-container-low p-5">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary text-[24px]">trending_up</span>
                         <p class="font-bold text-on-surface text-[16px]">Naik Kelas</p>
                     </div>
-                    <p class="mt-2 text-[13px] text-on-surface-variant">Sidang per rombel dan eksekusi kolektif: rekomendasi hijau/kuning/merah, musyawarah kasus merah, pindah rombel, dan status lulus.</p>
-                    <p class="mt-3 text-primary text-sm font-semibold">Buka sidang ›</p>
-                </a>
+                    <p class="mt-2 text-[13px] text-on-surface-variant">Sidang per rombel dan eksekusi kolektif: rekomendasi Naik/Pertimbangan/Tinggal, musyawarah kasus Tinggal, pindah rombel, dan status lulus.</p>
+                    <ul class="mt-2 space-y-1 text-[13px]">
+                        <li class="flex items-center gap-1.5 {{ ($aktif && $aktif->semester === 'genap') ? 'text-on-surface' : 'text-error' }}">
+                            <span class="material-symbols-outlined text-[18px]">{{ ($aktif && $aktif->semester === 'genap') ? 'check_circle' : 'cancel' }}</span>
+                            Periode aktif Genap
+                            @unless ($aktif && $aktif->semester === 'genap')
+                                — <a href="{{ route('admin.kenaikan.index') }}" class="text-primary font-semibold hover:underline">naik semester dulu</a>
+                            @endunless
+                        </li>
+                        <li class="flex items-center gap-1.5 {{ ($adaTahunBerikut ?? false) ? 'text-on-surface' : 'text-error' }}">
+                            <span class="material-symbols-outlined text-[18px]">{{ ($adaTahunBerikut ?? false) ? 'check_circle' : 'cancel' }}</span>
+                            Tahun ajaran berikutnya (Ganjil) tersedia
+                            @unless ($adaTahunBerikut ?? false)
+                                — <a href="{{ route('admin.tahun-ajaran.create') }}" class="text-primary font-semibold hover:underline">buat dulu</a>
+                            @endunless
+                        </li>
+                    </ul>
+                    <form method="get" action="{{ route('admin.kenaikan.kelas') }}" class="mt-3">
+                        <button type="submit" @disabled(! ($aktif && $aktif->semester === 'genap' && ($adaTahunBerikut ?? false))) class="w-full py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold shadow disabled:opacity-50 disabled:cursor-not-allowed">Buka Sidang ›</button>
+                    </form>
+                </div>
 
                 <div class="rounded-xl bg-surface-container-low p-5">
                     <div class="flex items-center gap-2">
@@ -45,7 +64,7 @@
                         </ul>
                         <form method="post" action="{{ route('admin.kenaikan.naik-semester') }}" class="mt-3" data-konfirmasi="Periode aktif berpindah ke Genap. Data ganjil terkunci sebagai arsip." data-judul="Naik ke semester genap?" data-ya="Ya, Naik" data-varian="utama">
                             @csrf
-                            <button type="submit" @disabled(! $genap || $finalBelum > 0) class="w-full py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold shadow disabled:opacity-50">Naik ke Semester Genap</button>
+                            <button type="submit" @disabled(! $genap || $finalBelum > 0) class="w-full py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold shadow disabled:opacity-50 disabled:cursor-not-allowed">Naik ke Semester Genap</button>
                         </form>
                     @endif
                 </div>

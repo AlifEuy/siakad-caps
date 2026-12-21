@@ -9,8 +9,8 @@ use App\Models\NilaiEkskul;
 use App\Models\NilaiP5;
 use App\Models\Siswa;
 use App\Models\User;
-use App\Support\Peran;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class HapusSiswa
@@ -25,10 +25,15 @@ class HapusSiswa
 
         DB::transaction(function () use ($siswa) {
             $ortuId = $siswa->ortu_user_id;
+            $foto = $siswa->foto;
             $siswa->delete();
 
-            if ($ortuId && ! Siswa::where('ortu_user_id', $ortuId)->exists()) {
-                User::where('id', $ortuId)->where('role', Peran::ORANG_TUA)->delete();
+            if ($foto && str_starts_with($foto, 'siswa/foto/')) {
+                Storage::disk('public')->delete($foto);
+            }
+
+            if ($ortuId) {
+                User::find($ortuId)?->sinkronkanStatusOrtu();
             }
         });
     }

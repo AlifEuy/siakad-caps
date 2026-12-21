@@ -51,13 +51,22 @@
                     @csrf
                     @method('put')
                     <div>
-                        <x-input-label for="password" value="Password Baru" />
-                        <x-text-input id="password" name="password" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
+                        <x-input-label for="password" value="Password Baru (opsional)" />
+                        <div class="mt-1 flex items-center gap-2">
+                            <x-text-input id="password" name="password" type="password" class="block w-full" autocomplete="new-password" />
+                            <button type="button" onclick="togglePassword('password', this)" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors" title="Tampilkan/sembunyikan">
+                                <span class="material-symbols-outlined text-[20px]">visibility</span>
+                            </button>
+                            <button type="button" onclick="generatePassword('password')" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors" title="Generate password">
+                                <span class="material-symbols-outlined text-[20px]">casino</span>
+                            </button>
+                        </div>
                         <x-input-error class="mt-2" :messages="$errors->get('password')" />
+                        <p class="mt-1 text-[11px] text-on-surface-variant">Kosongkan untuk generate otomatis (10 karakter).</p>
                     </div>
                     <div>
                         <x-input-label for="password_confirmation" value="Konfirmasi Password Baru" />
-                        <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" required autocomplete="new-password" />
+                        <x-text-input id="password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
                     </div>
                     <x-primary-button>Reset</x-primary-button>
                 </form>
@@ -75,4 +84,23 @@
             </div>
             </div>
         </div>
-</x-app-layout>
+        @push('scripts')
+        <script>
+            function generatePassword(fieldId) {
+                var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+                var out = '';
+                for (var i = 0; i < 10; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+                var el = document.getElementById(fieldId);
+                if (el) { el.value = out; el.type = 'text'; }
+                var conf = document.getElementById('password_confirmation');
+                if (conf) { conf.value = out; conf.type = 'text'; }
+            }
+            function togglePassword(fieldId, btn) {
+                var el = document.getElementById(fieldId);
+                if (!el) return;
+                if (el.type === 'password') { el.type = 'text'; btn.querySelector('span').textContent = 'visibility_off'; }
+                else { el.type = 'password'; btn.querySelector('span').textContent = 'visibility'; }
+            }
+        </script>
+        @endpush
+    </x-app-layout>

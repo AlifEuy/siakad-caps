@@ -15,10 +15,6 @@ class Kenaikan extends Model
 
     public const LULUS = 'lulus';
 
-    public const PINDAH = 'pindah';
-
-    public const KELUAR = 'keluar';
-
     public const KEPUTUSAN = [self::NAIK, self::TINGGAL, self::LULUS];
 
     public const HIJAU = 'hijau';
@@ -69,8 +65,8 @@ class Kenaikan extends Model
             self::NAIK => 'Naik kelas',
             self::TINGGAL => 'Tinggal kelas',
             self::LULUS => 'Lulus',
-            self::PINDAH => 'Pindah sekolah',
-            self::KELUAR => 'Keluar',
+            'pindah' => 'Pindah sekolah',
+            'keluar' => 'Keluar',
             default => '—',
         };
     }

@@ -20,6 +20,7 @@ class PpdbPeriode extends Model
         'kuota_zonasi',
         'kuota_afirmasi',
         'kuota_pindah',
+        'ditutup_pada',
         'usia_minimal_tahun',
     ];
 
@@ -28,6 +29,7 @@ class PpdbPeriode extends Model
         return [
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
+            'ditutup_pada' => 'datetime',
         ];
     }
 
@@ -43,9 +45,18 @@ class PpdbPeriode extends Model
 
     public function dibuka(): bool
     {
+        if ($this->ditutup_pada !== null) {
+            return false;
+        }
+
         $hariIni = Carbon::today();
 
         return $hariIni->gte($this->tanggal_mulai) && $hariIni->lte($this->tanggal_selesai);
+    }
+
+    public function ditutupManual(): bool
+    {
+        return $this->ditutup_pada !== null;
     }
 
     public function kuotaUntukJalur(string $jalur): int
@@ -56,6 +67,17 @@ class PpdbPeriode extends Model
             'pindah' => $this->kuota_pindah,
             default => 0,
         };
+    }
+
+    /** Sisa kursi jalur: kuota dikurangi yang lolos dan sudah daftar ulang. */
+    public function sisaKuotaUntukJalur(string $jalur): int
+    {
+        $terisi = $this->pendaftar()
+            ->where('jalur', $jalur)
+            ->whereIn('status', [Pendaftar::STATUS_LOLOS, Pendaftar::STATUS_DAFTAR_ULANG])
+            ->count();
+
+        return $this->kuotaUntukJalur($jalur) - $terisi;
     }
 
     public function tahunMasuk(): int

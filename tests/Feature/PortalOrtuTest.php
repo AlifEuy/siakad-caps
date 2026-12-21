@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Absensi;
+use App\Models\FinalisasiRapor;
 use App\Models\Jadwal;
 use App\Models\Kenaikan;
 use App\Models\Mapel;
@@ -70,6 +71,7 @@ beforeEach(function () {
     Nilai::create(['tp_id' => $tp->id, 'siswa_id' => $this->anak1->id, 'tahun_ajaran_id' => TahunAjaran::aktif()->id, 'sumatif' => 80, 'deskripsi' => 'Baik dan mandiri']);
     Absensi::create(['rombel_id' => $this->rombel->id, 'siswa_id' => $this->anak1->id, 'tanggal' => now()->toDateString(), 'status' => 'hadir']);
     Absensi::create(['rombel_id' => $this->rombel->id, 'siswa_id' => $this->anak1->id, 'tanggal' => '2026-08-04', 'status' => 'sakit']);
+    FinalisasiRapor::create(['rombel_id' => $this->rombel->id, 'tahun_ajaran_id' => $tahun->id, 'finalized_at' => now(), 'finalized_by' => User::factory()->create(['role' => 'admin'])->id]);
     Pengumuman::create(['judul' => 'Info Ortu', 'isi' => 'Pengumuman untuk orang tua.', 'target' => 'orang_tua']);
     Pengumuman::create(['judul' => 'Info Guru', 'isi' => 'Khusus guru.', 'target' => 'guru']);
 });

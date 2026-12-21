@@ -21,6 +21,7 @@ class JadwalController extends Controller
         if ($user->role === Peran::GURU_MAPEL) {
             $mengajar = Jadwal::with(['mapel', 'rombel.tahunAjaran'])
                 ->where('pengajar_user_id', $user->id)
+                ->where('jenis', 'mapel')
                 ->orderBy('jam_mulai')
                 ->get()
                 ->groupBy('hari');

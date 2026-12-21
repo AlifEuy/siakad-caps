@@ -9,7 +9,7 @@
                         <x-input-label for="rombel_id" value="Rombel" />
                         <select id="rombel_id" name="rombel_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
                             @foreach ($rombels as $row)
-                                <option value="{{ $row->id }}" @selected(old('rombel_id', $jadwal->rombel_id) == $row->id)>{{ $row->nama }} &middot; {{ $row->tahunAjaran->nama }}</option>
+                                <option value="{{ $row->id }}" data-tingkat="{{ $row->tingkat }}" @selected(old('rombel_id', $jadwal->rombel_id) == $row->id)>{{ $row->nama }} &middot; {{ $row->tahunAjaran->nama }}</option>
                             @endforeach
                         </select>
                         <x-input-error class="mt-2" :messages="$errors->get('rombel_id')" />
@@ -43,24 +43,29 @@
                     <div>
                         <x-input-label for="jenis" value="Jenis Kegiatan" />
                         <select id="jenis" name="jenis" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
-                            @foreach (['mapel' => 'Mapel', 'ngaji' => 'Ngaji', 'upacara' => 'Upacara', 'istirahat' => 'Istirahat'] as $nilai => $label)
+                            @foreach (\App\Models\Jadwal::LABEL_JENIS as $nilai => $label)
                                 <option value="{{ $nilai }}" @selected(old('jenis', $jadwal->jenis) === $nilai)>{{ $label }}</option>
                             @endforeach
                         </select>
                         <x-input-error class="mt-2" :messages="$errors->get('jenis')" />
                     </div>
-                    <div>
+                    <div id="bungkus_mapel" @if(old('jenis', $jadwal->jenis) === 'custom') hidden @endif>
                         <x-input-label for="mapel_id" value="Mata Pelajaran (khusus Mapel)" />
                         <select id="mapel_id" name="mapel_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
                             <option value="">— Tidak ada —</option>
                             @foreach ($mapels as $mapel)
-                                <option value="{{ $mapel->id }}" @selected(old('mapel_id', $jadwal->mapel_id) == $mapel->id)>{{ $mapel->kode }} — {{ $mapel->nama }} ({{ $mapel->tingkat_dari }}–{{ $mapel->tingkat_sampai }})</option>
+                                <option value="{{ $mapel->id }}" data-dari="{{ $mapel->tingkat_dari }}" data-sampai="{{ $mapel->tingkat_sampai }}" @selected(old('mapel_id', $jadwal->mapel_id) == $mapel->id)>{{ $mapel->kode }} — {{ $mapel->nama }} ({{ $mapel->tingkat_dari }}–{{ $mapel->tingkat_sampai }})</option>
                             @endforeach
                         </select>
                         <x-input-error class="mt-2" :messages="$errors->get('mapel_id')" />
                     </div>
+                    <div id="bungkus_kegiatan" @unless(old('jenis', $jadwal->jenis) === 'custom') hidden @endunless>
+                        <x-input-label for="kegiatan" value="Nama Kegiatan (cth: Upacara, Ngaji)" />
+                        <x-text-input id="kegiatan" name="kegiatan" type="text" maxlength="50" class="mt-1 block w-full" :value="old('kegiatan', $jadwal->kegiatan)" />
+                        <x-input-error class="mt-2" :messages="$errors->get('kegiatan')" />
+                    </div>
                     <div>
-                        <x-input-label for="pengajar_user_id" value="Pengajar (kosongkan untuk Istirahat)" />
+                        <x-input-label for="pengajar_user_id" value="Pengajar (kosongkan untuk Istirahat/Custom)" />
                         <select id="pengajar_user_id" name="pengajar_user_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
                             <option value="">— Tidak ada —</option>
                             @foreach ($pengajars as $guru)
@@ -82,8 +87,54 @@
                 <li>Rentang waktu tidak boleh tumpang tindih dalam satu rombel.</li>
                 <li>Satu guru tidak bisa mengajar dua rombel di waktu yang sama.</li>
                 <li>Hari libur mingguan tidak bisa dijadwalkan.</li>
-                <li>Mapel mengikuti tingkat rombel (cth: tanpa IPAS di kelas I–II).</li>
+                <li>Mapel mengikuti tingkat rombel (cth: tanpa Coding di kelas 3).</li>
+                <li>Custom untuk kegiatan bebas (cth: Upacara, Ngaji); pengajar boleh dikosongkan.</li>
             </ul>
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var rombel = document.getElementById('rombel_id');
+            var jenis = document.getElementById('jenis');
+            var bungkusMapel = document.getElementById('bungkus_mapel');
+            var mapel = document.getElementById('mapel_id');
+            var bungkusKegiatan = document.getElementById('bungkus_kegiatan');
+            var muatAwal = true;
+
+            function saringMapel() {
+                var tingkat = rombel && rombel.selectedOptions.length
+                    ? parseInt(rombel.selectedOptions[0].dataset.tingkat, 10)
+                    : NaN;
+
+                Array.prototype.forEach.call(mapel.options, function (opsi) {
+                    if (!opsi.value) return;
+                    var cocok = !isNaN(tingkat)
+                        && tingkat >= parseInt(opsi.dataset.dari, 10)
+                        && tingkat <= parseInt(opsi.dataset.sampai, 10);
+                    opsi.hidden = !cocok;
+                });
+
+                var terpilih = mapel.selectedOptions.length ? mapel.selectedOptions[0] : null;
+                if (terpilih && terpilih.hidden) {
+                    if (muatAwal) terpilih.hidden = false;
+                    else mapel.value = '';
+                }
+                muatAwal = false;
+            }
+
+            function alihJenis() {
+                var custom = jenis.value === 'custom';
+                bungkusMapel.hidden = custom;
+                bungkusKegiatan.hidden = !custom;
+            }
+
+            if (rombel) rombel.addEventListener('change', saringMapel);
+            if (jenis) jenis.addEventListener('change', alihJenis);
+            saringMapel();
+            alihJenis();
+        });
+    </script>
+    @endpush
 </x-app-layout>

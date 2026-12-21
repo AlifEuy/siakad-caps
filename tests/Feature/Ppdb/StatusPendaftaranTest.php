@@ -94,6 +94,26 @@ test('draf tidak bisa dilacak', function () {
     $response->assertSessionHasErrors('no_registrasi');
 });
 
+test('status perlu perbaikan menampilkan catatan dan tautan unggah ulang', function () {
+    $p = buatTerverifikasi([
+        'status' => Pendaftar::STATUS_PERLU_PERBAIKAN,
+        'verif_kk' => Pendaftar::VERIF_TIDAK_SESUAI,
+        'verif_akta' => Pendaftar::VERIF_SESUAI,
+        'verif_foto' => Pendaftar::VERIF_SESUAI,
+        'catatan_kk' => 'Scan KK buram, unggah ulang.',
+    ]);
+
+    $response = $this->post('/ppdb/status', [
+        'no_registrasi' => $p->no_registrasi,
+        'tanggal_lahir' => '2019-05-12',
+    ]);
+
+    $response->assertOk()
+        ->assertSee('Berkas Perlu Diperbaiki')
+        ->assertSee('Scan KK buram, unggah ulang.')
+        ->assertSee(route('ppdb.perbaikan'), false);
+});
+
 test('peringkat dihitung dari usia lalu jarak', function () {
     buatTerverifikasi(['tanggal_lahir' => '2018-01-01', 'jarak_meter' => 5000]);
     $tengah = buatTerverifikasi(['tanggal_lahir' => '2019-05-12', 'jarak_meter' => 800]);

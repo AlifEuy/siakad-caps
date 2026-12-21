@@ -47,3 +47,42 @@ test('guru tidak bisa mengelola periode', function () {
 
     $this->actingAs($guru)->get('/admin/ppdb-periode')->assertForbidden();
 });
+
+test('halaman edit periode bisa dibuka', function () {
+    $periode = PpdbPeriode::create([
+        'tahun_ajaran_id' => $this->tahun->id,
+        'nama' => 'Gelombang 1',
+        'tanggal_mulai' => '2026-05-01',
+        'tanggal_selesai' => '2026-06-30',
+        'kuota' => 140,
+        'kuota_zonasi' => 98,
+        'kuota_afirmasi' => 21,
+        'kuota_pindah' => 7,
+        'usia_minimal_tahun' => 6,
+    ]);
+
+    $this->actingAs($this->admin)->get("/admin/ppdb-periode/{$periode->id}/edit")
+        ->assertOk()
+        ->assertSee('Gelombang 1');
+});
+
+test('form create dan edit menampilkan info sisa kuota dinamis', function () {
+    $periode = PpdbPeriode::create([
+        'tahun_ajaran_id' => $this->tahun->id,
+        'nama' => 'Gelombang 1',
+        'tanggal_mulai' => '2026-05-01',
+        'tanggal_selesai' => '2026-06-30',
+        'kuota' => 140,
+        'kuota_zonasi' => 98,
+        'kuota_afirmasi' => 21,
+        'kuota_pindah' => 7,
+        'usia_minimal_tahun' => 6,
+    ]);
+
+    foreach (['/admin/ppdb-periode/create', "/admin/ppdb-periode/{$periode->id}/edit"] as $url) {
+        $this->actingAs($this->admin)->get($url)
+            ->assertOk()
+            ->assertSee('id="sisa-kuota"', false)
+            ->assertSee('Sisa kuota:', false);
+    }
+});

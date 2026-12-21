@@ -104,8 +104,9 @@ class KesiapanRapor
             if (! $catatan->has($anak->id) || trim((string) $catatan->get($anak->id)->teks) === '') {
                 $kurang[] = [
                     'pesan' => 'Catatan wali belum ditulis',
-                    'rute' => "{$prefixRute}.catatan.index",
-                    'param' => ['rombel_id' => $rombel->id],
+                    'rute' => "{$prefixRute}.rapor.rombel",
+                    'param' => ['rombel' => $rombel->id],
+                    'fragmen' => 'catatan',
                 ];
             }
 

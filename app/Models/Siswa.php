@@ -22,6 +22,7 @@ class Siswa extends Model
         'nis',
         'nisn',
         'nama',
+        'foto',
         'jk',
         'tanggal_lahir',
         'alamat',

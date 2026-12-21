@@ -1,3 +1,9 @@
+## Skill
+
+- `laravel-best-practices` WAJIB dimuat dari skill global pengguna
+  (`~/.agents/skills/laravel-best-practices`), bukan dari `.agents/skills` proyek.
+- Skill lain boleh dimuat dari direktori proyek maupun global.
+
 <laravel-boost-guidelines>
 # Laravel Application
 

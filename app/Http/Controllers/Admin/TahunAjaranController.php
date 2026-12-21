@@ -6,6 +6,7 @@ use App\Actions\TahunAjaran\SalinStruktur;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SalinStrukturRequest;
 use App\Http\Requests\Admin\TahunAjaranRequest;
+use App\Http\Requests\Admin\UpdateTahunAjaranRequest;
 use App\Models\TahunAjaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +51,7 @@ class TahunAjaranController extends Controller
         return view('admin.tahun-ajaran.edit', ['tahun' => $tahun]);
     }
 
-    public function update(TahunAjaranRequest $request, TahunAjaran $tahun): RedirectResponse
+    public function update(UpdateTahunAjaranRequest $request, TahunAjaran $tahun): RedirectResponse
     {
         $tahun->update($request->validated());
 

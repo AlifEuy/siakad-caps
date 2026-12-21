@@ -27,6 +27,26 @@
                                 <x-input-label for="kepala_sekolah" value="Kepala Sekolah" />
                                 <x-text-input id="kepala_sekolah" name="kepala_sekolah" type="text" class="mt-1 block w-full" :value="old('kepala_sekolah', $pengaturan->kepala_sekolah)" />
                                 <x-input-error class="mt-2" :messages="$errors->get('kepala_sekolah')" />
+                                <x-input-label for="nip_kepala_sekolah" value="NIP Kepala Sekolah" class="mt-3" />
+                                <x-text-input id="nip_kepala_sekolah" name="nip_kepala_sekolah" type="text" inputmode="numeric" class="mt-1 block w-full" :value="old('nip_kepala_sekolah', $pengaturan->nip_kepala_sekolah)" placeholder="cth: 197012311994031001" />
+                                <x-input-error class="mt-2" :messages="$errors->get('nip_kepala_sekolah')" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <x-input-label for="pemerintah" value="Baris Kop: Pemerintah" />
+                                <x-text-input id="pemerintah" name="pemerintah" type="text" class="mt-1 block w-full" :value="old('pemerintah', $pengaturan->pemerintah)" placeholder="cth: Pemerintah Kabupaten Sleman" />
+                                <x-input-error class="mt-2" :messages="$errors->get('pemerintah')" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <x-input-label for="dinas_pendidikan" value="Baris Kop: Dinas Pendidikan" />
+                                <x-text-input id="dinas_pendidikan" name="dinas_pendidikan" type="text" class="mt-1 block w-full" :value="old('dinas_pendidikan', $pengaturan->dinas_pendidikan)" placeholder="cth: Dinas Pendidikan Provinsi DIY" />
+                                <p class="mt-1 text-[12px] text-outline">Opsional; layar teks di atas nama sekolah pada kop rapor (PDF).</p>
+                                <x-input-error class="mt-2" :messages="$errors->get('dinas_pendidikan')" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <x-input-label for="kota" value="Kota/Kabupaten (TTD Rapor)" />
+                                <x-text-input id="kota" name="kota" type="text" class="mt-1 block w-full" :value="old('kota', $pengaturan->kota)" placeholder="cth: Probolinggo" />
+                                <p class="mt-1 text-[12px] text-outline">Dipakai di baris tanggal pengesahan, mis. "Probolinggo, 1 November 2026". Kosong = titik-titik.</p>
+                                <x-input-error class="mt-2" :messages="$errors->get('kota')" />
                             </div>
                         </div>
                         <div>
@@ -45,8 +65,8 @@
                                     </div>
                                 @endif
                                 <div class="min-w-0">
-                                    <input id="logo" name="logo" type="file" accept="image/*" class="block w-full text-sm text-on-surface-variant file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-primary-fixed file:text-on-primary-fixed-variant file:text-[13px] file:font-semibold hover:file:bg-secondary-fixed">
-                                    <p class="mt-1 text-[12px] text-outline">Gambar, maks 2 MB. Tampil di login dan kop rapor.</p>
+                                    <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm text-on-surface-variant file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-primary-fixed file:text-on-primary-fixed-variant file:text-[13px] file:font-semibold hover:file:bg-secondary-fixed">
+                                    <p class="mt-1 text-[12px] text-outline">PNG/JPG/WebP, maks 2 MB. Disimpan sebagai WebP maks 512 px. Tampil di login dan kop rapor.</p>
                                 </div>
                             </div>
                             <x-input-error class="mt-2" :messages="$errors->get('logo')" />
@@ -74,12 +94,12 @@
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <x-input-label for="jam_masuk" value="Jam Masuk" />
-                                    <x-text-input id="jam_masuk" name="jam_masuk" type="time" class="mt-1 block w-full" :value="old('jam_masuk', $pengaturan->jam_masuk)" />
+                                    <x-text-input id="jam_masuk" name="jam_masuk" type="time" class="mt-1 block w-full" :value="old('jam_masuk', $pengaturan->jam_masuk ? substr($pengaturan->jam_masuk, 0, 5) : null)" />
                                     <x-input-error class="mt-2" :messages="$errors->get('jam_masuk')" />
                                 </div>
                                 <div>
                                     <x-input-label for="jam_pulang" value="Jam Pulang" />
-                                    <x-text-input id="jam_pulang" name="jam_pulang" type="time" class="mt-1 block w-full" :value="old('jam_pulang', $pengaturan->jam_pulang)" />
+                                    <x-text-input id="jam_pulang" name="jam_pulang" type="time" class="mt-1 block w-full" :value="old('jam_pulang', $pengaturan->jam_pulang ? substr($pengaturan->jam_pulang, 0, 5) : null)" />
                                     <x-input-error class="mt-2" :messages="$errors->get('jam_pulang')" />
                                 </div>
                             </div>

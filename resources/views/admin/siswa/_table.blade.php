@@ -13,7 +13,16 @@
         @foreach ($siswa as $row)
             <tr>
                 <td>{{ $row->nis }}</td>
-                <td>{{ $row->nama }}</td>
+                <td>
+                    <div class="flex items-center gap-3">
+                        @if ($row->foto)
+                            <img src="{{ Storage::url($row->foto) }}" alt="Foto {{ $row->nama }}" class="w-9 h-9 rounded-full object-cover flex-shrink-0">
+                        @else
+                            <span class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center text-[13px] font-bold flex-shrink-0">{{ strtoupper(mb_substr($row->nama, 0, 1)) }}</span>
+                        @endif
+                        <a href="{{ route('admin.siswa.show', $row) }}" class="font-semibold text-on-surface hover:text-primary transition-colors">{{ $row->nama }}</a>
+                    </div>
+                </td>
                 <td>{{ $row->rombel?->nama ?? '-' }}</td>
                 <td>{{ $row->jk }}</td>
                 <td>
@@ -27,6 +36,9 @@
                 </td>
                 <td class="whitespace-nowrap">
                     <div class="flex items-center gap-1">
+                        <a href="{{ route('admin.siswa.show', $row) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Detail">
+                            <span class="material-symbols-outlined text-[20px]">visibility</span>
+                        </a>
                         <a href="{{ route('admin.siswa.edit', $row) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Ubah">
                             <span class="material-symbols-outlined text-[20px]">edit</span>
                         </a>

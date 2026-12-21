@@ -1,4 +1,5 @@
 <x-ppdb-layout>
+    <div class="max-w-2xl mx-auto">
     <div class="text-center pt-4">
         <span class="mx-auto w-20 h-20 rounded-full bg-primary-fixed text-primary flex items-center justify-center">
             <span class="material-symbols-outlined text-[40px]">verified</span>
@@ -25,5 +26,6 @@
     <div class="mt-4 space-y-3">
         <a href="{{ route('ppdb.bukti', $pendaftar) }}" class="flex items-center justify-center gap-2 w-full py-3.5 rounded-full bg-primary-container text-on-primary font-semibold text-[15px]">Unduh Bukti Pendaftaran (PDF)</a>
         <a href="{{ route('ppdb.beranda') }}" class="flex items-center justify-center w-full py-3 rounded-full bg-surface-container-low text-on-surface font-semibold text-[14px]">Kembali ke Beranda</a>
+    </div>
     </div>
 </x-ppdb-layout>

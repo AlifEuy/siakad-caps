@@ -48,14 +48,20 @@ beforeEach(function () {
         'judul' => 'Pasar Kreasi',
         'pembina_user_id' => $this->pembina->id,
     ]);
+    $this->projekWali = ProjekP5::create([
+        'tahun_ajaran_id' => $tahun->id,
+        'tema' => 'kebhinekaan',
+        'judul' => 'Projek Tanpa Pembina',
+    ]);
     $this->pramuka = Ekskul::where('nama', 'Pramuka')->first();
     $this->pramuka->update(['pembina_user_id' => $this->pembina->id]);
+    $this->seni = Ekskul::create(['nama' => 'Seni', 'jenis' => Ekskul::PILIHAN]);
 });
 
 function paketP5(): array
 {
     return [
-        'projek_id' => ProjekP5::first()->id,
+        'projek_id' => ProjekP5::where('judul', 'Projek Tanpa Pembina')->first()->id,
         'rombel_id' => Rombel::where('nama', '4A')->first()->id,
         'nilai' => [
             Siswa::first()->id => ['predikat' => 'BSH', 'deskripsi' => 'Aktif bergotong-royong'],
@@ -66,7 +72,7 @@ function paketP5(): array
 function paketEkskul(): array
 {
     return [
-        'ekskul_id' => Ekskul::where('nama', 'Pramuka')->first()->id,
+        'ekskul_id' => Ekskul::where('nama', 'Seni')->first()->id,
         'rombel_id' => Rombel::where('nama', '4A')->first()->id,
         'nilai' => [
             Siswa::first()->id => ['predikat' => 'Baik', 'deskripsi' => 'Rajin latihan'],
@@ -123,7 +129,7 @@ test('wali dan pembina bisa menilai P5', function () {
     expect(NilaiP5::first()->predikat)->toBe('BSH');
 
     $this->actingAs($this->pembina)->post('/guru/p5', [
-        ...paketP5(),
+        'projek_id' => ProjekP5::where('judul', 'Pasar Kreasi')->first()->id,
         'rombel_id' => Rombel::where('nama', '4B')->first()->id,
         'nilai' => [],
     ])->assertSessionHasNoErrors();
@@ -156,7 +162,7 @@ test('pembina dan wali bisa menilai ekskul', function () {
     expect(NilaiEkskul::first()->predikat)->toBe('Baik');
 
     $this->actingAs($this->pembina)->post('/guru/ekskul', [
-        ...paketEkskul(),
+        'ekskul_id' => Ekskul::where('nama', 'Pramuka')->first()->id,
         'rombel_id' => Rombel::where('nama', '4B')->first()->id,
         'nilai' => [],
     ])->assertSessionHasNoErrors();
@@ -171,19 +177,19 @@ test('guru luar tidak bisa menilai ekskul', function () {
 });
 
 test('wali menulis catatan, badge tampil, guru mapel ditolak', function () {
-    $this->actingAs($this->wali)->post('/guru/catatan', [
+    $this->actingAs($this->wali)->post('/guru/rapor/catatan', [
         'rombel_id' => Rombel::where('nama', '4A')->first()->id,
         'catatan' => [Siswa::first()->id => 'Anak yang rajin dan sopan.'],
     ])->assertSessionHasNoErrors();
 
     expect(CatatanWali::first()->teks)->toBe('Anak yang rajin dan sopan.');
 
-    $this->actingAs($this->wali)->get('/guru/catatan?rombel_id='.Rombel::where('nama', '4A')->first()->id)
+    $this->actingAs($this->wali)->get('/guru/rapor/'.Rombel::where('nama', '4A')->first()->id)
         ->assertOk()
         ->assertSee('Sudah')
         ->assertSee('Anak yang rajin dan sopan.');
 
-    $this->actingAs($this->pembina)->post('/guru/catatan', [
+    $this->actingAs($this->pembina)->post('/guru/rapor/catatan', [
         'rombel_id' => Rombel::where('nama', '4A')->first()->id,
         'catatan' => [],
     ])->assertForbidden();
@@ -200,18 +206,18 @@ test('kunci nilai memblokir input P5 guru', function () {
 test('admin bisa memantau tanpa menginput', function () {
     $this->actingAs($this->wali)->post('/guru/p5', paketP5());
     $this->actingAs($this->wali)->post('/guru/ekskul', paketEkskul());
-    $this->actingAs($this->wali)->post('/guru/catatan', [
+    $this->actingAs($this->wali)->post('/guru/rapor/catatan', [
         'rombel_id' => Rombel::where('nama', '4A')->first()->id,
         'catatan' => [Siswa::first()->id => 'Anak yang rajin dan sopan.'],
     ]);
 
-    $this->actingAs($this->admin)->get('/admin/p5-nilai?projek_id='.ProjekP5::first()->id.'&rombel_id='.Rombel::where('nama', '4A')->first()->id)
+    $this->actingAs($this->admin)->get('/admin/p5-nilai?projek_id='.ProjekP5::where('judul', 'Projek Tanpa Pembina')->first()->id.'&rombel_id='.Rombel::where('nama', '4A')->first()->id)
         ->assertOk()
         ->assertSee('BSH');
-    $this->actingAs($this->admin)->get('/admin/ekskul-nilai?ekskul_id='.Ekskul::where('nama', 'Pramuka')->first()->id.'&rombel_id='.Rombel::where('nama', '4A')->first()->id)
+    $this->actingAs($this->admin)->get('/admin/ekskul-nilai?ekskul_id='.Ekskul::where('nama', 'Seni')->first()->id.'&rombel_id='.Rombel::where('nama', '4A')->first()->id)
         ->assertOk()
         ->assertSee('Rajin latihan');
-    $this->actingAs($this->admin)->get('/admin/catatan?rombel_id='.Rombel::where('nama', '4A')->first()->id)
+    $this->actingAs($this->admin)->get('/admin/rapor/'.Rombel::where('nama', '4A')->first()->id)
         ->assertOk()
         ->assertSee('Sudah');
 
@@ -233,6 +239,6 @@ test('orang tua ditolak di semua halaman P5', function () {
 
     $this->actingAs($ortu)->get('/guru/p5')->assertForbidden();
     $this->actingAs($ortu)->get('/guru/ekskul')->assertForbidden();
-    $this->actingAs($ortu)->get('/guru/catatan')->assertForbidden();
+    $this->actingAs($ortu)->get('/guru/rapor')->assertForbidden();
     $this->actingAs($ortu)->get('/admin/p5')->assertForbidden();
 });

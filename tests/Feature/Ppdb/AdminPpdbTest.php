@@ -6,6 +6,7 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->admin = User::factory()->create(['role' => 'admin']);
@@ -48,15 +49,23 @@ function buatMenunggu(array $extra = []): Pendaftar
         'alamat' => 'Jl. Uji',
         'ortu_nama' => 'Ortu Uji',
         'ortu_kontak' => '0812',
+        'dok_kk' => 'ppdb/uji/kk.pdf',
+        'dok_akta' => 'ppdb/uji/akta.pdf',
+        'dok_foto' => 'ppdb/uji/foto.webp',
         'status' => Pendaftar::STATUS_MENUNGGU,
         ...$extra,
     ]);
 }
 
 test('admin bisa verifikasi terima dan tolak', function () {
-    $p = buatMenunggu();
+    $p = buatMenunggu([
+        'verif_kk' => Pendaftar::VERIF_SESUAI,
+        'verif_akta' => Pendaftar::VERIF_SESUAI,
+        'verif_foto' => Pendaftar::VERIF_SESUAI,
+    ]);
 
-    $this->actingAs($this->admin)->patch("/admin/ppdb-pendaftar/{$p->id}/verifikasi", ['hasil' => 'terverifikasi']);
+    $this->actingAs($this->admin)->patch("/admin/ppdb-pendaftar/{$p->id}/verifikasi", ['hasil' => 'terverifikasi'])
+        ->assertSessionHasNoErrors();
     expect($p->refresh()->status)->toBe('terverifikasi');
 
     $q = buatMenunggu();
@@ -68,6 +77,79 @@ test('admin bisa verifikasi terima dan tolak', function () {
         'catatan_verifikasi' => 'KK tidak terbaca.',
     ]);
     expect($q->refresh()->status)->toBe('ditolak');
+});
+
+test('admin bisa melihat berkas dan menyimpan status per berkas', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('ppdb/uji/kk.pdf', 'isi-kk');
+
+    $p = buatMenunggu(['dok_kk' => 'ppdb/uji/kk.pdf']);
+
+    $responseBerkas = $this->actingAs($this->admin)->get("/admin/ppdb-pendaftar/{$p->id}/berkas/kk");
+
+    $responseBerkas->assertOk();
+    expect($responseBerkas->streamedContent())->toBe('isi-kk');
+
+    $response = $this->actingAs($this->admin)->patch("/admin/ppdb-pendaftar/{$p->id}/berkas", [
+        'verif' => [
+            'kk' => Pendaftar::VERIF_TIDAK_SESUAI,
+            'akta' => Pendaftar::VERIF_SESUAI,
+            'foto' => Pendaftar::VERIF_SESUAI,
+        ],
+        'catatan' => [
+            'kk' => 'Foto KK buram.',
+        ],
+    ]);
+
+    $response->assertSessionHasNoErrors();
+
+    $p->refresh();
+    expect($p->verif_kk)->toBe(Pendaftar::VERIF_TIDAK_SESUAI)
+        ->and($p->catatan_kk)->toBe('Foto KK buram.')
+        ->and($p->verif_akta)->toBe(Pendaftar::VERIF_SESUAI)
+        ->and($p->status)->toBe(Pendaftar::STATUS_PERLU_PERBAIKAN);
+});
+
+test('catatan wajib saat berkas ditandai tidak sesuai', function () {
+    $p = buatMenunggu();
+
+    $response = $this->actingAs($this->admin)->from("/admin/ppdb-pendaftar/{$p->id}")
+        ->patch("/admin/ppdb-pendaftar/{$p->id}/berkas", [
+            'verif' => [
+                'kk' => Pendaftar::VERIF_TIDAK_SESUAI,
+                'akta' => Pendaftar::VERIF_SESUAI,
+                'foto' => Pendaftar::VERIF_SESUAI,
+            ],
+        ]);
+
+    $response->assertSessionHasErrors('catatan.kk');
+    expect($p->refresh()->status)->toBe(Pendaftar::STATUS_MENUNGGU);
+});
+
+test('terima ditolak bila berkas belum semua sesuai', function () {
+    $p = buatMenunggu();
+
+    $response = $this->actingAs($this->admin)->from("/admin/ppdb-pendaftar/{$p->id}")
+        ->patch("/admin/ppdb-pendaftar/{$p->id}/verifikasi", ['hasil' => 'terverifikasi']);
+
+    $response->assertSessionHasErrors('hasil');
+    expect($p->refresh()->status)->toBe(Pendaftar::STATUS_MENUNGGU);
+});
+
+test('minta perbaikan wajib ada berkas tidak sesuai', function () {
+    $p = buatMenunggu();
+
+    $response = $this->actingAs($this->admin)->from("/admin/ppdb-pendaftar/{$p->id}")
+        ->patch("/admin/ppdb-pendaftar/{$p->id}/verifikasi", ['hasil' => 'perlu_perbaikan']);
+
+    $response->assertSessionHasErrors('hasil');
+    expect($p->refresh()->status)->toBe(Pendaftar::STATUS_MENUNGGU);
+});
+
+test('tamu tidak bisa melihat berkas pendaftar', function () {
+    $p = buatMenunggu();
+
+    $this->get("/admin/ppdb-pendaftar/{$p->id}/berkas/kk")->assertRedirect('/login');
 });
 
 test('pengumuman menentukan lolos dan cadangan per kuota jalur', function () {
@@ -102,7 +184,8 @@ test('daftar ulang menerbitkan nis rombel dan akun ortu', function () {
     $siswa = Siswa::find($p->siswa_id);
     expect($siswa->nis)->toStartWith('2026')
         ->and($siswa->rombel_id)->toBe(Rombel::first()->id)
-        ->and($siswa->ortu_user_id)->not->toBeNull();
+        ->and($siswa->ortu_user_id)->not->toBeNull()
+        ->and($siswa->foto)->toBe($p->dok_foto);
 
     $this->post('/logout');
     $this->post('/login', ['login' => $kredensial['username'], 'password' => $kredensial['password']]);

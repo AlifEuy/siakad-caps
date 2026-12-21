@@ -37,7 +37,7 @@ class PpdbPeriodeController extends Controller
     public function edit(PpdbPeriode $periode): View
     {
         return view('admin.ppdb-periode.edit', [
-            'periode' => $ppdbPeriode,
+            'periode' => $periode,
             'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
         ]);
     }
@@ -80,14 +80,40 @@ class PpdbPeriodeController extends Controller
                 ->values();
 
             $kuota = $periode->kuotaUntukJalur($jalur);
+            $sisa = $kuota - Pendaftar::where('periode_id', $periode->id)
+                ->where('jalur', $jalur)
+                ->whereIn('status', [Pendaftar::STATUS_LOLOS, Pendaftar::STATUS_DAFTAR_ULANG])
+                ->count();
 
             foreach ($kandidat as $peringkat => $pendaftar) {
                 $pendaftar->update([
-                    'status' => $peringkat < $kuota ? Pendaftar::STATUS_LOLOS : Pendaftar::STATUS_CADANGAN,
+                    'status' => $peringkat < max(0, $sisa) ? Pendaftar::STATUS_LOLOS : Pendaftar::STATUS_CADANGAN,
                 ]);
             }
         }
 
         return redirect()->route('admin.ppdb-pendaftar.index')->with('status', 'pengumuman-selesai');
+    }
+
+    public function tutup(PpdbPeriode $periode): RedirectResponse
+    {
+        if (! $periode->dibuka()) {
+            return back()->withErrors(['periode' => 'Periode sudah tidak dibuka.']);
+        }
+
+        $periode->update(['ditutup_pada' => now()]);
+
+        return back()->with('status', 'periode-ditutup');
+    }
+
+    public function buka(PpdbPeriode $periode): RedirectResponse
+    {
+        if (! $periode->ditutupManual()) {
+            return back()->withErrors(['periode' => 'Periode tidak dalam keadaan ditutup manual.']);
+        }
+
+        $periode->update(['ditutup_pada' => null]);
+
+        return back()->with('status', 'periode-dibuka');
     }
 }

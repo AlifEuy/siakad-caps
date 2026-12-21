@@ -33,6 +33,8 @@ class SiswaRequest extends FormRequest
             'nis' => ['required', 'string', 'max:30', Rule::unique('siswa')->ignore($abaikan)],
             'nisn' => ['nullable', 'digits:10', Rule::unique('siswa')->ignore($abaikan)],
             'nama' => ['required', 'string', 'max:255'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'hapus_foto' => ['sometimes', 'boolean'],
             'jk' => ['required', Rule::in(['L', 'P'])],
             'tanggal_lahir' => ['required', 'date', 'before:today'],
             'alamat' => ['nullable', 'string'],

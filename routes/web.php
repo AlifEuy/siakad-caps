@@ -23,7 +23,6 @@ use App\Http\Controllers\Admin\TahunAjaranController;
 use App\Http\Controllers\Admin\TpController as AdminTpController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Guru\AbsensiController as GuruAbsensiController;
-use App\Http\Controllers\Guru\CatatanController as GuruCatatanController;
 use App\Http\Controllers\Guru\EkskulController as GuruEkskulController;
 use App\Http\Controllers\Guru\JadwalController as GuruJadwalController;
 use App\Http\Controllers\Guru\KenaikanController as GuruKenaikanController;
@@ -36,6 +35,7 @@ use App\Http\Controllers\OrangTua\PengumumanController as OrtuPengumumanControll
 use App\Http\Controllers\OrangTua\PortalController as OrtuPortalController;
 use App\Http\Controllers\OrangTua\RaporController as OrtuRaporController;
 use App\Http\Controllers\Ppdb\PendaftaranController;
+use App\Http\Controllers\Ppdb\PerbaikanController;
 use App\Http\Controllers\Ppdb\StatusController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -73,9 +73,6 @@ Route::middleware(['auth', 'role:guru_kelas,guru_mapel'])->prefix('guru')->name(
     Route::get('/ekskul/tabel', [GuruEkskulController::class, 'table'])->name('ekskul.table');
     Route::post('/ekskul', [GuruEkskulController::class, 'store'])->name('ekskul.store');
 
-    Route::get('/catatan', [GuruCatatanController::class, 'index'])->name('catatan.index');
-    Route::get('/catatan/tabel', [GuruCatatanController::class, 'table'])->name('catatan.table');
-    Route::post('/catatan', [GuruCatatanController::class, 'store'])->name('catatan.store');
     Route::get('/pengumuman', [GuruPengumumanController::class, 'index'])->name('pengumuman.index');
     Route::get('/pengumuman/{pengumuman}', [GuruPengumumanController::class, 'show'])->name('pengumuman.show');
 });
@@ -83,12 +80,16 @@ Route::middleware(['auth', 'role:guru_kelas,guru_mapel'])->prefix('guru')->name(
 Route::middleware(['auth', 'role:guru_kelas'])->prefix('guru')->name('guru.')->group(function () {
     Route::get('/rapor', [GuruRaporController::class, 'index'])->name('rapor.index');
     Route::get('/rapor/{rombel}', [GuruRaporController::class, 'rombel'])->name('rapor.rombel');
+    Route::post('/rapor/catatan', [GuruRaporController::class, 'simpanCatatan'])->name('rapor.catatan.store');
     Route::get('/rapor/{rombel}/siswa/{siswa}', [GuruRaporController::class, 'show'])->name('rapor.show');
     Route::get('/rapor/{rombel}/siswa/{siswa}/p5', [GuruRaporController::class, 'showP5'])->name('rapor.show-p5');
     Route::post('/rapor/{rombel}/finalisasi', [GuruRaporController::class, 'finalisasi'])->name('rapor.finalisasi');
     Route::get('/rapor/{rombel}/siswa/{siswa}/unduh', [GuruRaporController::class, 'unduh'])->name('rapor.unduh');
     Route::get('/rapor/{rombel}/siswa/{siswa}/unduh-p5', [GuruRaporController::class, 'unduhP5'])->name('rapor.unduh-p5');
     Route::get('/rapor/{rombel}/unduh', [GuruRaporController::class, 'unduhRombel'])->name('rapor.unduh-rombel');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/pratinjau', [GuruRaporController::class, 'pratinjau'])->name('rapor.pratinjau');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/pratinjau-p5', [GuruRaporController::class, 'pratinjauP5'])->name('rapor.pratinjau-p5');
+    Route::get('/rapor/{rombel}/pratinjau', [GuruRaporController::class, 'pratinjauRombel'])->name('rapor.pratinjau-rombel');
 });
 
 Route::middleware(['auth', 'role:guru_kelas'])->prefix('guru')->name('guru.')->group(function () {
@@ -114,6 +115,10 @@ Route::prefix('ppdb')->name('ppdb.')->group(function () {
     Route::get('/bukti/{pendaftar}', [PendaftaranController::class, 'bukti'])->name('bukti');
     Route::get('/status', [StatusController::class, 'form'])->name('status');
     Route::post('/status', [StatusController::class, 'periksa'])->name('status.periksa');
+    Route::get('/perbaikan', [PerbaikanController::class, 'form'])->name('perbaikan');
+    Route::post('/perbaikan', [PerbaikanController::class, 'periksa'])->middleware('throttle:6,1')->name('perbaikan.periksa');
+    Route::get('/perbaikan/berkas', [PerbaikanController::class, 'berkas'])->name('perbaikan.berkas');
+    Route::post('/perbaikan/berkas', [PerbaikanController::class, 'simpan'])->name('perbaikan.simpan');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -121,12 +126,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
     Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna.index');
+    Route::get('/pengguna/table', [PenggunaController::class, 'table'])->name('pengguna.table');
     Route::get('/pengguna/create', [PenggunaController::class, 'create'])->name('pengguna.create');
     Route::post('/pengguna', [PenggunaController::class, 'store'])->name('pengguna.store');
     Route::get('/pengguna/{pengguna}/edit', [PenggunaController::class, 'edit'])->name('pengguna.edit');
     Route::put('/pengguna/{pengguna}', [PenggunaController::class, 'update'])->name('pengguna.update');
+    Route::get('/pengguna/{pengguna}/password', [PenggunaController::class, 'passwordForm'])->name('pengguna.password.form');
     Route::put('/pengguna/{pengguna}/password', [PenggunaController::class, 'updatePassword'])->name('pengguna.password');
-    Route::patch('/pengguna/{pengguna}/status', [PenggunaController::class, 'updateStatus'])->name('pengguna.status');
 
     Route::get('/tahun-ajaran', [TahunAjaranController::class, 'index'])->name('tahun-ajaran.index');
     Route::get('/tahun-ajaran/create', [TahunAjaranController::class, 'create'])->name('tahun-ajaran.create');
@@ -154,8 +160,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/hari-libur/{hari_libur}', [AdminHariLiburController::class, 'destroy'])->name('hari-libur.destroy');
 
     Route::get('/rombel', [RombelController::class, 'index'])->name('rombel.index');
+    Route::get('/rombel/tabel', [RombelController::class, 'table'])->name('rombel.table');
     Route::get('/rombel/create', [RombelController::class, 'create'])->name('rombel.create');
     Route::post('/rombel', [RombelController::class, 'store'])->name('rombel.store');
+    Route::get('/rombel/{rombel}', [RombelController::class, 'show'])->name('rombel.show');
     Route::get('/rombel/{rombel}/edit', [RombelController::class, 'edit'])->name('rombel.edit');
     Route::put('/rombel/{rombel}', [RombelController::class, 'update'])->name('rombel.update');
     Route::delete('/rombel/{rombel}', [RombelController::class, 'destroy'])->name('rombel.destroy');
@@ -167,10 +175,17 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/ppdb-periode/{periode}', [PpdbPeriodeController::class, 'update'])->name('ppdb-periode.update');
     Route::delete('/ppdb-periode/{periode}', [PpdbPeriodeController::class, 'destroy'])->name('ppdb-periode.destroy');
     Route::post('/ppdb-periode/{periode}/pengumuman', [PpdbPeriodeController::class, 'umumkan'])->name('ppdb-periode.umumkan');
+    Route::post('/ppdb-periode/{periode}/tutup', [PpdbPeriodeController::class, 'tutup'])->name('ppdb-periode.tutup');
+    Route::post('/ppdb-periode/{periode}/buka', [PpdbPeriodeController::class, 'buka'])->name('ppdb-periode.buka');
 
     Route::get('/ppdb-pendaftar', [PendaftarController::class, 'index'])->name('ppdb-pendaftar.index');
     Route::get('/ppdb-pendaftar/{pendaftar}', [PendaftarController::class, 'show'])->name('ppdb-pendaftar.show');
+    Route::get('/ppdb-pendaftar/{pendaftar}/berkas/{jenis}', [PendaftarController::class, 'berkas'])
+        ->whereIn('jenis', ['kk', 'akta', 'foto'])
+        ->name('ppdb-pendaftar.berkas.lihat');
+    Route::patch('/ppdb-pendaftar/{pendaftar}/berkas', [PendaftarController::class, 'simpanBerkas'])->name('ppdb-pendaftar.berkas.simpan');
     Route::patch('/ppdb-pendaftar/{pendaftar}/verifikasi', [PendaftarController::class, 'verifikasi'])->name('ppdb-pendaftar.verifikasi');
+    Route::post('/ppdb-pendaftar/{pendaftar}/promosi', [PendaftarController::class, 'promosi'])->name('ppdb-pendaftar.promosi');
     Route::get('/ppdb-pendaftar/{pendaftar}/daftar-ulang', [PendaftarController::class, 'formDaftarUlang'])->name('ppdb-pendaftar.daftar-ulang.form');
     Route::post('/ppdb-pendaftar/{pendaftar}/daftar-ulang', [PendaftarController::class, 'daftarUlang'])->name('ppdb-pendaftar.daftar-ulang');
 
@@ -198,6 +213,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/siswa/kredensial', [SiswaController::class, 'kredensial'])->name('siswa.kredensial');
     Route::get('/siswa/create', [SiswaController::class, 'create'])->name('siswa.create');
     Route::post('/siswa', [SiswaController::class, 'store'])->name('siswa.store');
+    Route::get('/siswa/{siswa}', [SiswaController::class, 'show'])->name('siswa.show');
     Route::get('/siswa/{siswa}/edit', [SiswaController::class, 'edit'])->name('siswa.edit');
     Route::put('/siswa/{siswa}', [SiswaController::class, 'update'])->name('siswa.update');
     Route::patch('/siswa/{siswa}/status', [SiswaController::class, 'updateStatus'])->name('siswa.status');
@@ -247,9 +263,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/ekskul-nilai', [AdminPantauController::class, 'ekskul'])->name('ekskul-nilai.index');
     Route::get('/ekskul-nilai/tabel', [AdminPantauController::class, 'ekskulTabel'])->name('ekskul-nilai.table');
 
-    Route::get('/catatan', [AdminPantauController::class, 'catatan'])->name('catatan.index');
-    Route::get('/catatan/tabel', [AdminPantauController::class, 'catatanTabel'])->name('catatan.table');
-
     Route::get('/rapor', [AdminRaporController::class, 'index'])->name('rapor.index');
     Route::get('/rapor/{rombel}', [AdminRaporController::class, 'rombel'])->name('rapor.rombel');
     Route::get('/rapor/{rombel}/siswa/{siswa}', [AdminRaporController::class, 'show'])->name('rapor.show');
@@ -258,6 +271,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/rapor/{rombel}/siswa/{siswa}/unduh', [AdminRaporController::class, 'unduh'])->name('rapor.unduh');
     Route::get('/rapor/{rombel}/siswa/{siswa}/unduh-p5', [AdminRaporController::class, 'unduhP5'])->name('rapor.unduh-p5');
     Route::get('/rapor/{rombel}/unduh', [AdminRaporController::class, 'unduhRombel'])->name('rapor.unduh-rombel');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/pratinjau', [AdminRaporController::class, 'pratinjau'])->name('rapor.pratinjau');
+    Route::get('/rapor/{rombel}/siswa/{siswa}/pratinjau-p5', [AdminRaporController::class, 'pratinjauP5'])->name('rapor.pratinjau-p5');
+    Route::get('/rapor/{rombel}/pratinjau', [AdminRaporController::class, 'pratinjauRombel'])->name('rapor.pratinjau-rombel');
 
     Route::get('/kenaikan', [AdminKenaikanController::class, 'index'])->name('kenaikan.index');
     Route::get('/kenaikan/kelas', [AdminKenaikanController::class, 'kelas'])->name('kenaikan.kelas');
@@ -284,6 +300,8 @@ Route::middleware(['auth', 'role:orang_tua'])->prefix('orang-tua')->name('orang-
     Route::get('/rapor/{siswa}/p5', [OrtuRaporController::class, 'showP5'])->name('rapor.show-p5');
     Route::get('/rapor/{siswa}/unduh', [OrtuRaporController::class, 'unduh'])->name('rapor.unduh');
     Route::get('/rapor/{siswa}/unduh-p5', [OrtuRaporController::class, 'unduhP5'])->name('rapor.unduh-p5');
+    Route::get('/rapor/{siswa}/pratinjau', [OrtuRaporController::class, 'pratinjau'])->name('rapor.pratinjau');
+    Route::get('/rapor/{siswa}/pratinjau-p5', [OrtuRaporController::class, 'pratinjauP5'])->name('rapor.pratinjau-p5');
     Route::get('/pengumuman', [OrtuPengumumanController::class, 'index'])->name('pengumuman.index');
     Route::get('/pengumuman/{pengumuman}', [OrtuPengumumanController::class, 'show'])->name('pengumuman.show');
 });

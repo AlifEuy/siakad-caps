@@ -22,6 +22,21 @@ beforeEach(function () {
         'tanggal_selesai' => '2026-12-31',
         'aktif' => true,
     ]);
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+        'aktif' => false,
+    ]);
+    $tahunBerikut = TahunAjaran::create([
+        'nama' => '2027/2028',
+        'semester' => 'ganjil',
+        'tanggal_mulai' => '2027-07-01',
+        'tanggal_selesai' => '2027-12-31',
+        'aktif' => false,
+    ]);
+    TahunAjaran::switchActiveTo($genap);
     $this->wali = User::factory()->create(['role' => 'guru_kelas']);
     $waliAtas = User::factory()->create(['role' => 'guru_kelas']);
     $this->rombel = Rombel::create([
@@ -31,7 +46,7 @@ beforeEach(function () {
         'wali_user_id' => $this->wali->id,
     ]);
     $this->tujuan = Rombel::create([
-        'tahun_ajaran_id' => $tahun->id,
+        'tahun_ajaran_id' => $tahunBerikut->id,
         'tingkat' => 5,
         'nama' => '5A',
         'wali_user_id' => $waliAtas->id,
@@ -66,7 +81,7 @@ beforeEach(function () {
         ]);
     }
     $this->projek = ProjekP5::create([
-        'tahun_ajaran_id' => $tahun->id,
+        'tahun_ajaran_id' => $genap->id,
         'tema' => 'kearifan_lokal',
         'judul' => 'Pasar Kreasi',
         'pembina_user_id' => $this->wali->id,
@@ -92,7 +107,7 @@ function finalisasiSidang(): void
 
     FinalisasiRapor::create([
         'rombel_id' => $rombel->id,
-        'tahun_ajaran_id' => $rombel->tahun_ajaran_id,
+        'tahun_ajaran_id' => $rombel->tahunAjaran->efektif()->id,
         'finalized_at' => now(),
         'finalized_by' => User::where('role', 'admin')->first()->id,
     ]);
@@ -103,7 +118,7 @@ function paketEksekusi(array $extra = []): array
     $siswaId = Siswa::first()->id;
 
     return [
-        'tujuan_rombel_id' => Rombel::where('nama', '5A')->first()->id,
+        'tujuan' => [$siswaId => Rombel::where('nama', '5A')->first()->id],
         'ikut' => [$siswaId => '1'],
         'keputusan' => [$siswaId => 'naik'],
         'catatan' => [$siswaId => 'Layak naik.'],
@@ -116,7 +131,7 @@ test('rekomendasi hijau untuk tuntas semua', function () {
 
     $this->actingAs($this->admin)->get('/admin/kenaikan/'.$this->rombel->id)
         ->assertOk()
-        ->assertSee('Hijau')
+        ->assertSee('bg-green-100 text-green-800">Naik</span>', false)
         ->assertSee('Naik kelas');
 });
 
@@ -126,7 +141,7 @@ test('rekomendasi kuning untuk 1-3 TP tak tuntas', function () {
 
     $this->actingAs($this->admin)->get('/admin/kenaikan/'.$this->rombel->id)
         ->assertOk()
-        ->assertSee('Kuning');
+        ->assertSee('bg-yellow-100 text-yellow-800">Pertimbangan</span>', false);
 });
 
 test('rekomendasi merah untuk banyak TP tak tuntas atau P5 MB', function () {
@@ -134,7 +149,7 @@ test('rekomendasi merah untuk banyak TP tak tuntas atau P5 MB', function () {
 
     $this->actingAs($this->admin)->get('/admin/kenaikan/'.$this->rombel->id)
         ->assertOk()
-        ->assertSee('Merah');
+        ->assertSee('bg-error-container text-on-error-container">Tinggal</span>', false);
 });
 
 test('eksekusi diblokir bila rapor belum final', function () {
@@ -216,7 +231,7 @@ test('keputusan tampil di rapor', function () {
 });
 
 test('matriks peran sidang', function () {
-    $this->actingAs($this->wali)->get('/guru/kenaikan')->assertOk();
+    $this->actingAs($this->wali)->get('/guru/kenaikan')->assertRedirect(route('guru.kenaikan.sidang', $this->rombel));
     $this->actingAs($this->wali)->get('/guru/kenaikan/'.$this->rombel->id)
         ->assertOk()
         ->assertDontSee('Eksekusi Kenaikan');
@@ -229,6 +244,16 @@ test('matriks peran sidang', function () {
     $this->actingAs($ortu)->get('/admin/kenaikan')->assertForbidden();
 });
 
+test('halaman sidang guru hanya menampilkan kolom ringkas', function () {
+    $this->actingAs($this->wali)->get('/guru/kenaikan/'.$this->rombel->id)
+        ->assertOk()
+        ->assertSee('Rekomendasi')
+        ->assertDontSee('Rata-rata')
+        ->assertDontSee('Alpa')
+        ->assertDontSee('Keputusan')
+        ->assertDontSee('Rombel Tujuan');
+});
+
 test('hub kenaikan menampilkan dua jalur', function () {
     $this->actingAs($this->admin)->get('/admin/kenaikan')
         ->assertOk()
@@ -237,6 +262,9 @@ test('hub kenaikan menampilkan dua jalur', function () {
 });
 
 test('naik semester diblokir bila belum final atau genap absen', function () {
+    TahunAjaran::where('aktif', true)->update(['aktif' => false]);
+    TahunAjaran::where('semester', 'ganjil')->where('nama', '2026/2027')->update(['aktif' => true]);
+
     $this->actingAs($this->admin)->from('/admin/kenaikan')->post('/admin/kenaikan/naik-semester')
         ->assertSessionHasErrors('semester');
 
@@ -244,12 +272,13 @@ test('naik semester diblokir bila belum final atau genap absen', function () {
 });
 
 test('naik semester mengaktifkan genap', function () {
-    $genap = TahunAjaran::create([
-        'nama' => '2026/2027',
-        'semester' => 'genap',
-        'tanggal_mulai' => '2027-01-01',
-        'tanggal_selesai' => '2027-06-30',
-    ]);
+    TahunAjaran::where('aktif', true)->update(['aktif' => false]);
+    TahunAjaran::where('semester', 'ganjil')->where('nama', '2026/2027')->update(['aktif' => true]);
+
+    $genap = TahunAjaran::firstOrCreate(
+        ['nama' => '2026/2027', 'semester' => 'genap'],
+        ['tanggal_mulai' => '2027-01-01', 'tanggal_selesai' => '2027-06-30']
+    );
     FinalisasiRapor::create([
         'rombel_id' => $this->rombel->id,
         'tahun_ajaran_id' => $this->rombel->tahun_ajaran_id,

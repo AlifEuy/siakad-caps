@@ -4,7 +4,7 @@
         <div class="w-full grid lg:grid-cols-5 gap-4 items-start">
             <div class="lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
                 <h3 class="text-lg font-medium mb-4">Identitas Siswa</h3>
-                <form method="post" action="{{ route('admin.siswa.store') }}" class="space-y-6">
+                <form method="post" action="{{ route('admin.siswa.store') }}" enctype="multipart/form-data" class="space-y-6">
                     @csrf
                     <div class="grid sm:grid-cols-2 gap-6">
                         <div>
@@ -22,6 +22,12 @@
                         <x-input-label for="nama" value="Nama Lengkap" />
                         <x-text-input id="nama" name="nama" type="text" class="mt-1 block w-full" :value="old('nama')" required />
                         <x-input-error class="mt-2" :messages="$errors->get('nama')" />
+                    </div>
+                    <div>
+                        <x-input-label for="foto" value="Foto Siswa (opsional)" />
+                        <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full text-sm text-on-surface-variant file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-primary-fixed file:text-on-primary-fixed-variant file:text-[13px] file:font-semibold">
+                        <p class="mt-1 text-[12px] text-outline">JPG/PNG/WebP, maks 2 MB. Disimpan sebagai WebP maks 600 px.</p>
+                        <x-input-error class="mt-2" :messages="$errors->get('foto')" />
                     </div>
                     <div class="grid sm:grid-cols-2 gap-6">
                         <div>

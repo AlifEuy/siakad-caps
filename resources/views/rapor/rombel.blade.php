@@ -21,6 +21,7 @@
                             <button type="submit" class="px-4 py-2 rounded-full bg-primary text-on-primary text-sm font-semibold">Finalisasi</button>
                         </form>
                     @endif
+                    <a href="{{ route($konteks.'.rapor.pratinjau-rombel', $rombel) }}?kertas=A4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Pratinjau Kolektif</a>
                     <a href="{{ route($konteks.'.rapor.unduh-rombel', $rombel) }}?kertas=A4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Unduh Kolektif A4</a>
                     <a href="{{ route($konteks.'.rapor.unduh-rombel', $rombel) }}?kertas=F4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">F4</a>
                 </div>
@@ -49,6 +50,18 @@
                     </div>
                 @endif
 
+                <div id="catatan" class="rounded-xl border border-surface-variant/60 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <p class="font-bold text-on-surface text-[15px]">Catatan Wali</p>
+                        <span class="text-[12px] text-on-surface-variant">{{ $catatanBaris->count() }} siswa</span>
+                    </div>
+                    @include('pantau._tabel_catatan', [
+                        'mode' => ($konteks === 'guru' && ! $terkunci) ? 'input' : 'pantau',
+                        'ruteSimpan' => 'guru.rapor.catatan.store',
+                        'baris' => $catatanBaris,
+                        'rombel' => $rombel,
+                    ])
+                </div>
                 <div class="overflow-x-auto rounded-xl border border-surface-variant/60">
                     <table class="w-full text-sm border-collapse">
                         <thead class="bg-surface-container-low">
@@ -81,7 +94,7 @@
                                                 @foreach ($row['kurang'] as $item)
                                                     <li>
                                                         <span class="text-on-surface">{{ $item['pesan'] }}</span>
-                                                        <a href="{{ route($item['rute'], $item['param']) }}" class="text-primary font-semibold hover:underline">Isi langsung ›</a>
+                                                        <a href="{{ route($item['rute'], $item['param']) }}{{ isset($item['fragmen']) ? '#'.$item['fragmen'] : '' }}" class="text-primary font-semibold hover:underline">Isi langsung ›</a>
                                                     </li>
                                                 @endforeach
                                             </ul>

@@ -21,7 +21,7 @@
                             <td>{{ $row->no_registrasi ?? '—' }}</td>
                             <td>{{ $row->nama }}</td>
                             <td>{{ ucfirst($row->jalur) }}</td>
-                            <td>{{ $row->status }}</td>
+                            <td>{{ $row->labelStatus() }}</td>
                             <td class="whitespace-nowrap">
                                 <div class="flex items-center gap-1">
                                     <a href="{{ route('admin.ppdb-pendaftar.show', $row) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Detail">

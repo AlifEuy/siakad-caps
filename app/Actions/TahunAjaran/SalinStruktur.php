@@ -55,6 +55,7 @@ class SalinStruktur
                         'jam_selesai' => $jadwalAsal->jam_selesai,
                         'jenis' => $jadwalAsal->jenis,
                         'mapel_id' => $jadwalAsal->mapel_id,
+                        'kegiatan' => $jadwalAsal->kegiatan,
                         'pengajar_user_id' => $jadwalAsal->pengajar_user_id,
                     ]);
                     $jadwal++;

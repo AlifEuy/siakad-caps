@@ -25,7 +25,7 @@
                             <td>{{ $row->nama }} &middot; {{ $row->tahunAjaran->nama }}</td>
                             <td>{{ $row->tanggal_mulai->format('d/m/Y') }} – {{ $row->tanggal_selesai->format('d/m/Y') }}</td>
                             <td>{{ $row->kuota }} (Z:{{ $row->kuota_zonasi }} A:{{ $row->kuota_afirmasi }} P:{{ $row->kuota_pindah }})</td>
-                            <td>{{ $row->dibuka() ? 'Dibuka' : 'Tutup' }}</td>
+                            <td>{{ $row->dibuka() ? 'Dibuka' : ($row->ditutupManual() ? 'Ditutup manual' : 'Tutup') }}</td>
                             <td class="whitespace-nowrap">
                                 <div class="flex items-center gap-1">
                                     <a href="{{ route('admin.ppdb-periode.edit', $row) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Ubah">
@@ -37,6 +37,21 @@
                                             <span class="material-symbols-outlined text-[20px]">campaign</span>
                                         </button>
                                     </form>
+                                    @if ($row->dibuka())
+                                        <form method="post" action="{{ route('admin.ppdb-periode.tutup', $row) }}" class="inline" data-konfirmasi="Pendaftaran publik langsung tertutup." data-judul="Tutup periode?" data-ya="Ya, Tutup" data-varian="bahaya">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-error hover:bg-error-container transition-colors cursor-pointer" title="Tutup periode">
+                                                <span class="material-symbols-outlined text-[20px]">lock</span>
+                                            </button>
+                                        </form>
+                                    @elseif ($row->ditutupManual())
+                                        <form method="post" action="{{ route('admin.ppdb-periode.buka', $row) }}" class="inline" data-konfirmasi="Pendaftaran publik dibuka kembali sesuai jadwal." data-judul="Buka kembali?" data-ya="Ya, Buka" data-varian="hijau">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-green-600 hover:bg-green-50 transition-colors cursor-pointer" title="Buka kembali">
+                                                <span class="material-symbols-outlined text-[20px]">lock_open</span>
+                                            </button>
+                                        </form>
+                                    @endif
                                     <form method="post" action="{{ route('admin.ppdb-periode.destroy', $row) }}" class="inline" data-konfirmasi="Data yang dihapus tidak bisa dikembalikan." data-judul="Hapus periode?" data-ya="Ya, Hapus" data-varian="bahaya">
                                         @csrf
                                         @method('delete')

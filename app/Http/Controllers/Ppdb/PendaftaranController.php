@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers\Ppdb;
 
+use App\Actions\Ppdb\SimpanBerkasPendaftar;
 use App\Http\Controllers\Controller;
 use App\Models\Pendaftar;
+use App\Models\Pengaturan;
 use App\Models\PpdbPeriode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -154,26 +155,20 @@ class PendaftaranController extends Controller
         return redirect('/ppdb/daftar?langkah=3');
     }
 
-    public function simpanLangkah3(Request $request): RedirectResponse
+    public function simpanLangkah3(Request $request, SimpanBerkasPendaftar $simpan): RedirectResponse
     {
         $draf = $this->draf();
         abort_unless($draf, 403);
 
-        $data = $request->validate([
+        $request->validate([
             'dok_kk' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
             'dok_akta' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
-            'dok_foto' => ['required', 'image', 'max:2048'],
+            'dok_foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $paths = [];
-        foreach (['dok_kk', 'dok_akta', 'dok_foto'] as $kolom) {
-            if ($draf->$kolom) {
-                Storage::disk('public')->delete($draf->$kolom);
-            }
-            $paths[$kolom] = $request->file($kolom)->store("ppdb/{$draf->id}", 'public');
+        foreach (array_keys(Pendaftar::BERKAS) as $jenis) {
+            $simpan->handle($draf, $jenis, $request->file('dok_'.$jenis));
         }
-
-        $draf->update($paths);
 
         return redirect('/ppdb/daftar?langkah=3&lengkap=1');
     }
@@ -229,6 +224,7 @@ class PendaftaranController extends Controller
 
         return view('ppdb.beranda', [
             'periode' => $periode,
+            'pengaturan' => Pengaturan::current(),
             'terisi' => $periode
                 ? Pendaftar::where('periode_id', $periode->id)->where('status', '!=', Pendaftar::STATUS_DRAF)->count()
                 : 0,

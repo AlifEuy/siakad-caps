@@ -12,13 +12,12 @@ class Jadwal extends Model
 
     public const HARI = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
 
-    public const JENIS = ['mapel', 'ngaji', 'upacara', 'istirahat'];
+    public const JENIS = ['mapel', 'istirahat', 'custom'];
 
     public const LABEL_JENIS = [
         'mapel' => 'Mapel',
-        'ngaji' => 'Ngaji',
-        'upacara' => 'Upacara',
         'istirahat' => 'Istirahat',
+        'custom' => 'Custom',
     ];
 
     protected $fillable = [
@@ -29,6 +28,7 @@ class Jadwal extends Model
         'jam_selesai',
         'jenis',
         'mapel_id',
+        'kegiatan',
         'pengajar_user_id',
     ];
 
@@ -61,6 +61,10 @@ class Jadwal extends Model
     {
         if ($this->jenis === 'mapel') {
             return $this->mapel->kode;
+        }
+
+        if ($this->jenis === 'custom') {
+            return $this->kegiatan ?? self::LABEL_JENIS['custom'];
         }
 
         return self::LABEL_JENIS[$this->jenis] ?? $this->jenis;

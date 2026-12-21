@@ -3,7 +3,7 @@
 
         <div class="w-full grid lg:grid-cols-5 gap-4 items-start">
             <div class="lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
-                <form method="post" action="{{ route('admin.siswa.update', $siswa) }}" class="space-y-6">
+                <form method="post" action="{{ route('admin.siswa.update', $siswa) }}" enctype="multipart/form-data" class="space-y-6">
                     @csrf
                     @method('put')
                     <div class="grid sm:grid-cols-2 gap-6">
@@ -22,6 +22,29 @@
                         <x-input-label for="nama" value="Nama Lengkap" />
                         <x-text-input id="nama" name="nama" type="text" class="mt-1 block w-full" :value="old('nama', $siswa->nama)" required />
                         <x-input-error class="mt-2" :messages="$errors->get('nama')" />
+                    </div>
+                    <div class="rounded-xl bg-surface-container-low p-4">
+                        <x-input-label for="foto" value="Foto Siswa" />
+                        <div class="mt-2 flex flex-wrap items-center gap-4">
+                            @if ($siswa->foto)
+                                <img src="{{ Storage::url($siswa->foto) }}" alt="Foto {{ $siswa->nama }}" class="w-16 h-16 rounded-xl object-cover shadow-sm">
+                            @else
+                                <div class="w-16 h-16 rounded-xl bg-primary-fixed text-primary flex items-center justify-center text-[22px] font-bold">
+                                    {{ strtoupper(mb_substr($siswa->nama, 0, 1)) }}
+                                </div>
+                            @endif
+                            <div class="min-w-0 flex-1">
+                                <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-on-surface-variant file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-primary-fixed file:text-on-primary-fixed-variant file:text-[13px] file:font-semibold">
+                                <p class="mt-1 text-[12px] text-outline">Ganti foto dengan JPG/PNG/WebP maks 2 MB. Disimpan sebagai WebP maks 600 px.</p>
+                                @if ($siswa->foto)
+                                    <label class="mt-2 inline-flex items-center gap-2 text-[13px] text-error">
+                                        <input type="checkbox" name="hapus_foto" value="1" @checked(old('hapus_foto')) class="rounded text-error">
+                                        Hapus foto saat menyimpan
+                                    </label>
+                                @endif
+                                <x-input-error class="mt-2" :messages="$errors->get('foto')" />
+                            </div>
+                        </div>
                     </div>
                     <div class="grid sm:grid-cols-2 gap-6">
                         <div>

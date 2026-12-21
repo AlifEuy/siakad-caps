@@ -1,15 +1,15 @@
 <x-ppdb-layout>
-    @section('lebar', 'max-w-4xl')
+    @section('lebar', 'max-w-4xl lg:max-w-6xl')
     <h1 class="text-headline-lg text-on-surface tracking-tight">Formulir Pendaftaran</h1>
     <p class="mt-1 text-on-surface-variant text-[15px]">{{ $periode->nama }} &middot; T.A. {{ $periode->tahunAjaran->nama }}</p>
 
     <div class="mt-6 grid lg:grid-cols-5 gap-4 items-start">
         <div class="lg:col-span-3">
-    <div class="flex items-center gap-2">
+    <div class="mx-auto flex max-w-sm items-start justify-center gap-1 sm:max-w-md sm:gap-2">
         @foreach ([1 => 'Data Anak', 2 => 'Orang Tua', 3 => 'Dokumen'] as $nomor => $label)
-            <div class="flex-1 flex items-center gap-2 {{ $nomor < $langkah ? '' : '' }}">
-                <span class="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-bold flex-shrink-0 {{ $nomor <= $langkah ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant' }}">{{ $nomor }}</span>
-                <span class="text-[12px] font-semibold {{ $nomor <= $langkah ? 'text-on-surface' : 'text-outline' }}">{{ $label }}</span>
+            <div class="flex flex-1 flex-col items-center gap-1.5 text-center">
+                <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[13px] font-bold {{ $nomor <= $langkah ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant' }}">{{ $nomor }}</span>
+                <span class="text-[10px] font-semibold leading-tight sm:text-[12px] {{ $nomor <= $langkah ? 'text-on-surface' : 'text-outline' }}">{{ $label }}</span>
             </div>
         @endforeach
     </div>
@@ -25,7 +25,7 @@
             @csrf
             <div>
                 <x-input-label for="nama" value="Nama Lengkap Calon Siswa" />
-                <x-text-input id="nama" name="nama" type="text" class="mt-1 block w-full" :value="old('nama', $draf?->nama)" required placeholder="cth: Rayyan Alfatih Pratama" />
+                <x-text-input id="nama" name="nama" type="text" class="mt-1 block w-full" :value="old('nama', $draf?->nama)" required placeholder="cth: Andi Ahmad" />
                 <x-input-error class="mt-2" :messages="$errors->get('nama')" />
             </div>
             <div>
@@ -33,10 +33,10 @@
                 <x-text-input id="nik" name="nik" type="text" inputmode="numeric" class="mt-1 block w-full" :value="old('nik', $draf?->nik)" required placeholder="16 digit angka sesuai KK" />
                 <x-input-error class="mt-2" :messages="$errors->get('nik')" />
             </div>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <x-input-label for="tempat_lahir" value="Tempat Lahir" />
-                    <x-text-input id="tempat_lahir" name="tempat_lahir" type="text" class="mt-1 block w-full" :value="old('tempat_lahir', $draf?->tempat_lahir)" required />
+                    <x-text-input id="tempat_lahir" name="tempat_lahir" type="text" class="mt-1 block w-full" :value="old('tempat_lahir', $draf?->tempat_lahir)" required placeholder="cth: Probolinggo" />
                     <x-input-error class="mt-2" :messages="$errors->get('tempat_lahir')" />
                 </div>
                 <div>
@@ -81,7 +81,7 @@
                 </div>
                 <x-input-error class="mt-2" :messages="$errors->get('jalur')" />
             </div>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <x-input-label for="jarak_meter" value="Jarak Rumah–Sekolah (meter)" />
                     <x-text-input id="jarak_meter" name="jarak_meter" type="number" min="0" class="mt-1 block w-full" :value="old('jarak_meter', $draf?->jarak_meter)" placeholder="cth: 800" />
@@ -128,13 +128,16 @@
     @else
         <form method="post" action="{{ route('ppdb.daftar.3') }}" enctype="multipart/form-data" class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
             @csrf
-            @foreach ([['dok_kk', 'Scan Kartu Keluarga (PDF/gambar, maks 4 MB)'], ['dok_akta', 'Akta Kelahiran (PDF/gambar, maks 4 MB)'], ['dok_foto', 'Pas Foto 3×4 (gambar, maks 2 MB)']] as [$kolom, $label])
+            @foreach ([['dok_kk', 'Scan Kartu Keluarga (PDF/gambar, maks 4 MB)', '.pdf,.jpg,.jpeg,.png'], ['dok_akta', 'Akta Kelahiran (PDF/gambar, maks 4 MB)', '.pdf,.jpg,.jpeg,.png'], ['dok_foto', 'Pas Foto 3×4 (gambar, maks 2 MB)', '.jpg,.jpeg,.png,.webp']] as [$kolom, $label, $terima])
                 <div>
                     <x-input-label for="{{ $kolom }}" value="{{ $label }}" />
                     @if ($draf?->$kolom)
                         <p class="mt-1 text-[12px] text-primary font-semibold">Sudah terunggah — pilih lagi untuk mengganti.</p>
                     @endif
-                    <input id="{{ $kolom }}" name="{{ $kolom }}" type="file" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 block w-full text-sm text-on-surface-variant file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-primary-fixed file:text-on-primary-fixed-variant file:text-[13px] file:font-semibold">
+                    <input id="{{ $kolom }}" name="{{ $kolom }}" type="file" accept="{{ $terima }}" class="mt-1 block w-full text-sm text-on-surface-variant file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-primary-fixed file:text-on-primary-fixed-variant file:text-[13px] file:font-semibold">
+                    @if ($kolom === 'dok_foto')
+                        <p class="mt-1 text-[12px] text-outline">Foto otomatis dikompres ke WebP maksimal 800 px.</p>
+                    @endif
                     <x-input-error class="mt-2" :messages="$errors->get($kolom)" />
                 </div>
             @endforeach
