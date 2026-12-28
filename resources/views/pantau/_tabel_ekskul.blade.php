@@ -61,7 +61,7 @@
                 <div class="mt-2 h-2 rounded-full bg-surface-container overflow-hidden">
                     <div class="h-full bg-primary-container rounded-full" style="width: {{ $keterisian['total'] > 0 ? round($keterisian['terisi'] / $keterisian['total'] * 100) : 0 }}%;"></div>
                 </div>
-                <p class="mt-2 text-[12px] text-on-surface-variant">{{ $ekskul->nama }} ({{ ucfirst($ekskul->jenis) }}) &middot; {{ $rombel->tahunAjaran->nama }} {{ ucfirst($rombel->tahunAjaran->semester) }}</p>
+                <p class="mt-2 text-[12px] text-on-surface-variant">{{ $ekskul->nama }} ({{ ucfirst($ekskul->jenis) }}) &middot; {{ $rombel->tahunAjaran->label_efektif }}</p>
             </div>
             <div class="ui-soft-card rounded-xl bg-surface-container-low p-4 text-[12px] text-on-surface-variant">
                 Nilai kualitatif: predikat bebas (mis. Baik, Sangat Baik) + deskripsi kegiatan siswa.

@@ -66,7 +66,7 @@
                 <div class="mt-2 h-2 rounded-full bg-surface-container overflow-hidden">
                     <div class="h-full bg-primary-container rounded-full" style="width: {{ $keterisian['total'] > 0 ? round($keterisian['terisi'] / $keterisian['total'] * 100) : 0 }}%;"></div>
                 </div>
-                <p class="mt-2 text-[12px] text-on-surface-variant">{{ \App\Models\ProjekP5::labelTema($projek->tema) }} &middot; {{ $projek->tahunAjaran->nama }} {{ ucfirst($projek->tahunAjaran->semester) }}</p>
+                <p class="mt-2 text-[12px] text-on-surface-variant">{{ \App\Models\ProjekP5::labelTema($projek->tema) }} &middot; {{ $projek->tahunAjaran->label }}</p>
             </div>
             <div class="ui-soft-card rounded-xl bg-surface-container-low p-4 text-[12px] text-on-surface-variant">
                 Predikat perkembangan: MB (Mulai Berkembang), SB (Sedang Berkembang), BSH (Berkembang Sesuai Harapan), SAB (Sangat Berkembang).

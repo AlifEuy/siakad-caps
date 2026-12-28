@@ -46,6 +46,12 @@ class TahunAjaran extends Model
         return $this->nama.' '.ucfirst($this->semester).($this->aktif ? ' (Aktif)' : '');
     }
 
+    /** Label untuk data tahunan yang mengikuti semester berjalan. */
+    public function getLabelEfektifAttribute(): string
+    {
+        return $this->efektif()->label;
+    }
+
     public static function aktif(): ?self
     {
         return static::where('aktif', true)->first();

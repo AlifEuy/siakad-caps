@@ -8,7 +8,6 @@ use App\Models\Mapel;
 use App\Models\Nilai;
 use App\Models\Pengumuman;
 use App\Models\ProjekP5;
-use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Models\Tp;
@@ -23,20 +22,20 @@ class BuildMapelDashboard
         $namaHari = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'][$hariIni->dayOfWeekIso - 1];
 
         $mengajarHariIni = Jadwal::with(['mapel', 'rombel.tahunAjaran'])
-            ->where('pengajar_user_id', $guru->id)
+            ->tahunAktif()->where('pengajar_user_id', $guru->id)
             ->where('jenis', 'mapel')
             ->where('hari', $namaHari)
             ->orderBy('jam_mulai')
             ->get();
 
-        $mapelIds = Jadwal::where('pengajar_user_id', $guru->id)
+        $mapelIds = Jadwal::tahunAktif()->where('pengajar_user_id', $guru->id)
             ->where('jenis', 'mapel')
             ->distinct()
             ->pluck('mapel_id')
             ->filter()
             ->values();
 
-        $rombelIds = Jadwal::where('pengajar_user_id', $guru->id)
+        $rombelIds = Jadwal::tahunAktif()->where('pengajar_user_id', $guru->id)
             ->where('jenis', 'mapel')
             ->distinct()
             ->pluck('rombel_id')
@@ -46,7 +45,7 @@ class BuildMapelDashboard
         $mapelCount = $mapelIds->count();
         $rombelCount = $rombelIds->count();
 
-        $projekDibina = ProjekP5::with('tahunAjaran')
+        $projekDibina = ProjekP5::with('tahunAjaran')->where('tahun_ajaran_id', TahunAjaran::aktif()?->id)
             ->where('pembina_user_id', $guru->id)
             ->orderByDesc('id')
             ->get();
@@ -89,7 +88,7 @@ class BuildMapelDashboard
         $mapels = Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get();
         $tpPerMapel = Tp::whereIn('mapel_id', $mapelIds)->get()->groupBy('mapel_id');
         $rombelPerMapel = Jadwal::whereIn('rombel_id', $rombelIds)
-            ->where('pengajar_user_id', $guru->id)
+            ->tahunAktif()->where('pengajar_user_id', $guru->id)
             ->where('jenis', 'mapel')
             ->whereIn('mapel_id', $mapelIds)
             ->distinct()

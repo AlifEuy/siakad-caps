@@ -19,7 +19,7 @@ class CatatanGrid
         if (! $pengampu || $pengampu->role === Peran::GURU_KELAS) {
             $scopeIds = $pengampu ? null : $this->ampuan->rombelTahunIds($rombelId);
             $rombels = Rombel::with('tahunAjaran')
-                ->when($pengampu, fn ($query) => $query->where('wali_user_id', $pengampu->id))
+                ->when($pengampu, fn ($query) => $query->tahunAktif()->where('wali_user_id', $pengampu->id))
                 ->when($scopeIds !== null, fn ($query) => $query->whereIn('id', $scopeIds))
                 ->orderByDesc('id')
                 ->get();

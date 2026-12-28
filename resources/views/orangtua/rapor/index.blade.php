@@ -9,7 +9,7 @@
                 @forelse ($anak as $siswa)
                     <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <p class="font-bold text-on-surface text-[15px]">{{ $siswa->nama }}</p>
-                        <p class="mt-1 text-[12px] text-on-surface-variant">{{ $siswa->rombel ? 'Kelas '.$siswa->rombel->nama.' · '.$siswa->rombel->tahunAjaran->nama : 'Arsip rapor' }}</p>
+                        <p class="mt-1 text-[12px] text-on-surface-variant">{{ $siswa->rombel ? 'Kelas '.$siswa->rombel->nama.' · '.$siswa->rombel->tahunAjaran->label_efektif : 'Arsip rapor' }}</p>
                         <div class="mt-3 flex flex-wrap gap-2">
                             <a href="{{ route('orang-tua.rapor.unduh', $siswa) }}?kertas=A4" class="px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold">Rapor A4</a>
                             <a href="{{ route('orang-tua.rapor.unduh', $siswa) }}?kertas=F4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-[13px] font-semibold">F4</a>

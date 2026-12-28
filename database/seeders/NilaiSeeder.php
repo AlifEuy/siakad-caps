@@ -25,10 +25,10 @@ class NilaiSeeder extends Seeder
     public function run(): void
     {
         $tahun = TahunAjaran::where('nama', '2026/2027')
-            ->where('semester', TahunAjaran::SEMESTER_GANJIL)
+            ->where('semester', TahunAjaran::SEMESTER_GENAP)
             ->firstOrFail();
 
-        $rombels = Rombel::where('tahun_ajaran_id', $tahun->id)
+        $rombels = Rombel::where('tahun_ajaran_id', $tahun->identitas()->id)
             ->orderBy('tingkat')
             ->get();
 

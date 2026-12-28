@@ -11,7 +11,7 @@
                     <x-input-label for="tahun_ajaran_id" value="Tahun ajaran" />
                     <select id="tahun_ajaran_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
                         @foreach ($tahuns as $tahun)
-                            <option value="{{ $tahun->id }}" @selected((int) $tahunId === (int) $tahun->id)>{{ $tahun->label }}</option>
+                            <option value="{{ $tahun->id }}" @selected((int) $tahunId === (int) $tahun->id)>{{ $tahun->label_efektif }}</option>
                         @endforeach
                     </select>
                 </div>

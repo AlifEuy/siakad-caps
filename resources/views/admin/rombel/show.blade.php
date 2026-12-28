@@ -5,7 +5,7 @@
                 <div>
                     <p class="text-[20px] font-bold text-on-surface">Kelas {{ $rombel->nama }}</p>
                     <p class="text-[13px] text-on-surface-variant">
-                        {{ $rombel->tahunAjaran->nama }} &middot; {{ ucfirst($rombel->tahunAjaran->semester) }} &middot; Wali {{ $rombel->wali->name }}
+                        {{ $rombel->tahunAjaran->label_efektif }} &middot; Wali {{ $rombel->wali->name }}
                     </p>
                 </div>
                 <a href="{{ route('admin.rombel.index', ['tahun_ajaran_id' => $rombel->tahun_ajaran_id]) }}" class="px-5 py-2.5 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Kembali</a>

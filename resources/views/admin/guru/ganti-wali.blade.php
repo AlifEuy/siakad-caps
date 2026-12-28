@@ -11,7 +11,7 @@
                     @csrf
                     @foreach ($rombels as $rombel)
                         <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
-                            <p class="font-bold text-on-surface text-[15px]">Kelas {{ $rombel->nama }} &middot; {{ $rombel->tahunAjaran->nama }}</p>
+                            <p class="font-bold text-on-surface text-[15px]">Kelas {{ $rombel->nama }} &middot; {{ $rombel->tahunAjaran->label_efektif }}</p>
                             <div class="mt-3">
                                 <x-input-label for="wali-{{ $rombel->id }}" value="Wali pengganti" />
                                 <select id="wali-{{ $rombel->id }}" name="wali[{{ $rombel->id }}]" data-rombel="{{ $rombel->id }}" class="pilih-wali mt-1 block w-full border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">

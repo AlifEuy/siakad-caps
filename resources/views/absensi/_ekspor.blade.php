@@ -9,7 +9,7 @@
                     <option value="">Semua rombel</option>
                 @endif
                 @foreach ($rombels as $pilihan)
-                    <option value="{{ $pilihan->id }}" @selected((string) old('rombel_id', $rombelId) === (string) $pilihan->id)>{{ $pilihan->nama }} &middot; {{ $pilihan->tahunAjaran->nama }}</option>
+                    <option value="{{ $pilihan->id }}" @selected((string) old('rombel_id', $rombelId) === (string) $pilihan->id)>{{ $pilihan->nama }} &middot; {{ $pilihan->tahunAjaran->label_efektif }}</option>
                 @endforeach
             </select>
             @error('rombel_id')<p class="text-error text-[12px] mt-1">{{ $message }}</p>@enderror

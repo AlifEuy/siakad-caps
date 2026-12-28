@@ -14,7 +14,7 @@
             <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <div>
                     <h2 class="text-[20px] font-bold text-on-surface">Sidang Kenaikan â€” Kelas {{ $rombel->nama }}</h2>
-                    <p class="text-[13px] text-on-surface-variant">{{ $rombel->tahunAjaran->nama }} &middot; Semester {{ ucfirst($rombel->tahunAjaran->semester) }}</p>
+                    <p class="text-[13px] text-on-surface-variant">{{ $rombel->tahunAjaran->label_efektif }}</p>
                 </div>
                 <div class="flex items-center gap-2 text-[12px] font-semibold">
                     <span class="px-2.5 py-1 rounded-full bg-green-100 text-green-800">Naik {{ $sidang['ringkasan']['naik'] }}</span>
@@ -78,8 +78,8 @@
 
                 <div class="overflow-x-auto rounded-xl border border-surface-variant/60">
                     <table id="tabel-sidang" class="w-full text-sm border-collapse {{ $bisaEksekusi ? 'min-w-[960px]' : 'min-w-[640px]' }}"
-                        data-targets-naik='@json(($targetsNaik ?? collect())->map(fn ($t) => ['id' => $t->id, 'nama' => $t->nama])->values())'
-                        data-targets-tinggal='@json(($targetsTinggal ?? collect())->map(fn ($t) => ['id' => $t->id, 'nama' => $t->nama])->values())'>
+                        data-targets-naik='@json(($targetsNaik ?? collect())->map(fn ($t) => ['id' => $t->id, 'nama' => $t->nama, 'periode' => $t->tahunAjaran->label])->values())'
+                        data-targets-tinggal='@json(($targetsTinggal ?? collect())->map(fn ($t) => ['id' => $t->id, 'nama' => $t->nama, 'periode' => $t->tahunAjaran->label])->values())'>
                         <thead class="bg-surface-container-low">
                             <tr>
                                 @if ($bisaEksekusi)
@@ -200,7 +200,7 @@
                     targets.forEach(function (t) {
                         var opt = document.createElement('option');
                         opt.value = t.id;
-                        opt.textContent = 'Kelas ' + t.nama;
+                        opt.textContent = 'Kelas ' + t.nama + ' · ' + t.periode;
                         if (String(t.id) === String(defaultId)) opt.selected = true;
                         sel.appendChild(opt);
                     });

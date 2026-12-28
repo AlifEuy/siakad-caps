@@ -10,7 +10,7 @@
                         <x-input-label for="tahun_ajaran_id" value="Tahun Ajaran" />
                         <select id="tahun_ajaran_id" name="tahun_ajaran_id" class="mt-1 block w-full border-outline-variant rounded-md shadow-sm" data-wali-terisi='@json($waliTerisi)' data-wali-sekarang="{{ $rombel->wali_user_id }}">
                             @foreach ($tahun as $row)
-                                <option value="{{ $row->id }}" @selected(old('tahun_ajaran_id', $rombel->tahun_ajaran_id) == $row->id)>{{ $row->label }}</option>
+                                <option value="{{ $row->id }}" @selected(old('tahun_ajaran_id', $rombel->tahun_ajaran_id) == $row->id)>{{ $row->label_efektif }}</option>
                             @endforeach
                         </select>
                         <x-input-error class="mt-2" :messages="$errors->get('tahun_ajaran_id')" />

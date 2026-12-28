@@ -72,7 +72,7 @@
                             <select id="rombel_id" name="rombel_id" class="mt-1 block w-full border-outline-variant rounded-md shadow-sm">
                                 <option value="">— Belum ditempatkan —</option>
                                 @foreach ($rombel as $row)
-                                    <option value="{{ $row->id }}" @selected(old('rombel_id', $siswa->rombel_id) == $row->id)>{{ $row->nama }} ({{ $row->tahunAjaran->nama }})</option>
+                                    <option value="{{ $row->id }}" @selected(old('rombel_id', $siswa->rombel_id) == $row->id)>{{ $row->nama }} ({{ $row->tahunAjaran->label_efektif }})</option>
                                 @endforeach
                             </select>
                             <x-input-error class="mt-2" :messages="$errors->get('rombel_id')" />

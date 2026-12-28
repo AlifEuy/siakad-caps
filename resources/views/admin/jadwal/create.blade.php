@@ -8,7 +8,7 @@
                         <x-input-label for="rombel_id" value="Rombel" />
                         <select id="rombel_id" name="rombel_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
                             @foreach ($rombels as $row)
-                                <option value="{{ $row->id }}" data-tingkat="{{ $row->tingkat }}" @selected(old('rombel_id', $rombelTerpilih) == $row->id)>{{ $row->nama }} &middot; {{ $row->tahunAjaran->nama }}</option>
+                                <option value="{{ $row->id }}" data-tingkat="{{ $row->tingkat }}" @selected(old('rombel_id', $rombelTerpilih) == $row->id)>{{ $row->nama }} &middot; {{ $row->tahunAjaran->label_efektif }}</option>
                             @endforeach
                         </select>
                         <x-input-error class="mt-2" :messages="$errors->get('rombel_id')" />
@@ -17,7 +17,7 @@
                         <x-input-label for="tahun_ajaran_id" value="Periode" />
                         <select id="tahun_ajaran_id" name="tahun_ajaran_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
                             @if ($tahunAktif)
-                                <option value="{{ $tahunAktif->id }}">{{ $tahunAktif->label }}</option>
+                                <option value="{{ $tahunAktif->id }}">{{ $tahunAktif->label_efektif }}</option>
                             @endif
                         </select>
                         <x-input-error class="mt-2" :messages="$errors->get('tahun_ajaran_id')" />

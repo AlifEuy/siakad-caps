@@ -21,7 +21,7 @@
                         <tr>
                             <td>{{ \App\Models\ProjekP5::labelTema($row->tema) }}</td>
                             <td>{{ $row->judul }}</td>
-                            <td>{{ $row->tahunAjaran->nama }} &middot; {{ ucfirst($row->tahunAjaran->semester) }}</td>
+                            <td>{{ $row->tahunAjaran->label }}</td>
                             <td>{{ $row->pembina?->name ?? '—' }}@if ($row->pembina && ! $row->pembina->is_active) <span class="ml-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container-high text-on-surface-variant">Nonaktif</span>@endif</td>
                             <td class="whitespace-nowrap">
                                 <div class="flex items-center gap-1">

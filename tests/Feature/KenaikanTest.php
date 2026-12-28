@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ArsipRapor;
 use App\Models\FinalisasiRapor;
 use App\Models\Jadwal;
 use App\Models\Kenaikan;
@@ -217,7 +218,7 @@ test('keputusan pindah keluar ditolak sidang', function () {
     expect(Kenaikan::count())->toBe(0);
 });
 
-test('keputusan tampil di rapor', function () {
+test('keputusan tampil pada arsip rapor asal tanpa masuk rapor tahun baru', function () {
     nilaiSemua(80);
     finalisasiSidang();
 
@@ -227,7 +228,10 @@ test('keputusan tampil di rapor', function () {
 
     $this->actingAs($this->admin)->get('/admin/rapor/'.Rombel::where('nama', '5A')->first()->id.'/siswa/'.$siswaBaru->id)
         ->assertOk()
-        ->assertSee('Naik ke kelas 5A');
+        ->assertViewHas('laporan', fn (array $laporan) => $laporan['keputusan'] === null);
+
+    $arsip = ArsipRapor::where('siswa_id', $siswaBaru->id)->firstOrFail();
+    $this->get('/arsip-rapor/'.$arsip->id)->assertOk()->assertSee('Naik ke kelas 5A');
 });
 
 test('matriks peran sidang', function () {

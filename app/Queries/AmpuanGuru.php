@@ -26,7 +26,7 @@ class AmpuanGuru
     /** Id mapel yang diajar user. */
     public function mapelIds(User $user): array
     {
-        return Jadwal::diajarOleh($user->id)
+        return Jadwal::tahunAktif()->diajarOleh($user->id)
             ->distinct()
             ->pluck('mapel_id')
             ->filter()
@@ -37,7 +37,7 @@ class AmpuanGuru
     /** Id rombel tempat user boleh menginput nilai mapel tertentu. */
     public function rombelIds(User $user, int $mapelId): array
     {
-        $langsung = Jadwal::diajarOleh($user->id)
+        $langsung = Jadwal::tahunAktif()->diajarOleh($user->id)
             ->where('mapel_id', $mapelId)
             ->distinct()
             ->pluck('rombel_id')
@@ -51,7 +51,7 @@ class AmpuanGuru
         $tabelJadwal = (new Jadwal)->getTable();
         $tabelRombel = (new Rombel)->getTable();
 
-        $cadangan = Rombel::where('wali_user_id', $user->id)
+        $cadangan = Rombel::tahunAktif()->where('wali_user_id', $user->id)
             ->when($langsung !== [], fn ($query) => $query->whereKeyNot($langsung))
             ->whereNotExists(function ($query) use ($tabelJadwal, $tabelRombel, $mapelId) {
                 $query->selectRaw('1')
@@ -85,7 +85,7 @@ class AmpuanGuru
 
         if ($user->role === Peran::GURU_MAPEL) {
             $query->where('pembina_user_id', $user->id);
-        } elseif ($user->role === Peran::GURU_KELAS && Rombel::where('wali_user_id', $user->id)->exists()) {
+        } elseif ($user->role === Peran::GURU_KELAS && Rombel::tahunAktif()->where('wali_user_id', $user->id)->exists()) {
             $query->whereNull('pembina_user_id');
         } else {
             return [];
@@ -99,7 +99,7 @@ class AmpuanGuru
     {
         $projek = ProjekP5::with('tahunAjaran')->find($projekId);
 
-        if (! $projek) {
+        if (! $projek || $projek->tahun_ajaran_id !== TahunAjaran::aktif()?->id) {
             return [];
         }
 
@@ -135,7 +135,7 @@ class AmpuanGuru
     /** Ekskul yang boleh dinilai user. (Opsi C: pembina jika ada, fallback wali jika tanpa pembina.) */
     public function ekskulIds(User $user): array
     {
-        if ($user->role === Peran::GURU_KELAS && Rombel::where('wali_user_id', $user->id)->exists()) {
+        if ($user->role === Peran::GURU_KELAS && Rombel::tahunAktif()->where('wali_user_id', $user->id)->exists()) {
             return Ekskul::whereNull('pembina_user_id')->orderBy('nama')->pluck('id')->all();
         }
 
@@ -154,7 +154,7 @@ class AmpuanGuru
         // Ekskul punya pembina → hanya pembina yang input, lintas rombel.
         if ($ekskul->pembina_user_id !== null) {
             if ($ekskul->pembina_user_id === $user->id) {
-                return Rombel::with('tahunAjaran')->orderByDesc('id')->pluck('id')->all();
+                return Rombel::with('tahunAjaran')->tahunAktif()->orderByDesc('id')->pluck('id')->all();
             }
 
             return [];
@@ -162,7 +162,7 @@ class AmpuanGuru
 
         // Ekskul tanpa pembina → fallback wali kelas (rombelnya sendiri).
         if ($user->role === Peran::GURU_KELAS) {
-            return Rombel::where('wali_user_id', $user->id)->orderByDesc('id')->pluck('id')->all();
+            return Rombel::tahunAktif()->where('wali_user_id', $user->id)->orderByDesc('id')->pluck('id')->all();
         }
 
         return [];
@@ -177,7 +177,7 @@ class AmpuanGuru
     public function bolehCatatan(User $user, int $rombelId): bool
     {
         return $user->role === Peran::GURU_KELAS
-            && Rombel::where('id', $rombelId)->where('wali_user_id', $user->id)->exists();
+            && Rombel::tahunAktif()->where('id', $rombelId)->where('wali_user_id', $user->id)->exists();
     }
 
     /** Rapor rombel hanya oleh wali rombel bersangkutan. */
@@ -194,7 +194,7 @@ class AmpuanGuru
         }
 
         if ($user->role === Peran::GURU_KELAS) {
-            return Rombel::where('wali_user_id', $user->id)->orderByDesc('id')->pluck('id')->all();
+            return Rombel::tahunAktif()->where('wali_user_id', $user->id)->orderByDesc('id')->pluck('id')->all();
         }
 
         return [];
@@ -218,7 +218,11 @@ class AmpuanGuru
             abort(404);
         }
 
-        return $diminta ? $anak->firstWhere('id', $diminta) : $anak->first();
+        $namaTahun = TahunAjaran::aktif()?->nama;
+
+        return $diminta ? $anak->firstWhere('id', $diminta)
+            : ($anak->first(fn (Siswa $siswa) => $siswa->status === Siswa::AKTIF
+                && $namaTahun !== null && $siswa->rombel?->tahunAjaran->nama === $namaTahun) ?? $anak->first());
     }
 
     /** Rombel tahun berjalan untuk dropdown admin (plus pilihan yang diminta agar arsip tetap terbuka). */
@@ -283,8 +287,8 @@ class AmpuanGuru
         $tabelJadwal = (new Jadwal)->getTable();
 
         return $user->role === Peran::GURU_KELAS
-            && Rombel::where('wali_user_id', $user->id)->exists()
-            && ! Jadwal::where("{$tabelJadwal}.jenis", 'mapel')
+            && Rombel::tahunAktif()->where('wali_user_id', $user->id)->exists()
+            && ! Jadwal::tahunAktif()->where("{$tabelJadwal}.jenis", 'mapel')
                 ->where("{$tabelJadwal}.mapel_id", $mapelId)
                 ->whereNotNull("{$tabelJadwal}.pengajar_user_id")
                 ->exists();

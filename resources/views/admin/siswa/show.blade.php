@@ -45,7 +45,7 @@
                     <div class="flex justify-between gap-4"><dt class="text-on-surface-variant">NISN</dt><dd class="font-semibold text-on-surface text-right">{{ $siswa->nisn ?? '-' }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-on-surface-variant">Jenis Kelamin</dt><dd class="font-semibold text-on-surface text-right">{{ $siswa->jk === 'L' ? 'Laki-laki' : 'Perempuan' }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-on-surface-variant">Tanggal Lahir</dt><dd class="font-semibold text-on-surface text-right">{{ $siswa->tanggal_lahir->format('d/m/Y') }}</dd></div>
-                    <div class="flex justify-between gap-4"><dt class="text-on-surface-variant">Rombel</dt><dd class="font-semibold text-on-surface text-right">{{ $siswa->rombel ? $siswa->rombel->nama.' ('.$siswa->rombel->tahunAjaran->nama.')' : '-' }}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-on-surface-variant">Rombel</dt><dd class="font-semibold text-on-surface text-right">{{ $siswa->rombel ? $siswa->rombel->nama.' ('.$siswa->rombel->tahunAjaran->label_efektif.')' : '-' }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-on-surface-variant">Orang Tua</dt><dd class="font-semibold text-on-surface text-right">{{ $siswa->orangTua?->name ?? '-' }}</dd></div>
                 </dl>
                 <div class="mt-4 border-t border-surface-variant pt-4">

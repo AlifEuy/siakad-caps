@@ -49,7 +49,7 @@ class AbsensiController extends Controller
             ]);
         }
 
-        $rombels = Rombel::with(['tahunAjaran', 'wali'])->where('wali_user_id', $user->id)->orderByDesc('id')->get();
+        $rombels = Rombel::with(['tahunAjaran', 'wali'])->tahunAktif()->where('wali_user_id', $user->id)->orderByDesc('id')->get();
         $rombel = $rombels->firstWhere('id', (int) $request->input('rombel_id')) ?? $rombels->first();
         $tanggal = $request->input('tanggal') ? Carbon::parse($request->input('tanggal')) : Carbon::today();
 

@@ -45,8 +45,8 @@ class RaporData
             'ekskul' => $this->ekskul($siswa, $tahun->id),
             'presensi' => $this->presensi($siswa, $rombel->id, $tahun),
             'catatan' => CatatanWali::where('siswa_id', $siswa->id)->where('tahun_ajaran_id', $tahun->id)->first()?->teks,
-            'keputusan' => $periode && $periode->semester !== TahunAjaran::SEMESTER_GENAP
-                ? null : $this->keputusan($siswa, $rombel->tahunAjaran->identitas()->id, $periode !== null),
+            'keputusan' => $tahun->semester !== TahunAjaran::SEMESTER_GENAP
+                ? null : $this->keputusan($siswa, $rombel->tahunAjaran->identitas()->id),
             'pengesahan' => $this->pengesahan($siswa),
         ];
     }
@@ -150,10 +150,10 @@ class RaporData
         ];
     }
 
-    private function keputusan(Siswa $siswa, int $tahunId, bool $batasiTahun = false): ?string
+    private function keputusan(Siswa $siswa, int $tahunId): ?string
     {
         $putusan = Kenaikan::with('tujuan')->where('siswa_id', $siswa->id)
-            ->when($batasiTahun, fn ($query) => $query->where('tahun_ajaran_id', $tahunId))->latest('tahun_ajaran_id')->first();
+            ->where('tahun_ajaran_id', $tahunId)->first();
 
         if (! $putusan) {
             return null;

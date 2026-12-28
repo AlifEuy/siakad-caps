@@ -22,7 +22,7 @@
                 <tbody>
                     @foreach ($periode as $row)
                         <tr>
-                            <td>{{ $row->nama }} &middot; {{ $row->tahunAjaran->nama }}</td>
+                            <td>{{ $row->nama }} &middot; {{ $row->tahunAjaran->label }}</td>
                             <td>{{ $row->tanggal_mulai->format('d/m/Y') }} – {{ $row->tanggal_selesai->format('d/m/Y') }}</td>
                             <td>{{ $row->kuota }} (Z:{{ $row->kuota_zonasi }} A:{{ $row->kuota_afirmasi }} P:{{ $row->kuota_pindah }})</td>
                             <td>{{ $row->dibuka() ? 'Dibuka' : ($row->ditutupManual() ? 'Ditutup manual' : 'Tutup') }}</td>

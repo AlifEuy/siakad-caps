@@ -9,7 +9,7 @@ class TahunAjaranSeeder extends Seeder
 {
     public function run(): void
     {
-        $ganjil = TahunAjaran::updateOrCreate(
+        TahunAjaran::updateOrCreate(
             [
                 'nama' => '2026/2027',
                 'semester' => TahunAjaran::SEMESTER_GANJIL,
@@ -21,7 +21,7 @@ class TahunAjaranSeeder extends Seeder
             ]
         );
 
-        TahunAjaran::updateOrCreate(
+        $genap = TahunAjaran::updateOrCreate(
             [
                 'nama' => '2026/2027',
                 'semester' => TahunAjaran::SEMESTER_GENAP,
@@ -33,8 +33,6 @@ class TahunAjaranSeeder extends Seeder
             ]
         );
 
-        if (TahunAjaran::aktif() === null) {
-            $ganjil->update(['aktif' => true]);
-        }
+        TahunAjaran::switchActiveTo($genap);
     }
 }

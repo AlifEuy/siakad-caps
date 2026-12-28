@@ -9,6 +9,7 @@ use App\Models\Kenaikan;
 use App\Models\Pendaftar;
 use App\Models\Pengumuman;
 use App\Models\Siswa;
+use App\Models\TahunAjaran;
 use App\Queries\AmpuanGuru;
 use App\Queries\ArsipRaporSiswa;
 use App\Queries\RaporData;
@@ -33,7 +34,9 @@ class PortalController extends Controller
             'semua' => $semua,
             'anak' => $anak,
             'laporan' => $laporan,
-            'hadirHariIni' => Absensi::where('siswa_id', $anak->id)->whereDate('tanggal', Carbon::today())->first()?->status,
+            'hadirHariIni' => Absensi::where('siswa_id', $anak->id)->where('rombel_id', $anak->rombel_id)
+                ->whereBetween('tanggal', [$laporan['tahun']->tanggal_mulai, $laporan['tahun']->tanggal_selesai])
+                ->whereDate('tanggal', Carbon::today())->first()?->status,
             'pengumuman' => Pengumuman::tayang()->untukPeran($request->user()->role)->terbaru()->limit(3)->get(),
             'ppdb' => Pendaftar::with('periode.tahunAjaran')->whereIn('siswa_id', $semua->pluck('id'))->orderByDesc('id')->get(),
             'trenPresensi' => $this->trenPresensi($anak),
@@ -100,15 +103,18 @@ class PortalController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        $laporan = $anak->rombel ? $data->untuk($anak) : null;
+        $rombelAktif = $this->dalamTahunAktif($anak);
+        $laporan = $rombelAktif ? $data->untuk($anak) : null;
 
         return view('orangtua.portal.rapor', [
             'semua' => $semua,
             'anak' => $anak,
             'arsip' => $arsip,
             'dokumenArsip' => $arsipSiswa->semua($anak),
-            'aktifId' => $anak->rombel?->tahun_ajaran_id,
-            'raporTerkunci' => $anak->rombel ? FinalisasiRapor::terkunci($anak->rombel) : false,
+            'aktifId' => $rombelAktif ? $anak->rombel->tahun_ajaran_id : null,
+            'rombelAktif' => $rombelAktif,
+            'periodeRapor' => $laporan['tahun']->id ?? null,
+            'raporTerkunci' => $rombelAktif && FinalisasiRapor::terkunci($anak->rombel),
             'catatan' => $laporan['catatan'] ?? null,
         ]);
     }
@@ -116,8 +122,11 @@ class PortalController extends Controller
     private function trenPresensi(Siswa $anak): array
     {
         $awal = Carbon::today()->subDays(29);
+        $periode = $anak->rombel->tahunAjaran->efektif();
 
         $baris = Absensi::where('siswa_id', $anak->id)
+            ->where('rombel_id', $anak->rombel_id)
+            ->whereBetween('tanggal', [$periode->tanggal_mulai, $periode->tanggal_selesai])
             ->whereDate('tanggal', '>=', $awal)
             ->selectRaw('tanggal, status, COUNT(*) as jumlah')
             ->groupBy('tanggal', 'status')
@@ -142,15 +151,23 @@ class PortalController extends Controller
 
     private function butuhRombel(object $semua, ?Siswa $anak): ?View
     {
-        if (! $anak || ! $anak->rombel) {
+        if (! $anak || ! $this->dalamTahunAktif($anak)) {
             return view('orangtua.portal.kosong', [
                 'semua' => $semua,
                 'anak' => null,
-                'pesan' => 'Anak ini tidak bersekolah aktif. Lihat arsip di Buku Rapor.',
+                'pesan' => 'Belum ada rombel anak pada tahun ajaran aktif. Lihat arsip di Buku Rapor.',
             ]);
         }
 
         return null;
+    }
+
+    private function dalamTahunAktif(Siswa $anak): bool
+    {
+        $aktif = TahunAjaran::aktif();
+
+        return $aktif !== null && $anak->status === Siswa::AKTIF
+            && $anak->rombel?->tahunAjaran->nama === $aktif->nama;
     }
 
     /** @return array{0: Collection, 1: ?Siswa} */

@@ -4,7 +4,7 @@
             <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <div>
                     <h2 class="text-[20px] font-bold text-on-surface">Rapor Kelas {{ $rombel->nama }}</h2>
-                    <p class="text-[13px] text-on-surface-variant">{{ $rombel->tahunAjaran->nama }} &middot; Semester {{ ucfirst($rombel->tahunAjaran->semester) }} &middot; {{ $siap['siap'] }}/{{ $siap['total'] }} siap</p>
+                    <p class="text-[13px] text-on-surface-variant">{{ $rombel->tahunAjaran->label_efektif }} &middot; {{ $siap['siap'] }}/{{ $siap['total'] }} siap</p>
                 </div>
                 <div class="flex items-center gap-2">
                     @if ($terkunci)

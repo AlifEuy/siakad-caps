@@ -12,7 +12,7 @@
         @foreach ($rombel as $row)
             <tr>
                 <td>{{ $row->nama }}</td>
-                <td>Kelas {{ $row->tingkat }} &middot; {{ $row->tahunAjaran->nama }}</td>
+                <td>Kelas {{ $row->tingkat }} &middot; {{ $row->tahunAjaran->label_efektif }}</td>
                 <td>{{ $row->wali->name }}@if (! $row->wali->is_active) <span class="ml-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container-high text-on-surface-variant">Nonaktif</span>@endif</td>
                 <td>{{ $row->siswa_count }}/{{ $row->kapasitas }}</td>
                 <td class="whitespace-nowrap">

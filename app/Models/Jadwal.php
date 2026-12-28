@@ -57,6 +57,11 @@ class Jadwal extends Model
         return $query->where('jenis', 'mapel')->where('pengajar_user_id', $userId);
     }
 
+    public function scopeTahunAktif(Builder $query): Builder
+    {
+        return $query->whereHas('rombel', fn ($rombel) => $rombel->tahunAktif());
+    }
+
     public function label(): string
     {
         if ($this->jenis === 'mapel') {

@@ -15,7 +15,7 @@
                 @forelse ($ringkasan as $row)
                     <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <p class="font-bold text-on-surface text-[15px]">Kelas {{ $row['rombel']->nama }}</p>
-                        <p class="text-[12px] text-on-surface-variant">{{ $row['rombel']->tahunAjaran->nama }}</p>
+                        <p class="text-[12px] text-on-surface-variant">{{ $row['rombel']->tahunAjaran->label_efektif }}</p>
                         <div class="mt-3 grid grid-cols-4 gap-2 text-center">
                             <div class="ui-card rounded-lg bg-surface-container-lowest p-2"><p class="text-[11px] text-on-surface-variant">Hadir</p><p class="font-bold text-on-surface">{{ $row['hitungan']['hadir'] ?? 0 }}</p></div>
                             <div class="ui-card rounded-lg bg-surface-container-lowest p-2"><p class="text-[11px] text-on-surface-variant">Sakit</p><p class="font-bold text-on-surface">{{ $row['hitungan']['sakit'] ?? 0 }}</p></div>

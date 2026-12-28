@@ -7,7 +7,7 @@
                     <x-input-label for="tahun_sumber_id" value="Tahun ajaran sumber" />
                     <select id="tahun_sumber_id" name="tahun_sumber_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
                         @foreach ($tahuns as $tahun)
-                            <option value="{{ $tahun->id }}" @selected(old('tahun_sumber_id', $tahunAktif?->identitas()->id) == $tahun->id)>{{ $tahun->label }}</option>
+                            <option value="{{ $tahun->id }}" @selected(old('tahun_sumber_id', $tahunAktif?->identitas()->id) == $tahun->id)>{{ $tahun->label_efektif }}</option>
                         @endforeach
                     </select>
                     <x-input-error class="mt-2" :messages="$errors->get('tahun_sumber_id')" />
@@ -16,7 +16,7 @@
                     <x-input-label for="tahun_tujuan_id" value="Tahun ajaran tujuan" />
                     <select id="tahun_tujuan_id" name="tahun_tujuan_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm focus:border-primary focus:ring-primary">
                         @foreach ($tahuns as $tahun)
-                            <option value="{{ $tahun->id }}" @selected(old('tahun_tujuan_id') == $tahun->id)>{{ $tahun->label }}</option>
+                            <option value="{{ $tahun->id }}" @selected(old('tahun_tujuan_id') == $tahun->id)>{{ $tahun->label_efektif }}</option>
                         @endforeach
                     </select>
                     <x-input-error class="mt-2" :messages="$errors->get('tahun_tujuan_id')" />

@@ -40,7 +40,10 @@ class KenaikanController extends Controller
 
     public function kelas(KenaikanSidang $sidang): View
     {
-        $rombels = Rombel::with('tahunAjaran')->orderByDesc('id')->get();
+        $aktif = TahunAjaran::aktif();
+        $rombels = $aktif?->semester === TahunAjaran::SEMESTER_GENAP
+            ? Rombel::with('tahunAjaran')->tahunAktif()->orderBy('tingkat')->orderBy('nama')->get()
+            : collect();
 
         $ringkasan = $rombels->mapWithKeys(fn (Rombel $rombel) => [
             $rombel->id => $sidang->untukRombel($rombel)['ringkasan'] + ['terkunci' => Finalisasi::terkunci($rombel)],
@@ -52,7 +55,8 @@ class KenaikanController extends Controller
     public function sidang(Rombel $rombel, KenaikanSidang $sidang): View|RedirectResponse
     {
         $aktif = TahunAjaran::aktif();
-        $bisaNaikKelas = $aktif && $aktif->semester === TahunAjaran::SEMESTER_GENAP;
+        $bisaNaikKelas = $aktif && $aktif->semester === TahunAjaran::SEMESTER_GENAP
+            && $aktif->nama === $rombel->tahunAjaran->nama;
 
         $identitas = $rombel->tahunAjaran->identitas();
         $parts = explode('/', $identitas->nama);

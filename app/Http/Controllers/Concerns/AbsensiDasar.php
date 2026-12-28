@@ -20,7 +20,8 @@ trait AbsensiDasar
 
     private function bolehIsi(User $user, Rombel $rombel): bool
     {
-        return $user->role === Peran::GURU_KELAS && (int) $rombel->wali_user_id === (int) $user->id;
+        return $user->role === Peran::GURU_KELAS && (int) $rombel->wali_user_id === (int) $user->id
+            && Rombel::tahunAktif()->whereKey($rombel->id)->exists();
     }
 
     private function bolehKunci(User $user, Rombel $rombel): bool

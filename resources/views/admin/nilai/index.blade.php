@@ -23,7 +23,7 @@
                         <x-input-label for="rombel_id" value="Rombel" />
                         <select id="rombel_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
                             @foreach ($rombels as $item)
-                                <option value="{{ $item->id }}" @selected($rombel && $rombel->id === $item->id)>{{ $item->nama }} &middot; {{ $item->tahunAjaran->nama }}</option>
+                                <option value="{{ $item->id }}" @selected($rombel && $rombel->id === $item->id)>{{ $item->nama }} &middot; {{ $item->tahunAjaran->label_efektif }}</option>
                             @endforeach
                         </select>
                     </div>

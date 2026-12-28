@@ -1,3 +1,6 @@
+@if ($anak?->rombel)
+    <p class="mb-3 text-[13px] text-on-surface-variant">Kelas {{ $anak->rombel->nama }} &middot; {{ $anak->rombel->tahunAjaran->label_efektif }}</p>
+@endif
 <div class="flex flex-wrap items-center gap-2">
     @foreach ($semua as $pilihan)
         <a href="{{ request()->fullUrlWithQuery(['anak_id' => $pilihan->id]) }}" class="px-4 py-2 rounded-full text-sm font-semibold {{ $anak && $anak->id === $pilihan->id ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant' }}">{{ $pilihan->nama }}</a>

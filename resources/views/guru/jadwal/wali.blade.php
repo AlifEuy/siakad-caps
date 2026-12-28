@@ -6,7 +6,7 @@
                 <form method="get" action="{{ route('guru.jadwal.index') }}">
                     <select name="rombel_id" onchange="this.form.submit()" class="border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
                         @foreach ($rombels as $row)
-                            <option value="{{ $row->id }}" @selected($rombel && $rombel->id === $row->id)>{{ $row->nama }} &middot; {{ $row->tahunAjaran->nama }}</option>
+                            <option value="{{ $row->id }}" @selected($rombel && $rombel->id === $row->id)>{{ $row->nama }} &middot; {{ $row->tahunAjaran->label_efektif }}</option>
                         @endforeach
                     </select>
                 </form>

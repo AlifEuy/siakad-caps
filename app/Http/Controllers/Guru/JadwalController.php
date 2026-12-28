@@ -20,7 +20,7 @@ class JadwalController extends Controller
 
         if ($user->role === Peran::GURU_MAPEL) {
             $mengajar = Jadwal::with(['mapel', 'rombel.tahunAjaran'])
-                ->where('pengajar_user_id', $user->id)
+                ->tahunAktif()->where('pengajar_user_id', $user->id)
                 ->where('jenis', 'mapel')
                 ->orderBy('jam_mulai')
                 ->get()
@@ -32,7 +32,7 @@ class JadwalController extends Controller
             ]);
         }
 
-        $rombels = Rombel::with('tahunAjaran')->where('wali_user_id', $user->id)->orderByDesc('id')->get();
+        $rombels = Rombel::with('tahunAjaran')->tahunAktif()->where('wali_user_id', $user->id)->orderByDesc('id')->get();
         $rombel = $rombels->firstWhere('id', (int) $request->input('rombel_id')) ?? $rombels->first();
 
         $entri = collect();

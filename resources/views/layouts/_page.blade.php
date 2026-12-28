@@ -15,5 +15,9 @@
                         @endif
                     @endforeach
                 </nav>
+                @php($periodeSekolah = \App\Models\TahunAjaran::aktif())
+                <p class="mb-4 text-[13px] text-on-surface-variant" data-periode-aktif>
+                    Periode aktif: {{ $periodeSekolah ? $periodeSekolah->nama.' · Semester '.ucfirst($periodeSekolah->semester) : 'Belum ditetapkan' }}
+                </p>
                 {{ $slot }}
             </main>

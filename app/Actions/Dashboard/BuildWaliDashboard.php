@@ -2,9 +2,9 @@
 
 namespace App\Actions\Dashboard;
 
+use App\Actions\Nilai\SimpanNilai;
 use App\Models\Absensi;
 use App\Models\Jadwal;
-use App\Models\Kktp;
 use App\Models\Mapel;
 use App\Models\Nilai;
 use App\Models\Pengumuman;
@@ -26,7 +26,7 @@ class BuildWaliDashboard
         $namaHari = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'][$hariIni->dayOfWeekIso - 1];
 
         $rombel = Rombel::with('tahunAjaran')
-            ->where('wali_user_id', $wali->id)
+            ->tahunAktif()->where('wali_user_id', $wali->id)
             ->orderByDesc('id')
             ->first();
 
@@ -52,18 +52,21 @@ class BuildWaliDashboard
             'namaHari' => $namaHari,
             'tahunAktif' => TahunAjaran::aktif(),
             'pengumuman' => Pengumuman::tayang()->untukPeran($wali->role)->terbaru()->limit(5)->get(),
-            'trenPresensi' => $rombel ? $this->trenPresensi($rombel->id) : ['label' => [], 'seri' => ['hadir' => [], 'izin' => [], 'sakit' => [], 'alpa' => []]],
+            'trenPresensi' => $rombel ? $this->trenPresensi($rombel) : ['label' => [], 'seri' => ['hadir' => [], 'izin' => [], 'sakit' => [], 'alpa' => []]],
             'keterisianMapel' => $rombel ? $this->keterisianMapel($rombel) : [],
             'kesiapanRapor' => $kesiapanRapor,
             'distribusiLevel' => $rombel ? $this->distribusiLevel($rombel) : [],
         ];
     }
 
-    private function trenPresensi(int $rombelId): array
+    private function trenPresensi(Rombel $rombel): array
     {
         $awal = Carbon::today()->subDays(29);
 
-        $baris = Absensi::where('rombel_id', $rombelId)
+        $periode = $rombel->tahunAjaran->efektif();
+
+        $baris = Absensi::where('rombel_id', $rombel->id)
+            ->whereBetween('tanggal', [$periode->tanggal_mulai, $periode->tanggal_selesai])
             ->whereDate('tanggal', '>=', $awal)
             ->selectRaw('tanggal, status, COUNT(*) as jumlah')
             ->groupBy('tanggal', 'status')
@@ -99,7 +102,7 @@ class BuildWaliDashboard
         $siswaCount = $siswaIds->count();
         $mapelIds = Jadwal::where('rombel_id', $rombel->id)->where('jenis', 'mapel')->distinct()->pluck('mapel_id')->filter()->values();
         $mapels = Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get();
-        $tpPerMapel = Tp::whereIn('mapel_id', $mapelIds)->get()->groupBy('mapel_id');
+        $tpPerMapel = Tp::whereIn('mapel_id', $mapelIds)->untukTingkat($rombel->tingkat)->get()->groupBy('mapel_id');
         $terisiPerTp = Nilai::whereIn('tp_id', $tpPerMapel->flatten()->pluck('id'))
             ->where('tahun_ajaran_id', $semesterId)
             ->whereIn('siswa_id', $siswaIds)
@@ -149,7 +152,7 @@ class BuildWaliDashboard
         $semesterId = $tahun->efektif()->id;
         $siswaIds = Siswa::where('rombel_id', $rombel->id)->aktif()->pluck('id');
         $mapelIds = Jadwal::where('rombel_id', $rombel->id)->where('jenis', 'mapel')->distinct()->pluck('mapel_id')->filter()->values();
-        $tpIds = Tp::whereIn('mapel_id', $mapelIds)->pluck('id');
+        $tpIds = Tp::whereIn('mapel_id', $mapelIds)->untukTingkat($rombel->tingkat)->pluck('id');
         $tps = Tp::with('kktp')->whereIn('id', $tpIds)->get()->keyBy('id');
 
         $nilai = Nilai::whereIn('tp_id', $tpIds)
@@ -165,7 +168,7 @@ class BuildWaliDashboard
             if (! $tp || ! $tp->kktp) {
                 continue;
             }
-            $level = \App\Actions\Nilai\SimpanNilai::levelUntuk($row->sumatif, $tp->kktp->ambang);
+            $level = SimpanNilai::levelUntuk($row->sumatif, $tp->kktp->ambang);
             $hitungan[$level]++;
         }
 

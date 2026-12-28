@@ -28,7 +28,7 @@
                     <select id="tahun_ajaran_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
                         <option value="">Semua tahun</option>
                         @foreach ($tahuns as $tahun)
-                            <option value="{{ $tahun->id }}" @selected((string) ($filter['tahun_ajaran_id'] ?? '') === (string) $tahun->id)>{{ $tahun->label }}</option>
+                            <option value="{{ $tahun->id }}" @selected((string) ($filter['tahun_ajaran_id'] ?? '') === (string) $tahun->id)>{{ $tahun->label_efektif }}</option>
                         @endforeach
                     </select>
                 </div>

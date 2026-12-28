@@ -26,7 +26,7 @@
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-error-container text-on-error-container">Kurang</span>
                             @endif
                         </div>
-                        <p class="mt-1 text-[12px] text-on-surface-variant">{{ $rombel->tahunAjaran->nama }} &middot; Semester {{ ucfirst($rombel->tahunAjaran->semester) }}</p>
+                        <p class="mt-1 text-[12px] text-on-surface-variant">{{ $rombel->tahunAjaran->label_efektif }}</p>
                         <div class="mt-3 h-2 rounded-full bg-surface-container overflow-hidden">
                             <div class="h-full bg-primary-container rounded-full" style="width: {{ $info['total'] > 0 ? round($info['siap'] / $info['total'] * 100) : 0 }}%;"></div>
                         </div>

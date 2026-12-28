@@ -11,19 +11,19 @@
             <div class="px-6 pb-6 space-y-4">
                 @if (! $anak)
                     @include('orangtua.portal.kosong', ['semua' => $semua, 'anak' => null, 'pesan' => 'Belum ada anak terdaftar.'])
-                @elseif (! $anak->rombel)
-                    @include('orangtua.portal.kosong', ['semua' => $semua, 'anak' => null, 'pesan' => 'Anak ini tidak bersekolah aktif. Lihat arsip di Buku Rapor.'])
+                @elseif (! $rombelAktif)
+                    @include('orangtua.portal.kosong', ['semua' => $semua, 'anak' => null, 'pesan' => 'Belum ada rombel anak pada tahun ajaran aktif. Arsip rapor tersedia di bawah.'])
                 @else
                     <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <p class="font-bold text-on-surface text-[15px]">{{ $anak->nama }}</p>
-                        <p class="mt-1 text-[13px] text-on-surface-variant">NIS {{ $anak->nis }} &middot; Kelas {{ $anak->rombel->nama }} &middot; {{ $anak->rombel->tahunAjaran->nama }} &middot; Wali: {{ $anak->rombel->wali->name ?? '—' }}@if ($anak->rombel->wali && ! $anak->rombel->wali->is_active) (Nonaktif)@endif</p>
+                        <p class="mt-1 text-[13px] text-on-surface-variant">NIS {{ $anak->nis }} &middot; Kelas {{ $anak->rombel->nama }} &middot; {{ $anak->rombel->tahunAjaran->label_efektif }} &middot; Wali: {{ $anak->rombel->wali->name ?? '—' }}@if ($anak->rombel->wali && ! $anak->rombel->wali->is_active) (Nonaktif)@endif</p>
                     </div>
 
                     {{-- Rapor terbaru (semester berjalan) --}}
                     <div class="ui-card rounded-xl bg-surface-container-lowest shadow p-5">
                         <div class="flex items-center justify-between gap-2">
                             <div>
-                                <p class="font-bold text-on-surface text-[15px]">Kelas {{ $anak->rombel->nama }} — {{ $anak->rombel->tahunAjaran->nama }}</p>
+                                <p class="font-bold text-on-surface text-[15px]">Kelas {{ $anak->rombel->nama }} — {{ $anak->rombel->tahunAjaran->label_efektif }}</p>
                                 <span class="mt-1 inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant">Terbaru</span>
                             </div>
                             @if ($raporTerkunci)
@@ -42,10 +42,10 @@
 
                         <div class="mt-3 flex flex-wrap gap-2">
                             @if ($raporTerkunci)
-                                <a href="{{ route('orang-tua.rapor.show', $anak) }}" class="px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold">Lihat Online</a>
-                                <a href="{{ route('orang-tua.rapor.unduh', $anak) }}?kertas=A4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-[13px] font-semibold">Unduh A4</a>
-                                <a href="{{ route('orang-tua.rapor.unduh', $anak) }}?kertas=F4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-[13px] font-semibold">F4</a>
-                                <a href="{{ route('orang-tua.rapor.unduh-p5', $anak) }}?kertas=A4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-[13px] font-semibold">Rapor P5</a>
+                                <a href="{{ route('orang-tua.rapor.show', ['siswa' => $anak->id, 'periode' => $periodeRapor]) }}" class="px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold">Lihat Online</a>
+                                <a href="{{ route('orang-tua.rapor.unduh', ['siswa' => $anak->id, 'periode' => $periodeRapor]) }}&kertas=A4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-[13px] font-semibold">Unduh A4</a>
+                                <a href="{{ route('orang-tua.rapor.unduh', ['siswa' => $anak->id, 'periode' => $periodeRapor]) }}&kertas=F4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-[13px] font-semibold">F4</a>
+                                <a href="{{ route('orang-tua.rapor.unduh-p5', ['siswa' => $anak->id, 'periode' => $periodeRapor]) }}&kertas=A4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-[13px] font-semibold">Rapor P5</a>
                             @else
                                 <p class="text-[13px] text-on-surface-variant">Rapor belum finalisasi. Hubungi wali kelas untuk info lebih lanjut.</p>
                             @endif

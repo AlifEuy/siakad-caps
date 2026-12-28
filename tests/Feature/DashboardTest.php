@@ -86,7 +86,8 @@ test('wali melihat rombelnya dan jadwal hari ini', function () {
     $response->assertOk()
         ->assertSee('4A')
         ->assertSee('MTK')
-        ->assertDontSee('4B');
+        ->assertDontSee('Kelas 4B')
+        ->assertViewHas('rombel', fn (Rombel $rombel) => $rombel->is($this->rombelA));
 });
 
 test('wali belum mengisi absensi hari ini terlihat', function () {

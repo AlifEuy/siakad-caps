@@ -11,7 +11,7 @@
                         <x-input-label for="projek_id" value="Projek" />
                         <select id="projek_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
                             @foreach ($projeks as $item)
-                                <option value="{{ $item->id }}" @selected($projek && $projek->id === $item->id)>{{ \App\Models\ProjekP5::labelTema($item->tema) }} — {{ \Illuminate\Support\Str::limit($item->judul, 40) }}</option>
+                                <option value="{{ $item->id }}" @selected($projek && $projek->id === $item->id)>{{ \App\Models\ProjekP5::labelTema($item->tema) }} — {{ \Illuminate\Support\Str::limit($item->judul, 40) }} &middot; {{ $item->tahunAjaran->label }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -19,7 +19,7 @@
                         <x-input-label for="rombel_id" value="Rombel" />
                         <select id="rombel_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
                             @foreach ($rombels as $item)
-                                <option value="{{ $item->id }}" @selected($rombel && $rombel->id === $item->id)>{{ $item->nama }} &middot; {{ $item->tahunAjaran->nama }}</option>
+                                <option value="{{ $item->id }}" @selected($rombel && $rombel->id === $item->id)>{{ $item->nama }} &middot; {{ $projek?->tahunAjaran->label ?? $item->tahunAjaran->label_efektif }}</option>
                             @endforeach
                         </select>
                     </div>

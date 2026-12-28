@@ -17,7 +17,7 @@
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-error-container text-on-error-container">Belum final</span>
                             @endif
                         </div>
-                        <p class="mt-1 text-[12px] text-on-surface-variant">{{ $rombel->tahunAjaran->nama }} &middot; Semester {{ ucfirst($rombel->tahunAjaran->semester) }}</p>
+                        <p class="mt-1 text-[12px] text-on-surface-variant">{{ $rombel->tahunAjaran->label_efektif }}</p>
                         <div class="mt-3 flex items-center gap-3 text-[12px] font-semibold">
                             <span class="px-2.5 py-1 rounded-full bg-green-100 text-green-800">Naik {{ $info['naik'] }}</span>
                             <span class="px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-800">Pertimbangan {{ $info['pertimbangan'] }}</span>
