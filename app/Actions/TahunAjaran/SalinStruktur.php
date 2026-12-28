@@ -44,9 +44,16 @@ class SalinStruktur
             $jadwal = 0;
 
             if ($petaRombel !== []) {
+                $sudahTerjadwal = Jadwal::where('tahun_ajaran_id', $tujuanId)
+                    ->whereIn('rombel_id', array_values($petaRombel))->pluck('rombel_id')->unique()->all();
                 $baris = Jadwal::where('tahun_ajaran_id', $sumberId)->whereIn('rombel_id', array_keys($petaRombel))->get();
 
                 foreach ($baris as $jadwalAsal) {
+                    // Jadwal tujuan yang sudah disusun tidak diisi ulang atau ditimpa.
+                    if (in_array($petaRombel[$jadwalAsal->rombel_id], $sudahTerjadwal, true)) {
+                        continue;
+                    }
+
                     Jadwal::create([
                         'tahun_ajaran_id' => $tujuanId,
                         'rombel_id' => $petaRombel[$jadwalAsal->rombel_id],

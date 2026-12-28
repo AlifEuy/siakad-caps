@@ -6,6 +6,9 @@
                 <div class="flex items-center gap-3">
                     <form method="get" action="{{ route('admin.jadwal.index') }}">
                         <select name="rombel_id" onchange="this.form.submit()" class="border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
+                            @if (! $rombel)
+                                <option value="" selected disabled>Belum ada rombel pada tahun aktif</option>
+                            @endif
                             @foreach ($rombels as $row)
                                 <option value="{{ $row->id }}" @selected($rombel && $rombel->id === $row->id)>{{ $row->nama }} &middot; {{ $row->tahunAjaran->label_efektif }}</option>
                             @endforeach
@@ -18,7 +21,7 @@
             </div>
 
             @if (! $rombel)
-                <p class="px-6 pb-6 text-sm text-on-surface-variant">Belum ada rombel.</p>
+                <p class="px-6 pb-6 text-sm text-on-surface-variant">Belum ada rombel pada tahun aktif.</p>
             @else
                 <div class="px-6 pb-6 grid xl:grid-cols-2 gap-4">
                     @foreach ($hariAktif as $hari)

@@ -178,7 +178,11 @@ class PortalController extends Controller
             ->orderBy('nama')
             ->get();
 
-        $diminta = $request->query('anak_id') ?? $request->session()->get('anak_id');
+        $diminta = $request->query('anak_id');
+        if ($diminta === null) {
+            $tersimpan = $semua->firstWhere('id', (int) $request->session()->get('anak_id'));
+            $diminta = $tersimpan && $this->dalamTahunAktif($tersimpan) ? $tersimpan->id : null;
+        }
         $aktif = $ampuan->anakAktif($request->user(), $diminta ? (int) $diminta : null);
 
         if ($aktif) {

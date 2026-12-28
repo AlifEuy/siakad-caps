@@ -6,6 +6,7 @@ use App\Models\NilaiP5;
 use App\Models\ProjekP5;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Models\TahunAjaran;
 use App\Models\User;
 
 class P5Grid
@@ -20,7 +21,9 @@ class P5Grid
             ->orderByDesc('id')
             ->get();
 
-        $projek = $projeks->firstWhere('id', $projekId) ?? $projeks->first();
+        $aktif = TahunAjaran::aktif();
+        $projek = $projeks->firstWhere('id', $projekId)
+            ?? ($aktif ? $projeks->firstWhere('tahun_ajaran_id', $aktif->id) : $projeks->first());
         $rombelIds = $pengampu && $projek ? $this->ampuan->rombelP5Ids($pengampu, $projek->id) : null;
 
         if ($rombelIds === null) {

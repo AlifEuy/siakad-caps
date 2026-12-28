@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class TahunAjaran extends Model
 {
@@ -81,8 +82,11 @@ class TahunAjaran extends Model
 
     public static function switchActiveTo(self $tahun): void
     {
-        static::where('aktif', true)->update(['aktif' => false]);
-        $tahun->update(['aktif' => true]);
+        DB::transaction(function () use ($tahun): void {
+            static::where('aktif', true)->whereKeyNot($tahun->id)->update(['aktif' => false]);
+            static::whereKey($tahun->id)->update(['aktif' => true]);
+            $tahun->refresh();
+        });
     }
 
     public function scopeGanjil(Builder $query): Builder

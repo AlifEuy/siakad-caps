@@ -20,7 +20,9 @@ class JadwalController extends Controller
     public function index(Request $request): View
     {
         $rombels = Rombel::with('tahunAjaran')->orderByDesc('id')->get();
-        $rombel = $rombels->firstWhere('id', (int) $request->input('rombel_id')) ?? $rombels->first();
+        $aktif = TahunAjaran::aktif();
+        $rombel = $rombels->firstWhere('id', (int) $request->input('rombel_id'))
+            ?? ($aktif ? $rombels->first(fn (Rombel $row) => $row->tahunAjaran->nama === $aktif->nama) : $rombels->first());
 
         $libur = Pengaturan::current()->hari_libur ?? 'minggu';
         $hariAktif = array_values(array_filter(Jadwal::HARI, fn ($hari) => $hari !== $libur && $hari !== 'minggu'));

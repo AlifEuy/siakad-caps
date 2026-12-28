@@ -8,14 +8,15 @@ use App\Models\Mapel;
 use App\Models\Nilai;
 use App\Models\Pengumuman;
 use App\Models\ProjekP5;
-use App\Models\Siswa;
 use App\Models\TahunAjaran;
-use App\Models\Tp;
 use App\Models\User;
+use App\Queries\KeterisianNilaiMapel;
 use Illuminate\Support\Carbon;
 
 class BuildMapelDashboard
 {
+    public function __construct(private KeterisianNilaiMapel $keterisianNilai) {}
+
     public function handle(User $guru): array
     {
         $hariIni = Carbon::today();
@@ -83,49 +84,7 @@ class BuildMapelDashboard
             return [];
         }
 
-        $semesterId = $aktif->id;
-        $siswaPerRombel = Siswa::whereIn('rombel_id', $rombelIds)->aktif()->get()->groupBy('rombel_id');
-        $mapels = Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get();
-        $tpPerMapel = Tp::whereIn('mapel_id', $mapelIds)->get()->groupBy('mapel_id');
-        $rombelPerMapel = Jadwal::whereIn('rombel_id', $rombelIds)
-            ->tahunAktif()->where('pengajar_user_id', $guru->id)
-            ->where('jenis', 'mapel')
-            ->whereIn('mapel_id', $mapelIds)
-            ->distinct()
-            ->get(['mapel_id', 'rombel_id'])
-            ->groupBy('mapel_id');
-        $terisiPerTp = Nilai::whereIn('tp_id', $tpPerMapel->flatten()->pluck('id'))
-            ->where('tahun_ajaran_id', $semesterId)
-            ->whereIn('siswa_id', $siswaPerRombel->flatten()->pluck('id'))
-            ->whereNotNull('sumatif')
-            ->selectRaw('tp_id, COUNT(*) as jumlah')
-            ->groupBy('tp_id')
-            ->pluck('jumlah', 'tp_id');
-
-        $hasil = [];
-
-        foreach ($mapels as $mapel) {
-            $tps = $tpPerMapel->get($mapel->id, collect());
-            $rombelMapel = $rombelPerMapel->get($mapel->id, collect())->pluck('rombel_id');
-            $total = 0;
-            $terisi = 0;
-
-            foreach ($rombelMapel as $rombelId) {
-                $jumlahSiswa = $siswaPerRombel->get($rombelId, collect())->count();
-                $total += $jumlahSiswa * $tps->count();
-
-                foreach ($tps as $tp) {
-                    $terisi += min((int) ($terisiPerTp->get($tp->id) ?? 0), $jumlahSiswa);
-                }
-            }
-
-            $hasil[] = [
-                'label' => $mapel->kode,
-                'persen' => $total > 0 ? (int) round($terisi / $total * 100) : 0,
-            ];
-        }
-
-        return $hasil;
+        return $this->keterisianNilai->hitung($rombelIds->all(), $aktif->id, $guru->id);
     }
 
     private function tugasTertunda(User $guru, $mapelIds, $rombelIds, $projekDibina, $ekskulDibina): array

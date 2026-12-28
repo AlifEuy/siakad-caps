@@ -10,6 +10,9 @@
                     <div>
                         <x-input-label for="projek_id" value="Projek" />
                         <select id="projek_id" class="mt-1 block w-full border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
+                            @if (! $projek)
+                                <option value="" selected disabled>Belum ada projek pada periode aktif</option>
+                            @endif
                             @foreach ($projeks as $item)
                                 <option value="{{ $item->id }}" @selected($projek && $projek->id === $item->id)>{{ \App\Models\ProjekP5::labelTema($item->tema) }} — {{ \Illuminate\Support\Str::limit($item->judul, 40) }} &middot; {{ $item->tahunAjaran->label }}</option>
                             @endforeach

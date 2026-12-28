@@ -343,3 +343,209 @@ test('naik semester mengaktifkan genap', function () {
 
     expect(TahunAjaran::aktif()->id)->toBe($genap->id);
 });
+
+test('eksekusi beberapa siswa dalam satu rombel memuat orang tua tanpa lazy loading', function () {
+    $ortu = User::factory()->create(['role' => 'orang_tua']);
+    $this->siswa->update(['ortu_user_id' => $ortu->id]);
+    $kedua = Siswa::create([
+        'nis' => 'MASSAL002', 'nama' => 'Siswa Kedua', 'jk' => 'P',
+        'tanggal_lahir' => '2018-01-01', 'rombel_id' => $this->rombel->id, 'ortu_user_id' => $ortu->id,
+    ]);
+    finalisasiSidang();
+    $payload = [
+        'ikut' => [$this->siswa->id => '1', $kedua->id => '1'],
+        'tujuan' => [$this->siswa->id => $this->tujuan->id, $kedua->id => $this->tujuan->id],
+        'keputusan' => [$this->siswa->id => 'naik', $kedua->id => 'naik'],
+        'catatan' => [$this->siswa->id => 'Hasil musyawarah.', $kedua->id => 'Hasil musyawarah.'],
+    ];
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', $payload)
+        ->assertRedirect()->assertSessionHasNoErrors();
+
+    foreach ([$this->siswa, $kedua] as $siswa) {
+        $this->assertDatabaseHas('siswa', ['id' => $siswa->id, 'rombel_id' => $this->tujuan->id, 'status' => 'aktif']);
+        $this->assertDatabaseHas('kenaikan', ['siswa_id' => $siswa->id, 'keputusan' => 'naik']);
+        $this->assertDatabaseHas('arsip_rapor', ['siswa_id' => $siswa->id]);
+    }
+    $this->assertDatabaseHas('users', ['id' => $ortu->id, 'is_active' => true]);
+});
+
+test('keputusan lulus ditolak sebelum kelas enam', function () {
+    nilaiSemua(80);
+    finalisasiSidang();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', paketEksekusi([
+        'keputusan' => [$this->siswa->id => 'lulus'],
+    ]))->assertRedirect()->assertSessionHasErrors('keputusan.'.$this->siswa->id);
+
+    $this->assertDatabaseHas('siswa', ['id' => $this->siswa->id, 'rombel_id' => $this->rombel->id, 'status' => 'aktif']);
+    $this->assertDatabaseCount('kenaikan', 0);
+});
+
+test('kelulusan tidak menyimpan rombel tujuan dari formulir lama', function () {
+    $this->rombel->update(['tingkat' => 6]);
+    finalisasiSidang();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', paketEksekusi([
+        'keputusan' => [$this->siswa->id => 'lulus'],
+    ]))->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('kenaikan', ['siswa_id' => $this->siswa->id, 'keputusan' => 'lulus', 'rombel_tujuan_id' => null]);
+    $this->assertDatabaseHas('siswa', ['id' => $this->siswa->id, 'status' => 'lulus', 'rombel_id' => null]);
+});
+
+test('tinggal kelas wajib memilih rombel pada tahun berikutnya', function () {
+    finalisasiSidang();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', paketEksekusi([
+        'keputusan' => [$this->siswa->id => 'tinggal'], 'tujuan' => [],
+    ]))->assertRedirect()->assertSessionHasErrors('tujuan.'.$this->siswa->id);
+
+    $this->assertDatabaseHas('siswa', ['id' => $this->siswa->id, 'rombel_id' => $this->rombel->id]);
+    $this->assertDatabaseCount('kenaikan', 0);
+});
+
+test('pilihan siswa dari luar rombel tidak dianggap berhasil diproses', function () {
+    finalisasiSidang();
+    $lain = Siswa::create(['nis' => 'LAIN001', 'nama' => 'Siswa Rombel Lain', 'jk' => 'L', 'tanggal_lahir' => '2017-01-01', 'rombel_id' => $this->tujuan->id]);
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', [
+        'ikut' => [$lain->id => '1'], 'keputusan' => [$lain->id => 'naik'], 'tujuan' => [$lain->id => $this->tujuan->id],
+    ])->assertRedirect()->assertSessionHasErrors('ikut');
+
+    $this->assertDatabaseCount('kenaikan', 0);
+    $this->assertDatabaseHas('siswa', ['id' => $lain->id, 'rombel_id' => $this->tujuan->id]);
+});
+
+test('hub kenaikan tidak menganggap tahun jauh sebagai tahun berikutnya', function () {
+    $this->tujuan->delete();
+    TahunAjaran::ganjil()->where('nama', '2027/2028')->delete();
+    TahunAjaran::create(['nama' => '2029/2030', 'semester' => 'ganjil', 'tanggal_mulai' => '2029-07-01', 'tanggal_selesai' => '2029-12-31']);
+
+    $this->actingAs($this->admin)->get('/admin/kenaikan')->assertOk()->assertViewHas('adaTahunBerikut', false);
+});
+
+test('rombel yang terhubung ke Genap tetap mencatat kenaikan pada identitas tahun ajaran', function () {
+    $identitasId = $this->rombel->tahun_ajaran_id;
+    $this->rombel->update(['tahun_ajaran_id' => TahunAjaran::aktif()->id]);
+    finalisasiSidang();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', paketEksekusi())
+        ->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('kenaikan', ['siswa_id' => $this->siswa->id, 'tahun_ajaran_id' => $identitasId, 'keputusan' => 'naik']);
+});
+
+test('eksekusi campuran naik dan tinggal memindahkan keduanya ke tahun berikutnya', function () {
+    $ortu = User::factory()->create(['role' => 'orang_tua']);
+    $this->siswa->update(['ortu_user_id' => $ortu->id]);
+    $kedua = Siswa::create(['nis' => 'CAMPUR002', 'nama' => 'Siswa Tinggal', 'jk' => 'P', 'tanggal_lahir' => '2018-01-01', 'rombel_id' => $this->rombel->id, 'ortu_user_id' => $ortu->id]);
+    $tinggal = Rombel::create(['tahun_ajaran_id' => $this->tujuan->tahun_ajaran_id, 'tingkat' => 4, 'nama' => '4B', 'wali_user_id' => $this->wali->id]);
+    finalisasiSidang();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', [
+        'ikut' => [$this->siswa->id => '1', $kedua->id => '1'],
+        'keputusan' => [$this->siswa->id => 'naik', $kedua->id => 'tinggal'],
+        'tujuan' => [$this->siswa->id => $this->tujuan->id, $kedua->id => $tinggal->id],
+        'catatan' => [$this->siswa->id => 'Hasil musyawarah.', $kedua->id => 'Perlu pendampingan.'],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('siswa', ['id' => $this->siswa->id, 'rombel_id' => $this->tujuan->id]);
+    $this->assertDatabaseHas('siswa', ['id' => $kedua->id, 'rombel_id' => $tinggal->id, 'status' => 'aktif']);
+    $this->assertDatabaseHas('kenaikan', ['siswa_id' => $kedua->id, 'rombel_tujuan_id' => $tinggal->id, 'keputusan' => 'tinggal']);
+    expect(ArsipRapor::where('siswa_id', $kedua->id)->firstOrFail()->data['keputusan'])->toBe('Tinggal di kelas 4B');
+    $this->assertDatabaseHas('users', ['id' => $ortu->id, 'is_active' => true]);
+});
+
+test('kelulusan massal menyinkronkan akun orang tua sesuai anak aktif yang tersisa', function (bool $sisaAktif) {
+    $this->rombel->update(['tingkat' => 6]);
+    $ortu = User::factory()->create(['role' => 'orang_tua']);
+    $this->siswa->update(['ortu_user_id' => $ortu->id]);
+    $kedua = Siswa::create(['nis' => 'LULUS002', 'nama' => 'Siswa Kedua', 'jk' => 'P', 'tanggal_lahir' => '2016-01-01', 'rombel_id' => $this->rombel->id, 'ortu_user_id' => $ortu->id]);
+    if ($sisaAktif) {
+        Siswa::create(['nis' => 'LULUS003', 'nama' => 'Siswa Belum Diproses', 'jk' => 'L', 'tanggal_lahir' => '2016-01-01', 'rombel_id' => $this->rombel->id, 'ortu_user_id' => $ortu->id]);
+    }
+    finalisasiSidang();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', [
+        'ikut' => [$this->siswa->id => '1', $kedua->id => '1'],
+        'keputusan' => [$this->siswa->id => 'lulus', $kedua->id => 'lulus'],
+        'catatan' => [$this->siswa->id => 'Lulus melalui musyawarah.', $kedua->id => 'Lulus melalui musyawarah.'],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    foreach ([$this->siswa, $kedua] as $siswa) {
+        $this->assertDatabaseHas('siswa', ['id' => $siswa->id, 'status' => 'lulus', 'rombel_id' => null]);
+        $this->assertDatabaseHas('kenaikan', ['siswa_id' => $siswa->id, 'keputusan' => 'lulus', 'rombel_tujuan_id' => null]);
+        expect(ArsipRapor::where('siswa_id', $siswa->id)->firstOrFail()->data['keputusan'])->toBe('Lulus');
+    }
+    $this->assertDatabaseHas('users', ['id' => $ortu->id, 'is_active' => $sisaAktif]);
+    $this->assertDatabaseHas('tahun_ajaran', ['nama' => '2026/2027', 'semester' => 'genap', 'aktif' => true]);
+})->with(['semua anak lulus' => false, 'masih ada anak aktif' => true]);
+
+test('kenaikan massal menerima siswa tanpa akun orang tua', function () {
+    $kedua = Siswa::create(['nis' => 'TANPAORTU002', 'nama' => 'Siswa Kedua', 'jk' => 'P', 'tanggal_lahir' => '2018-01-01', 'rombel_id' => $this->rombel->id]);
+    finalisasiSidang();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', [
+        'ikut' => [$this->siswa->id => '1', $kedua->id => '1'],
+        'keputusan' => [$this->siswa->id => 'naik', $kedua->id => 'naik'],
+        'tujuan' => [$this->siswa->id => $this->tujuan->id, $kedua->id => $this->tujuan->id],
+        'catatan' => [$this->siswa->id => 'Hasil musyawarah.', $kedua->id => 'Hasil musyawarah.'],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('siswa', ['id' => $kedua->id, 'rombel_id' => $this->tujuan->id, 'ortu_user_id' => null]);
+    $this->assertDatabaseCount('kenaikan', 2);
+});
+
+test('kegagalan siswa kedua membatalkan perpindahan arsip dan penonaktifan orang tua siswa pertama', function () {
+    $this->rombel->update(['tingkat' => 6]);
+    $ortu = User::factory()->create(['role' => 'orang_tua']);
+    $this->siswa->update(['ortu_user_id' => $ortu->id]);
+    $kedua = Siswa::create(['nis' => 'GAGAL002', 'nama' => 'Siswa Kedua', 'jk' => 'P', 'tanggal_lahir' => '2016-01-01', 'rombel_id' => $this->rombel->id]);
+    finalisasiSidang();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', [
+        'ikut' => [$this->siswa->id => '1', $kedua->id => '1'],
+        'keputusan' => [$this->siswa->id => 'lulus', $kedua->id => 'tinggal'],
+        'tujuan' => [$kedua->id => $this->tujuan->id],
+        'catatan' => [$this->siswa->id => 'Lulus melalui musyawarah.', $kedua->id => 'Tinggal melalui musyawarah.'],
+    ])->assertRedirect()->assertSessionHasErrors('tujuan.'.$kedua->id);
+
+    $this->assertDatabaseCount('kenaikan', 0);
+    $this->assertDatabaseCount('arsip_rapor', 0);
+    $this->assertDatabaseHas('users', ['id' => $ortu->id, 'is_active' => true]);
+    foreach ([$this->siswa, $kedua] as $siswa) {
+        $this->assertDatabaseHas('siswa', ['id' => $siswa->id, 'status' => 'aktif', 'rombel_id' => $this->rombel->id]);
+    }
+});
+
+test('pemrosesan sebagian siswa menolak kiriman ulang dan dapat dilanjutkan untuk sisanya', function () {
+    $kedua = Siswa::create(['nis' => 'BERTAHAP002', 'nama' => 'Siswa Kedua', 'jk' => 'P', 'tanggal_lahir' => '2018-01-01', 'rombel_id' => $this->rombel->id]);
+    finalisasiSidang();
+    $payload = paketEksekusi();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', $payload)->assertRedirect()->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('siswa', ['id' => $kedua->id, 'rombel_id' => $this->rombel->id]);
+    $this->assertDatabaseCount('kenaikan', 1);
+    $this->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', $payload)->assertRedirect()->assertSessionHasErrors('ikut');
+    $this->assertDatabaseCount('kenaikan', 1);
+    $this->flushSession();
+    $this->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', [
+        'ikut' => [$kedua->id => '1'], 'keputusan' => [$kedua->id => 'naik'],
+        'tujuan' => [$kedua->id => $this->tujuan->id], 'catatan' => [$kedua->id => 'Layak naik.'],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('siswa', ['id' => $kedua->id, 'rombel_id' => $this->tujuan->id]);
+    $this->assertDatabaseCount('kenaikan', 2);
+    $this->assertDatabaseCount('arsip_rapor', 2);
+});
+
+test('eksekusi kenaikan ditolak untuk pengguna selain admin', function (string $peran) {
+    finalisasiSidang();
+
+    $this->actingAs(User::factory()->create(['role' => $peran]))
+        ->post('/admin/kenaikan/'.$this->rombel->id.'/eksekusi', paketEksekusi())->assertForbidden();
+
+    $this->assertDatabaseCount('kenaikan', 0);
+    $this->assertDatabaseHas('siswa', ['id' => $this->siswa->id, 'rombel_id' => $this->rombel->id]);
+})->with(['guru_kelas', 'guru_mapel', 'orang_tua']);

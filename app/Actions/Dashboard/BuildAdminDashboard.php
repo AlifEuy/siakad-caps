@@ -4,37 +4,36 @@ namespace App\Actions\Dashboard;
 
 use App\Models\Absensi;
 use App\Models\FinalisasiRapor;
-use App\Models\Jadwal;
 use App\Models\Kenaikan;
 use App\Models\Mapel;
-use App\Models\Nilai;
 use App\Models\Pendaftar;
 use App\Models\Pengumuman;
 use App\Models\PpdbPeriode;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
-use App\Models\Tp;
 use App\Models\User;
 use App\Queries\KesiapanRapor;
+use App\Queries\KeterisianNilaiMapel;
 use App\Support\Peran;
 use Illuminate\Support\Carbon;
 
 class BuildAdminDashboard
 {
-    public function __construct(private KesiapanRapor $kesiapan) {}
+    public function __construct(private KesiapanRapor $kesiapan, private KeterisianNilaiMapel $keterisianNilai) {}
 
     public function handle(): array
     {
         $tahunAktif = TahunAjaran::aktif();
+        $siswaAktif = Siswa::aktif()->whereHas('rombel', fn ($query) => $query->tahunAktif());
 
         return [
-            'totalSiswa' => Siswa::where('status', 'aktif')->count(),
-            'siswaL' => Siswa::where('status', 'aktif')->where('jk', 'L')->count(),
-            'siswaP' => Siswa::where('status', 'aktif')->where('jk', 'P')->count(),
+            'totalSiswa' => (clone $siswaAktif)->count(),
+            'siswaL' => (clone $siswaAktif)->where('jk', 'L')->count(),
+            'siswaP' => (clone $siswaAktif)->where('jk', 'P')->count(),
             'guruKelas' => User::where('role', Peran::GURU_KELAS)->where('is_active', true)->count(),
             'guruMapel' => User::where('role', Peran::GURU_MAPEL)->where('is_active', true)->count(),
-            'totalRombel' => Rombel::count(),
+            'totalRombel' => Rombel::tahunAktif()->count(),
             'totalMapel' => Mapel::count(),
             'tahunAktif' => $tahunAktif,
             'semesterAktif' => $tahunAktif?->semester,
@@ -52,8 +51,11 @@ class BuildAdminDashboard
     private function trenPresensi(): array
     {
         $awal = Carbon::today()->subDays(29);
+        $periode = TahunAjaran::aktif();
 
         $baris = Absensi::whereDate('tanggal', '>=', $awal)
+            ->whereHas('rombel', fn ($query) => $query->tahunAktif())
+            ->when($periode, fn ($query) => $query->whereBetween('tanggal', [$periode->tanggal_mulai, $periode->tanggal_selesai]))
             ->selectRaw('tanggal, status, COUNT(*) as jumlah')
             ->groupBy('tanggal', 'status')
             ->get()
@@ -78,6 +80,7 @@ class BuildAdminDashboard
     private function komposisiTingkat(): array
     {
         return Siswa::where('status', 'aktif')
+            ->whereHas('rombel', fn ($query) => $query->tahunAktif())
             ->join('rombel', 'rombel.id', '=', 'siswa.rombel_id')
             ->selectRaw('rombel.tingkat, COUNT(*) as jumlah')
             ->groupBy('rombel.tingkat')
@@ -110,50 +113,9 @@ class BuildAdminDashboard
             return [];
         }
 
-        $identitasId = $tahun->identitas()->id;
-        $semesterId = $tahun->id;
-        $rombelIds = Rombel::where('tahun_ajaran_id', $identitasId)->pluck('id');
-        $siswaPerRombel = Siswa::whereIn('rombel_id', $rombelIds)->aktif()->get()->groupBy('rombel_id');
-        $mapelIds = Jadwal::whereIn('rombel_id', $rombelIds)->where('jenis', 'mapel')->distinct()->pluck('mapel_id')->filter()->values();
-        $mapels = Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get();
-        $tpPerMapel = Tp::whereIn('mapel_id', $mapelIds)->get()->groupBy('mapel_id');
-        $rombelPerMapel = Jadwal::whereIn('rombel_id', $rombelIds)
-            ->where('jenis', 'mapel')
-            ->whereIn('mapel_id', $mapelIds)
-            ->distinct()
-            ->get(['mapel_id', 'rombel_id'])
-            ->groupBy('mapel_id');
-        $terisiPerTp = Nilai::whereIn('tp_id', $tpPerMapel->flatten()->pluck('id'))
-            ->where('tahun_ajaran_id', $semesterId)
-            ->whereNotNull('sumatif')
-            ->selectRaw('tp_id, COUNT(*) as jumlah')
-            ->groupBy('tp_id')
-            ->pluck('jumlah', 'tp_id');
+        $rombelIds = Rombel::whereHas('tahunAjaran', fn ($query) => $query->where('nama', $tahun->nama))->pluck('id')->all();
 
-        $hasil = [];
-
-        foreach ($mapels as $mapel) {
-            $tps = $tpPerMapel->get($mapel->id, collect());
-            $rombelMapel = $rombelPerMapel->get($mapel->id, collect())->pluck('rombel_id');
-            $total = 0;
-            $terisi = 0;
-
-            foreach ($rombelMapel as $rombelId) {
-                $jumlahSiswa = $siswaPerRombel->get($rombelId, collect())->count();
-                $total += $jumlahSiswa * $tps->count();
-
-                foreach ($tps as $tp) {
-                    $terisi += min((int) ($terisiPerTp->get($tp->id) ?? 0), $jumlahSiswa);
-                }
-            }
-
-            $hasil[] = [
-                'label' => $mapel->kode,
-                'persen' => $total > 0 ? (int) round($terisi / $total * 100) : 0,
-            ];
-        }
-
-        return $hasil;
+        return $this->keterisianNilai->hitung($rombelIds, $tahun->id);
     }
 
     private function kesiapanRapor(?TahunAjaran $tahun): array
@@ -210,7 +172,10 @@ class BuildAdminDashboard
 
     private function mbgHariIni(): array
     {
+        $periode = TahunAjaran::aktif();
         $baris = Absensi::with('rombel')
+            ->whereHas('rombel', fn ($query) => $query->tahunAktif())
+            ->when($periode, fn ($query) => $query->whereBetween('tanggal', [$periode->tanggal_mulai, $periode->tanggal_selesai]))
             ->whereDate('tanggal', Carbon::today())
             ->where('status', Absensi::HADIR)
             ->selectRaw('rombel_id, COUNT(*) as jumlah')

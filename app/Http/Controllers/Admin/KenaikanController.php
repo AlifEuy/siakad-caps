@@ -21,7 +21,7 @@ class KenaikanController extends Controller
         $aktif = TahunAjaran::aktif();
 
         $adaTahunBerikut = $aktif
-            && TahunAjaran::ganjil()->where('nama', '>', $aktif->nama)->exists();
+            && TahunAjaran::ganjil()->where('nama', ($aktif->tahun_mulai + 1).'/'.($aktif->tahun_mulai + 2))->exists();
 
         $rombelBelumFinal = $aktif && $aktif->semester === TahunAjaran::SEMESTER_GANJIL
             ? $belumFinal->untukTahun($aktif)

@@ -22,7 +22,7 @@ class AbsensiController extends Controller
         $tanggal = $request->input('tanggal') ? Carbon::parse($request->input('tanggal')) : Carbon::today();
         $bolehPilih = ! $tanggal->gt(Carbon::today()) && ! $this->libur($tanggal);
 
-        $rombels = Rombel::with(['tahunAjaran', 'wali'])->orderBy('tingkat')->orderBy('nama')->get();
+        $rombels = Rombel::with(['tahunAjaran', 'wali'])->tahunAktif()->orderBy('tingkat')->orderBy('nama')->get();
 
         $hitungan = Absensi::whereDate('tanggal', $tanggal)
             ->selectRaw('rombel_id, status, COUNT(*) as jumlah')
@@ -47,6 +47,7 @@ class AbsensiController extends Controller
         return view('admin.absensi.index', [
             'tanggal' => $tanggal,
             'baris' => $baris,
+            'rombelsEkspor' => Rombel::with('tahunAjaran')->orderByDesc('tahun_ajaran_id')->orderBy('tingkat')->orderBy('nama')->get(),
             'bolehPilih' => $bolehPilih,
         ]);
     }

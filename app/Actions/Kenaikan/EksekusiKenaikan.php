@@ -39,11 +39,12 @@ class EksekusiKenaikan
             throw ValidationException::withMessages(['tahun' => "Buat tahun ajaran {$nextNama} Ganjil dulu sebelum eksekusi."]);
         }
 
-        if ($diproses->contains(fn ($baris) => $this->normalisasi($asal->tingkat, $keputusan[$baris['siswa']->id] ?? $baris['bawaan']) === Kenaikan::NAIK)) {
-            // tujuan opsional per siswa; validasi dilakukan per baris
+        $jumlahDipilih = collect($ikut)->filter(fn ($nilai) => $nilai == '1')->count();
+        if ($diproses->isEmpty() || $diproses->count() !== $jumlahDipilih) {
+            throw ValidationException::withMessages(['ikut' => 'Pilihan siswa sudah tidak sesuai dengan rombel ini. Muat ulang sidang dan pilih siswa yang masih aktif.']);
         }
 
-        DB::transaction(function () use ($asal, $tujuanTahun, $diproses, $keputusan, $catatan, $admin, $tujuan, $aktif) {
+        DB::transaction(function () use ($asal, $identitas, $tujuanTahun, $diproses, $keputusan, $catatan, $admin, $tujuan, $aktif) {
             $finalisasi = FinalisasiRapor::where('rombel_id', $asal->id)->where('tahun_ajaran_id', $aktif->id)->first();
             if ($finalisasi) {
                 $this->arsip->handle($finalisasi);
@@ -57,11 +58,16 @@ class EksekusiKenaikan
                     throw ValidationException::withMessages(["keputusan.{$siswa->id}" => 'Keputusan tidak valid.']);
                 }
 
+                if ($kep === Kenaikan::LULUS && $asal->tingkat < 6) {
+                    throw ValidationException::withMessages(["keputusan.{$siswa->id}" => 'Kelulusan hanya untuk siswa kelas 6.']);
+                }
+
                 if ($baris['rekomendasi'] === Kenaikan::MERAH && $teks === '') {
                     throw ValidationException::withMessages(["catatan.{$siswa->id}" => 'Kasus merah wajib dilengkapi catatan musyawarah.']);
                 }
 
-                $targetId = isset($tujuan[$siswa->id]) && $tujuan[$siswa->id] !== '' ? (int) $tujuan[$siswa->id] : null;
+                $targetId = $kep !== Kenaikan::LULUS && isset($tujuan[$siswa->id]) && $tujuan[$siswa->id] !== ''
+                    ? (int) $tujuan[$siswa->id] : null;
 
                 if ($kep === Kenaikan::NAIK) {
                     if ($targetId === null) {
@@ -74,17 +80,19 @@ class EksekusiKenaikan
                         throw ValidationException::withMessages(["tujuan.{$siswa->id}" => 'Rombel tujuan harus satu tingkat di atas pada tahun ajaran berikutnya.']);
                     }
                 } elseif ($kep === Kenaikan::TINGGAL) {
-                    if ($targetId !== null) {
-                        $target = Rombel::find($targetId);
+                    if ($targetId === null) {
+                        throw ValidationException::withMessages(["tujuan.{$siswa->id}" => 'Pilih rombel tujuan untuk siswa yang tinggal kelas pada tahun ajaran berikutnya.']);
+                    }
 
-                        if (! $target || $target->tingkat !== $asal->tingkat || $target->tahun_ajaran_id !== $tujuanTahun->id) {
-                            throw ValidationException::withMessages(["tujuan.{$siswa->id}" => 'Rombel tujuan (tinggal) harus same-grade pada tahun ajaran berikutnya.']);
-                        }
+                    $target = Rombel::find($targetId);
+
+                    if (! $target || $target->tingkat !== $asal->tingkat || $target->tahun_ajaran_id !== $tujuanTahun->id) {
+                        throw ValidationException::withMessages(["tujuan.{$siswa->id}" => 'Rombel tujuan (tinggal) harus setingkat pada tahun ajaran berikutnya.']);
                     }
                 }
 
                 Kenaikan::updateOrCreate(
-                    ['siswa_id' => $siswa->id, 'tahun_ajaran_id' => $asal->tahun_ajaran_id],
+                    ['siswa_id' => $siswa->id, 'tahun_ajaran_id' => $identitas->id],
                     [
                         'rombel_asal_id' => $asal->id,
                         'rombel_tujuan_id' => $targetId,
@@ -100,7 +108,7 @@ class EksekusiKenaikan
                     $laporan = $arsip->data;
                     $laporan['keputusan'] = match ($kep) {
                         Kenaikan::NAIK => 'Naik ke kelas '.$target->nama,
-                        Kenaikan::TINGGAL => 'Tinggal di kelas '.($targetId ? Rombel::findOrFail($targetId)->nama : $asal->nama),
+                        Kenaikan::TINGGAL => 'Tinggal di kelas '.$target->nama,
                         Kenaikan::LULUS => 'Lulus',
                     };
                     $arsip->update(['data' => $laporan]);
@@ -108,11 +116,11 @@ class EksekusiKenaikan
 
                 match ($kep) {
                     Kenaikan::NAIK => $siswa->update(['rombel_id' => $targetId, 'status' => 'aktif']),
-                    Kenaikan::TINGGAL => $siswa->update(['rombel_id' => $targetId ?? $siswa->rombel_id, 'status' => 'aktif']),
+                    Kenaikan::TINGGAL => $siswa->update(['rombel_id' => $targetId, 'status' => 'aktif']),
                     Kenaikan::LULUS => $siswa->update(['rombel_id' => null, 'status' => 'lulus']),
                 };
 
-                $siswa->refresh()->orangTua?->sinkronkanStatusOrtu();
+                $siswa->refresh()->loadMissing('orangTua')->orangTua?->sinkronkanStatusOrtu();
             }
 
         });

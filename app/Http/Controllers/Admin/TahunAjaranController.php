@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SalinStrukturRequest;
 use App\Http\Requests\Admin\TahunAjaranRequest;
 use App\Http\Requests\Admin\UpdateTahunAjaranRequest;
+use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -92,6 +93,17 @@ class TahunAjaranController extends Controller
 
     public function aktifkan(TahunAjaran $tahun): RedirectResponse
     {
+        $aktif = TahunAjaran::aktif();
+        if ($aktif && $tahun->tahun_mulai > $aktif->tahun_mulai) {
+            $belumDiproses = Siswa::aktif()
+                ->whereHas('rombel.tahunAjaran', fn ($query) => $query->where('nama', $aktif->nama))
+                ->count();
+
+            if ($belumDiproses > 0) {
+                return back()->withErrors(['tahun' => "Masih ada {$belumDiproses} siswa aktif pada tahun ajaran {$aktif->nama}. Selesaikan kenaikan/kelulusan atau perbarui status siswa sebelum mengaktifkan tahun ajaran baru."]);
+            }
+        }
+
         DB::transaction(function () use ($tahun) {
             TahunAjaran::switchActiveTo($tahun);
         });
