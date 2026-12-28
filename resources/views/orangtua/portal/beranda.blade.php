@@ -1,8 +1,11 @@
 <x-app-layout>
-    <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="px-6 pt-6 mb-6">
-                <h2 class="text-[20px] font-bold text-on-surface">Halo, {{ Auth::user()->name }}</h2>
+    <div class="w-full space-y-6">
+        <x-page-hero :title="'Halo, '.Auth::user()->name" description="Setiap langkah belajar berarti. Ikuti kehadiran, capaian, dan kabar terbaru anak Anda." eyebrow="Ruang Orang Tua" icon="family_restroom">
+            <a href="{{ route('orang-tua.buku-rapor.index', ['anak_id' => $anak?->id]) }}" class="ui-hero-action"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>Buku Rapor</a>
+        </x-page-hero>
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading px-6 pt-6 mb-6">
+                <h2 class="text-[20px] font-bold text-on-surface">Perkembangan Anak</h2>
                 <div class="mt-3">
                     @include('orangtua.portal._nav')
                 </div>
@@ -12,42 +15,42 @@
                 @if (! $anak || ! $anak->rombel)
                     @include('orangtua.portal.kosong', ['semua' => $semua, 'anak' => null, 'pesan' => 'Anak ini tidak bersekolah aktif. Lihat arsip di Buku Rapor.'])
                 @else
-                    <div class="rounded-xl bg-surface-container-low p-4">
+                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <p class="font-bold text-on-surface text-[15px]">{{ $anak->nama }}</p>
                         <p class="mt-1 text-[13px] text-on-surface-variant">NIS {{ $anak->nis }} &middot; Kelas {{ $anak->rombel->nama }} &middot; Wali: {{ $anak->rombel->wali->name ?? '—' }}@if ($anak->rombel->wali && ! $anak->rombel->wali->is_active) (Nonaktif)@endif</p>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div class="rounded-xl bg-surface-container-low p-4">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                             <p class="text-[11px] uppercase tracking-wider text-outline font-semibold">Presensi Hari Ini</p>
                             <p class="mt-2 text-[15px] font-semibold text-on-surface">{{ $hadirHariIni ? ucfirst($hadirHariIni) : 'Belum ada catatan' }}</p>
                         </div>
-                        <div class="rounded-xl bg-surface-container-low p-4">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                             <p class="text-[11px] uppercase tracking-wider text-outline font-semibold">Sakit</p>
-                            <p class="mt-2 text-[20px] font-bold text-on-surface">{{ $laporan['presensi']['sakit'] }}</p>
+                            <p data-ui-number class="mt-2 text-[20px] font-bold text-on-surface">{{ $laporan['presensi']['sakit'] }}</p>
                         </div>
-                        <div class="rounded-xl bg-surface-container-low p-4">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                             <p class="text-[11px] uppercase tracking-wider text-outline font-semibold">Izin</p>
-                            <p class="mt-2 text-[20px] font-bold text-on-surface">{{ $laporan['presensi']['izin'] }}</p>
+                            <p data-ui-number class="mt-2 text-[20px] font-bold text-on-surface">{{ $laporan['presensi']['izin'] }}</p>
                         </div>
-                        <div class="rounded-xl bg-surface-container-low p-4">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                             <p class="text-[11px] uppercase tracking-wider text-outline font-semibold">Alpa</p>
-                            <p class="mt-2 text-[20px] font-bold text-error">{{ $laporan['presensi']['alpa'] }}</p>
+                            <p data-ui-number class="mt-2 text-[20px] font-bold text-error">{{ $laporan['presensi']['alpa'] }}</p>
                         </div>
                     </div>
 
-                    <div class="grid sm:grid-cols-2 gap-4">
-                        <div class="rounded-xl bg-surface-container-lowest p-4 shadow">
+                    <div class="grid xl:grid-cols-2 gap-4">
+                        <div class="ui-card rounded-xl bg-surface-container-lowest p-4 shadow">
                             <h2 class="text-[15px] font-bold text-on-surface">Tren Kehadiran 30 Hari</h2>
                             <div id="grafik-tren" data-label='@json($trenPresensi['label'])' data-seri='@json($trenPresensi['seri'])'></div>
                         </div>
-                        <div class="rounded-xl bg-surface-container-lowest p-4 shadow">
+                        <div class="ui-card rounded-xl bg-surface-container-lowest p-4 shadow">
                             <h2 class="text-[15px] font-bold text-on-surface">Rekap Semester</h2>
                             <div class="w-full min-w-0" id="grafik-rekap" data-data='@json($rekapSemester)'></div>
                         </div>
                     </div>
 
-                    <div class="rounded-xl bg-surface-container-lowest p-4 shadow">
+                    <div class="ui-card rounded-xl bg-surface-container-lowest p-4 shadow">
                         <div class="flex items-center justify-between">
                             <h2 class="text-[15px] font-bold text-on-surface">Nilai Terbaru per Mapel</h2>
                             <a href="{{ route('orang-tua.nilai.index', ['anak_id' => $anak->id]) }}" class="text-primary text-[13px] font-semibold hover:underline">Semua ›</a>
@@ -68,14 +71,14 @@
                     </div>
 
                     @if (! empty($laporan['catatan']))
-                        <div class="rounded-xl bg-surface-container-low p-4">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                             <p class="font-bold text-on-surface text-[14px]">Catatan Wali Kelas</p>
                             <p class="mt-2 text-[13px] text-on-surface">{{ $laporan['catatan'] }}</p>
                         </div>
                     @endif
 
                     @if ($ppdb->isNotEmpty())
-                        <div class="rounded-xl bg-surface-container-low p-4">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                             <p class="font-bold text-on-surface text-[14px]">Status PPDB</p>
                             <div class="mt-2 space-y-1.5 text-[13px]">
                                 @foreach ($ppdb as $daftar)
@@ -85,7 +88,7 @@
                         </div>
                     @endif
 
-                    <div class="rounded-xl bg-surface-container-low p-4">
+                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <div class="flex items-center justify-between">
                             <p class="font-bold text-on-surface text-[14px]">Pengumuman</p>
                             <a href="{{ route('orang-tua.pengumuman.index') }}" class="text-primary text-[13px] font-semibold hover:underline">Semua ›</a>
@@ -99,7 +102,7 @@
                         </div>
                     </div>
 
-                    <div class="rounded-xl bg-surface-container-low p-4">
+                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <div class="flex items-center justify-between">
                             <p class="font-bold text-on-surface text-[14px]">Buku Rapor</p>
                             <a href="{{ route('orang-tua.buku-rapor.index', ['anak_id' => $anak->id]) }}" class="text-primary text-[13px] font-semibold hover:underline">Semua ›</a>
@@ -123,7 +126,7 @@
     @if ($anak && $anak->rombel)
         @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+            window.siakadPage(function () {
                 if (typeof window.ApexCharts === 'undefined') return;
                 var ponsel = window.matchMedia('(max-width: 639px)').matches;
 
@@ -150,7 +153,7 @@
                             { name: 'Sakit', data: tren.data.seri.sakit },
                             { name: 'Alpa', data: tren.data.seri.alpa },
                         ],
-                        xaxis: { categories: tren.data.label, tickAmount: ponsel ? 6 : 10, labels: { rotate: ponsel ? -45 : 0 } },
+                        xaxis: { categories: tren.data.label, tickAmount: tren.el.clientWidth < 480 ? 4 : 8, labels: { rotate: -45 } },
                         legend: { position: 'bottom' },
                         dataLabels: { enabled: false },
                         stroke: { curve: 'smooth', width: 2 },

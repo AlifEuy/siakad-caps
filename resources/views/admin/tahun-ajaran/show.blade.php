@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="w-full max-w-3xl space-y-4">
-        <div class="bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
+        <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <p class="text-[20px] font-bold text-on-surface">{{ $tahun->nama }} &middot; {{ ucfirst($tahun->semester) }}</p>
@@ -16,11 +16,11 @@
             </div>
 
             <div class="mt-4 grid grid-cols-2 gap-3 text-center">
-                <div class="rounded-xl bg-surface-container-low p-4">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                     <p class="text-[11px] text-on-surface-variant">Rombel</p>
                     <p class="text-[20px] font-bold text-on-surface">{{ $tahun->rombel_count }}</p>
                 </div>
-                <div class="rounded-xl bg-surface-container-low p-4">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                     <p class="text-[11px] text-on-surface-variant">Periode PPDB</p>
                     <p class="text-[20px] font-bold text-on-surface">{{ $tahun->ppdb_periode_count }}</p>
                 </div>

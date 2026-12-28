@@ -1,13 +1,13 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Kenaikan</h2>
             </div>
 
             <div class="px-6 pb-6 grid sm:grid-cols-2 gap-4">
                 @php($siapNaikKelas = ($aktif && $aktif->semester === 'genap' && ($finalBelum ?? 0) === 0 && ($adaTahunBerikut ?? false)))
-                <div class="rounded-xl bg-surface-container-low p-5">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-5">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary text-[24px]">trending_up</span>
                         <p class="font-bold text-on-surface text-[16px]">Naik Kelas</p>
@@ -34,7 +34,7 @@
                     </form>
                 </div>
 
-                <div class="rounded-xl bg-surface-container-low p-5">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-5">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-primary text-[24px]">calendar_month</span>
                         <p class="font-bold text-on-surface text-[16px]">Naik Semester</p>

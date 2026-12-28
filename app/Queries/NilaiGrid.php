@@ -37,7 +37,7 @@ class NilaiGrid
         $mapel = $mapels->firstWhere('id', $mapelId) ?? $mapels->first();
         $rombel = $rombels->firstWhere('id', $rombelId) ?? $rombels->first();
 
-        $tps = $mapel ? Tp::with('kktp')->where('mapel_id', $mapel->id)->orderBy('fase')->orderBy('urutan')->get() : collect();
+        $tps = $mapel && $rombel ? Tp::with('kktp')->where('mapel_id', $mapel->id)->untukTingkat($rombel->tingkat)->orderBy('urutan')->get() : collect();
         $tp = $tps->firstWhere('id', $tpId) ?? $tps->first();
 
         $baris = collect();

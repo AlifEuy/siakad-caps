@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <div>
                     <h2 class="text-[20px] font-bold text-on-surface">Rapor Kelas {{ $rombel->nama }}</h2>
                     <p class="text-[13px] text-on-surface-variant">{{ $rombel->tahunAjaran->nama }} &middot; Semester {{ ucfirst($rombel->tahunAjaran->semester) }} &middot; {{ $siap['siap'] }}/{{ $siap['total'] }} siap</p>
@@ -28,6 +28,7 @@
             </div>
 
             <div class="px-6 pb-6 space-y-4">
+                @include('rapor._arsip', ['dokumenArsip' => $dokumenArsip])
                 @if (session('kekurangan'))
                     <div class="rounded-xl bg-error-container p-4">
                         <p class="font-bold text-on-error-container text-[14px]">Finalisasi diblokir — lengkapi dulu:</p>
@@ -40,7 +41,7 @@
                 @endif
 
                 @if ($siap['umum'] !== [])
-                    <div class="rounded-xl bg-surface-container-low p-4">
+                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <p class="font-bold text-on-surface text-[14px]">Catatan rombel</p>
                         <ul class="mt-2 space-y-1 text-[13px] text-on-surface-variant list-disc pl-5">
                             @foreach ($siap['umum'] as $item)

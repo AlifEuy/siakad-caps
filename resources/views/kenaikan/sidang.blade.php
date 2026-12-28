@@ -10,8 +10,8 @@
 @endphp
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <div>
                     <h2 class="text-[20px] font-bold text-on-surface">Sidang Kenaikan — Kelas {{ $rombel->nama }}</h2>
                     <p class="text-[13px] text-on-surface-variant">{{ $rombel->tahunAjaran->nama }} &middot; Semester {{ ucfirst($rombel->tahunAjaran->semester) }}</p>
@@ -24,7 +24,7 @@
             </div>
 
             <div class="px-6 pb-6 space-y-4">
-                <div class="rounded-xl bg-surface-container-low p-4 text-[13px] text-on-surface-variant">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4 text-[13px] text-on-surface-variant">
                     <p class="font-bold text-on-surface text-[14px]">Kriteria rekomendasi</p>
                     <ul class="mt-1.5 space-y-1 list-disc pl-5">
                         <li><strong>Naik</strong> (hijau): 0 TP tak tuntas.</li>
@@ -188,7 +188,7 @@
     @if ($bisaEksekusi)
         @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+            window.siakadPage(function () {
                 var table = document.getElementById('tabel-sidang');
                 if (!table) return;
 

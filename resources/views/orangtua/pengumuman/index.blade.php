@@ -1,13 +1,13 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Pengumuman</h2>
             </div>
 
             <div class="px-6 pb-6 space-y-3">
                 @forelse ($pengumuman as $row)
-                    <a href="{{ route('orang-tua.pengumuman.show', $row) }}" class="block rounded-xl bg-surface-container-low p-4 hover:bg-surface-container transition-colors">
+                    <a href="{{ route('orang-tua.pengumuman.show', $row) }}" class="ui-soft-card block rounded-xl bg-surface-container-low p-4 hover:bg-surface-container transition-colors">
                         <div class="flex items-center gap-2">
                             @if ($row->pin)
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant">Disematkan</span>

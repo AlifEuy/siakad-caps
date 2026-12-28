@@ -1,26 +1,3 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        <title>{{ config('app.name', 'SIAKAD SD') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="bg-background font-body-md text-body-md text-on-surface antialiased">
-        <script>
-            try {
-                if (localStorage.getItem('sidebar-lipat') === 'ya') document.body.classList.add('nav-lipat');
-            } catch (e) {}
-        </script>
         @php
             $petaHalaman = [
                 'dashboard' => ['Beranda', 'dashboard'],
@@ -170,13 +147,44 @@
             }
         @endphp
 
-        <aside id="sidebar" class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 hidden lg:flex flex-col justify-between transition-all duration-200">
-            <div class="flex items-center gap-space-md px-margin py-space-lg shrink-0">
-                <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
+@if (request()->isMethod('GET') && request()->header('X-Siakad-Navigation') === '1')
+    @include('layouts._page')
+    <template data-ui-navigation>@include('layouts._nav')</template>
+    @include('layouts._toasts')
+    <div data-ui-page-scripts hidden>@stack('scripts')</div>
+@else
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+
+        <title>{{ config('app.name', 'SIAKAD SD') }}</title>
+
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|plus-jakarta-sans:600,700,800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+        <!-- Scripts -->
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <x-ui-motion-head />
+    </head>
+    <body class="siakad-ui bg-background font-body-md text-body-md text-on-surface antialiased">
+        <a class="ui-skip-link" href="#isi-halaman">Lewati ke konten utama</a>
+        <script>
+            try {
+                if (localStorage.getItem('sidebar-lipat') === 'ya') document.body.classList.add('nav-lipat');
+            } catch (e) {}
+        </script>
+        <aside id="sidebar" aria-label="Navigasi utama" class="ui-sidebar fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 hidden lg:flex flex-col justify-between transition-all duration-200">
+            <div class="ui-sidebar-brand flex items-center gap-space-md px-margin py-space-lg shrink-0">
+                <div class="ui-brand-icon w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
                     <span class="material-symbols-outlined text-[24px]">school</span>
                 </div>
                 <div class="flex-col min-w-0 nav-teks flex">
-                    <span class="text-label-md font-bold tracking-tight text-on-surface truncate">SIAKAD SD</span>
+                    <span class="ui-brand-title text-label-md font-bold tracking-tight text-on-surface truncate">SIAKAD SD</span>
                     <span class="text-[11px] text-on-surface-variant uppercase tracking-wider">{{ \App\Support\Peran::label(Auth::user()->role) }}</span>
                 </div>
                 <button type="button" id="tombol-lipat" class="ml-auto hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors shrink-0" title="Lipatkan sidebar" aria-label="Lipatkan sidebar">
@@ -206,13 +214,13 @@
         </aside>
 
         <div id="drawer-latar" class="fixed inset-0 z-[80] hidden bg-on-surface/40 backdrop-blur-sm lg:hidden"></div>
-        <aside id="drawer" class="fixed left-0 top-0 h-full w-72 max-w-[85vw] bg-surface-container-low z-[90] flex lg:hidden flex-col justify-between -translate-x-full transition-transform duration-200" aria-hidden="true">
-            <div class="flex items-center gap-space-md px-margin py-space-lg shrink-0">
-                <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
+        <aside id="drawer" inert data-ui-focus-trap role="dialog" aria-modal="true" aria-label="Navigasi utama" class="ui-drawer fixed left-0 top-0 h-full w-72 max-w-[85vw] bg-surface-container-low z-[90] flex lg:hidden flex-col justify-between -translate-x-full transition-transform duration-200" aria-hidden="true">
+            <div class="ui-sidebar-brand flex items-center gap-space-md px-margin py-space-lg shrink-0">
+                <div class="ui-brand-icon w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
                     <span class="material-symbols-outlined text-[24px]">school</span>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-label-md font-bold tracking-tight text-on-surface truncate">SIAKAD SD</span>
+                    <span class="ui-brand-title text-label-md font-bold tracking-tight text-on-surface truncate">SIAKAD SD</span>
                     <span class="text-[11px] text-on-surface-variant uppercase tracking-wider">{{ \App\Support\Peran::label(Auth::user()->role) }}</span>
                 </div>
                 <button type="button" id="tombol-tutup-drawer" class="ml-auto inline-flex items-center justify-center w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" aria-label="Tutup menu">
@@ -242,21 +250,30 @@
         </aside>
 
         <div id="konten-utama" class="lg:pl-72 min-h-screen flex flex-col transition-all duration-200">
-            <header class="sticky top-0 z-40 bg-surface/80 backdrop-blur border-b border-surface-variant/50">
-                <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <button type="button" id="tombol-drawer" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" aria-label="Buka menu">
+            <header class="ui-toolbar sticky top-0 z-40 bg-surface/80 backdrop-blur border-b border-surface-variant/50">
+                <div class="ui-toolbar-inner flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
+                    <div class="ui-toolbar-context flex items-center gap-2 min-w-0">
+                        <button type="button" id="tombol-drawer" aria-controls="drawer" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" aria-label="Buka menu">
                             <span class="material-symbols-outlined text-[22px]">menu</span>
                         </button>
-                        <span class="text-label-md font-bold text-on-surface truncate">{{ $judulHalaman }}</span>
+                        <span class="ui-toolbar-emblem" aria-hidden="true"><span class="material-symbols-outlined">dashboard_customize</span></span>
+                        <div class="ui-toolbar-heading min-w-0"><span class="ui-toolbar-eyebrow">Ruang {{ \App\Support\Peran::label(Auth::user()->role) }}</span><span class="ui-toolbar-title text-label-md font-bold text-on-surface truncate">{{ $judulHalaman }}</span></div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant text-[12px]">
-                            <span class="material-symbols-outlined text-[16px]">calendar_month</span>
-                            {{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM YYYY') }}
-                        </span>
+                    <div class="ui-toolbar-controls flex items-center gap-2">
+                        <button id="tombol-cari-menu" type="button" class="ui-search-trigger" aria-haspopup="dialog" aria-controls="pencarian-menu" aria-label="Cari halaman" aria-keyshortcuts="Control+K Meta+K">
+                            <span class="ui-search-lens material-symbols-outlined" aria-hidden="true">search</span><span class="ui-search-caption">Cari halaman…</span><span class="ui-shortcut" aria-hidden="true"><kbd>Ctrl</kbd><span>+</span><kbd>K</kbd></span>
+                        </button>
+                        @php($waktuNavbar = \Carbon\Carbon::now()->locale('id'))
+                        <time class="ui-school-clock" data-ui-clock data-time-zone="{{ config('app.timezone') }}" datetime="{{ $waktuNavbar->toIso8601String() }}" aria-label="Waktu sekolah, {{ $waktuNavbar->isoFormat('dddd, D MMMM YYYY') }}, {{ $waktuNavbar->format('H:i:s T') }}">
+                            <span class="ui-clock-calendar material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                            <span class="ui-clock-body">
+                                <span class="ui-clock-date" data-ui-clock-date>{{ $waktuNavbar->isoFormat('dddd, D MMM YYYY') }}</span>
+                                <span class="ui-clock-date-short" data-ui-clock-date-short>{{ $waktuNavbar->isoFormat('D MMM YYYY') }}</span>
+                                <span class="ui-clock-face"><span class="ui-clock-led" aria-hidden="true"></span><span class="ui-clock-digits" data-ui-clock-time>{{ $waktuNavbar->format('H:i:s') }}</span><span class="ui-clock-zone" data-ui-clock-zone>{{ $waktuNavbar->format('T') }}</span></span>
+                            </span>
+                        </time>
                         <div class="relative" x-data="{ buka: false }" @keydown.escape.window="buka = false">
-                            <button type="button" id="tombol-akun" @click="buka = ! buka" class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold text-xs" aria-label="Menu akun" :aria-expanded="buka">
+                            <button type="button" id="tombol-akun" aria-controls="menu-akun" @click="buka = ! buka" class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold text-xs" aria-label="Menu akun" :aria-expanded="buka">
                                 {{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}
                             </button>
                             <div id="menu-akun" x-show="buka" @click.outside="buka = false" x-transition class="absolute right-0 mt-2 w-56 rounded-xl bg-surface-container-lowest shadow-xl border border-surface-variant/60 overflow-hidden z-50" style="display: none;">
@@ -281,63 +298,16 @@
                 </div>
             </header>
 
-            <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6">
-                @isset($header)
-                    <div class="mb-6">{{ $header }}</div>
-                @endisset
-                <nav aria-label="Breadcrumb" class="mb-3 flex items-center gap-1.5 text-[13px] text-on-surface-variant">
-                    @foreach ($jejak as [$label, $rute])
-                        @if (! $loop->first)
-                            <span class="text-outline">/</span>
-                        @endif
-                        @if ($rute && ! $loop->last)
-                            <a href="{{ route($rute) }}" class="hover:text-primary hover:underline">{{ $label }}</a>
-                        @else
-                            <span class="{{ $loop->last ? 'font-semibold text-on-surface' : '' }}">{{ $label }}</span>
-                        @endif
-                    @endforeach
-                </nav>
-                {{ $slot }}
-            </main>
+            @include('layouts._page')
 
-            <footer class="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-6 text-[12px] text-outline">
+            <footer class="ui-footer w-full max-w-7xl mx-auto px-4 sm:px-6 pb-6 text-[12px] text-outline">
                 &copy; {{ date('Y') }} SIAKAD SD. Seluruh Hak Cipta Dilindungi.
             </footer>
         </div>
 
-        <div id="toast-tumpuk" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[110] flex flex-col gap-2 sm:w-96">
-            @php($pesanSukses = \App\Support\StatusPesan::untuk(session('status')))
-            @if ($pesanSukses)
-                <div x-data="{ tampil: true }" x-init="setTimeout(() => tampil = false, 4000)" x-show="tampil" x-transition class="flex items-start gap-3 rounded-xl bg-inverse-surface text-inverse-on-surface p-4 shadow-xl">
-                    <span class="material-symbols-outlined text-[20px] text-green-300 shrink-0">check_circle</span>
-                    <p class="flex-1 text-[13px] font-medium">{{ $pesanSukses }}</p>
-                    <button type="button" @click="tampil = false" class="text-inverse-on-surface/70 hover:text-inverse-on-surface shrink-0" aria-label="Tutup notifikasi">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                </div>
-            @endif
-            @if ($errors->any())
-                <div x-data="{ tampil: true }" x-init="setTimeout(() => tampil = false, 6000)" x-show="tampil" x-transition class="flex items-start gap-3 rounded-xl bg-error text-on-error p-4 shadow-xl">
-                    <span class="material-symbols-outlined text-[20px] shrink-0">warning</span>
-                    <div class="flex-1 text-[13px] font-medium">
-                        <p>Periksa kembali isian berikut:</p>
-                        <ul class="mt-1 list-disc pl-5 space-y-0.5">
-                            @foreach ($errors->all() as $galat)
-                                <li>{{ $galat }}</li>
-                                @if ($loop->iteration >= 3)
-                                    @break
-                                @endif
-                            @endforeach
-                        </ul>
-                    </div>
-                    <button type="button" @click="tampil = false" class="opacity-80 hover:opacity-100 shrink-0" aria-label="Tutup notifikasi">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                </div>
-            @endif
-        </div>
+        @include('layouts._toasts')
 
-        <div id="modal-konfirmasi" class="fixed inset-0 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div id="modal-konfirmasi" data-ui-focus-trap aria-labelledby="modal-judul" class="fixed inset-0 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true">
             <div id="modal-latar" class="absolute inset-0 bg-on-surface/40 backdrop-blur-sm opacity-0 transition-opacity duration-200"></div>
             <div id="modal-kartu" class="relative bg-surface-container-lowest rounded-xl shadow-xl max-w-sm w-full p-6 text-center opacity-0 scale-95 transition-all duration-200">
                 <div id="modal-bungkus-ikon" class="mx-auto w-14 h-14 rounded-full flex items-center justify-center bg-error-container text-error">
@@ -371,6 +341,8 @@
 
                 function bukaDrawer() {
                     if (!drawer || !latar) return;
+                    drawer.inert = false;
+                    buka.setAttribute('aria-expanded', 'true');
                     drawer.classList.remove('-translate-x-full');
                     drawer.setAttribute('aria-hidden', 'false');
                     latar.classList.remove('hidden');
@@ -379,12 +351,16 @@
 
                 function tutupDrawer() {
                     if (!drawer || !latar) return;
+                    drawer.inert = true;
+                    buka.setAttribute('aria-expanded', 'false');
                     drawer.classList.add('-translate-x-full');
                     drawer.setAttribute('aria-hidden', 'true');
                     latar.classList.add('hidden');
                     document.body.classList.remove('overflow-hidden');
                 }
 
+                window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) { if (e.matches) tutupDrawer(); });
+                document.addEventListener('siakad:navigation-start', tutupDrawer);
                 if (buka) buka.addEventListener('click', bukaDrawer);
                 if (tutup) tutup.addEventListener('click', tutupDrawer);
                 if (latar) latar.addEventListener('click', tutupDrawer);
@@ -394,6 +370,17 @@
             });
         </script>
 
-        @stack('scripts')
+        <dialog id="pencarian-menu" class="ui-menu-search" aria-labelledby="judul-cari-menu">
+            <div class="ui-menu-search-header">
+                <h2 id="judul-cari-menu" class="font-bold text-[17px]">Mau ke halaman mana?</h2>
+                <button type="button" data-menu-close aria-label="Tutup pencarian" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-blue-50"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="ui-menu-search-input"><label for="cari-menu" class="sr-only">Cari halaman</label><input id="cari-menu" type="search" placeholder="Cari siswa, absensi, rapor..." autocomplete="off"><p data-menu-status role="status" class="mt-2 text-xs text-slate-500"></p></div>
+            <nav data-menu-results class="ui-menu-results" aria-label="Hasil pencarian halaman"></nav>
+        </dialog>
+
+        <div data-ui-page-scripts hidden>@stack('scripts')</div>
     </body>
 </html>
+
+@endif

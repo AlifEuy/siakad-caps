@@ -10,6 +10,7 @@ use App\Models\Pendaftar;
 use App\Models\Pengumuman;
 use App\Models\Siswa;
 use App\Queries\AmpuanGuru;
+use App\Queries\ArsipRaporSiswa;
 use App\Queries\RaporData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -85,7 +86,7 @@ class PortalController extends Controller
         ]);
     }
 
-    public function bukuRapor(Request $request, AmpuanGuru $ampuan, RaporData $data): View
+    public function bukuRapor(Request $request, AmpuanGuru $ampuan, RaporData $data, ArsipRaporSiswa $arsipSiswa): View
     {
         [$semua, $anak] = $this->anak($request, $ampuan);
 
@@ -105,6 +106,7 @@ class PortalController extends Controller
             'semua' => $semua,
             'anak' => $anak,
             'arsip' => $arsip,
+            'dokumenArsip' => $arsipSiswa->semua($anak),
             'aktifId' => $anak->rombel?->tahun_ajaran_id,
             'raporTerkunci' => $anak->rombel ? FinalisasiRapor::terkunci($anak->rombel) : false,
             'catatan' => $laporan['catatan'] ?? null,

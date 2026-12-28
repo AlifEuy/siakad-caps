@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="w-full space-y-4">
-        <div class="bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
+        <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <p class="text-[20px] font-bold text-on-surface">Kelas {{ $rombel->nama }}</p>
@@ -12,19 +12,19 @@
             </div>
 
             <div class="mt-4 grid grid-cols-2 gap-3 text-center">
-                <div class="rounded-xl bg-surface-container-low p-4">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                     <p class="text-[11px] text-on-surface-variant">Terisi Aktif</p>
                     <p class="text-[20px] font-bold text-on-surface">{{ $siswa->where('status', 'aktif')->count() }}/{{ $rombel->kapasitas ?? '-' }}</p>
                 </div>
-                <div class="rounded-xl bg-surface-container-low p-4">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                     <p class="text-[11px] text-on-surface-variant">Total Siswa</p>
                     <p class="text-[20px] font-bold text-on-surface">{{ $siswa->count() }}</p>
                 </div>
             </div>
         </div>
 
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex items-center justify-between px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex items-center justify-between px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Daftar Siswa</h2>
             </div>
             <table id="tabel-siswa-rombel" class="w-full text-sm">
@@ -60,7 +60,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             initTabelData('#tabel-siswa-rombel', 'Belum ada siswa di rombel ini.');
         });
     </script>

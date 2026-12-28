@@ -23,6 +23,10 @@ class UnduhRaporRequest extends FormRequest
             return false;
         }
 
+        if ($arsip = $this->route('arsip')) {
+            return $arsip->bolehDilihat($user);
+        }
+
         if ($user->role === Peran::ADMIN) {
             return true;
         }

@@ -18,7 +18,7 @@
                 </div>
             @endif
 
-            <div class="bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
+            <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <p class="text-[20px] font-bold text-on-surface">{{ $pendaftar->nama }}</p>
@@ -40,7 +40,7 @@
                 @endif
             </div>
 
-            <div class="bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
+            <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
                 <h3 class="font-bold text-on-surface text-[15px]">Berkas Pendaftar</h3>
                 <div class="mt-4 space-y-3">
                     @foreach ($daftarBerkas as [$jenis, $judul, $kolom, $ikon])
@@ -83,14 +83,14 @@
 
         <div class="lg:col-span-2 space-y-4">
             @if ($bisaVerifikasi)
-                <div class="bg-surface-container-lowest rounded-xl shadow p-6">
+                <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6">
                     <h3 class="font-bold text-on-surface text-[15px]">Verifikasi per Berkas</h3>
                     <p class="mt-1 text-[12px] text-on-surface-variant">Tandai tiap berkas. Berkas tidak sesuai wajib diberi catatan untuk pendaftar.</p>
                     <form method="post" action="{{ route('admin.ppdb-pendaftar.berkas.simpan', $pendaftar) }}" class="mt-4 space-y-4">
                         @csrf
                         @method('patch')
                         @foreach ($daftarBerkas as [$jenis, $judul])
-                            <div class="rounded-xl bg-surface-container-low p-3">
+                            <div class="ui-soft-card rounded-xl bg-surface-container-low p-3">
                                 <label for="verif-{{ $jenis }}" class="text-[13px] font-semibold text-on-surface">{{ $judul }}</label>
                                 <select id="verif-{{ $jenis }}" name="verif[{{ $jenis }}]" class="mt-1 block w-full border-outline-variant rounded-lg shadow-sm text-sm focus:border-primary focus:ring-primary">
                                     @foreach ([\App\Models\Pendaftar::VERIF_MENUNGGU => 'Menunggu', \App\Models\Pendaftar::VERIF_SESUAI => 'Sesuai', \App\Models\Pendaftar::VERIF_TIDAK_SESUAI => 'Tidak sesuai'] as $nilai => $label)
@@ -106,7 +106,7 @@
                     </form>
                 </div>
 
-                <div class="bg-surface-container-lowest rounded-xl shadow p-6">
+                <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6">
                     <h3 class="font-bold text-on-surface text-[15px]">Keputusan Verifikasi</h3>
                     <form method="post" action="{{ route('admin.ppdb-pendaftar.verifikasi', $pendaftar) }}" class="mt-4 space-y-4">
                         @csrf
@@ -138,7 +138,7 @@
                 </form>
             @endif
 
-            <div class="bg-surface-container-lowest rounded-xl shadow p-6">
+            <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6">
                 <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-primary text-[20px]">info</span>
                     <p class="font-bold text-on-surface text-[14px]">Alur Berikutnya</p>

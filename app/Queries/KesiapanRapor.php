@@ -28,14 +28,15 @@ class KesiapanRapor
     public function untukRombel(Rombel $rombel, string $prefixRute): array
     {
         $rombel->loadMissing('tahunAjaran');
-        $tahunId = $rombel->tahunAjaran->efektif()->id;
+        $tahun = $rombel->tahunAjaran->efektif();
+        $tahunId = $tahun->id;
         $siswa = Siswa::where('rombel_id', $rombel->id)->aktif()->orderBy('nama')->get();
 
         $mapels = $this->mapelRombel($rombel->id);
         $projeks = ProjekP5::where('tahun_ajaran_id', $tahunId)->orderBy('id')->get();
         $wajibEkskul = Ekskul::where('jenis', Ekskul::WAJIB)->orderBy('nama')->get();
 
-        $nilai = Nilai::whereIn('tp_id', Tp::whereIn('mapel_id', $mapels->pluck('id'))->pluck('id'))
+        $nilai = Nilai::whereIn('tp_id', Tp::whereIn('mapel_id', $mapels->pluck('id'))->untukTingkat($rombel->tingkat)->pluck('id'))
             ->where('tahun_ajaran_id', $tahunId)
             ->whereIn('siswa_id', $siswa->pluck('id'))
             ->whereNotNull('sumatif')
@@ -57,7 +58,7 @@ class KesiapanRapor
             ->whereNotNull('teks')
             ->get()
             ->keyBy('siswa_id');
-        $tpIdKeMapel = Tp::whereIn('mapel_id', $mapels->pluck('id'))->pluck('mapel_id', 'id');
+        $tpIdKeMapel = Tp::whereIn('mapel_id', $mapels->pluck('id'))->untukTingkat($rombel->tingkat)->pluck('mapel_id', 'id');
 
         $baris = $siswa->map(function (Siswa $anak) use ($mapels, $projeks, $wajibEkskul, $nilai, $p5, $ekskul, $catatan, $tpIdKeMapel, $prefixRute, $rombel) {
             $kurang = [];
@@ -124,7 +125,7 @@ class KesiapanRapor
         }
 
         if (! Absensi::where('rombel_id', $rombel->id)
-            ->whereBetween('tanggal', [$rombel->tahunAjaran->tanggal_mulai, $rombel->tahunAjaran->tanggal_selesai])
+            ->whereBetween('tanggal', [$tahun->tanggal_mulai, $tahun->tanggal_selesai])
             ->exists()) {
             $umum[] = 'Belum ada presensi pada semester ini.';
         }

@@ -8,12 +8,12 @@
             Berkas perbaikan berhasil dikirim. Tunggu verifikasi ulang panitia.
         </div>
     @elseif (session('status') === 'tidak-ada-perbaikan')
-        <div class="mt-4 rounded-xl bg-surface-container-low text-on-surface-variant px-4 py-3 text-[13px]" role="status">
+        <div class="ui-soft-card mt-4 rounded-xl bg-surface-container-low text-on-surface-variant px-4 py-3 text-[13px]" role="status">
             Tidak ada berkas yang perlu diperbaiki.
         </div>
     @endif
 
-    <form method="post" action="{{ route('ppdb.status.periksa') }}" class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
+    <form method="post" action="{{ route('ppdb.status.periksa') }}" class="ui-card mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
         @csrf
         <div>
             <x-input-label for="no_registrasi" value="Nomor Registrasi PPDB" />
@@ -29,7 +29,7 @@
     </form>
 
     @isset($hasil)
-        <div class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow">
+        <div class="ui-card mt-6 rounded-xl bg-surface-container-lowest p-6 shadow">
             <div class="flex flex-wrap items-center gap-3">
                 <div class="w-11 h-11 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold flex-shrink-0">
                     {{ strtoupper(mb_substr($hasil->nama, 0, 1)) }}
@@ -41,7 +41,7 @@
                 <span class="ml-auto px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold">{{ ucfirst($hasil->jalur) }}</span>
             </div>
 
-            <div class="mt-4 rounded-xl bg-surface-container-low px-4 py-3 text-[13px] font-semibold text-primary">
+            <div class="ui-soft-card mt-4 rounded-xl bg-surface-container-low px-4 py-3 text-[13px] font-semibold text-primary">
                 {{ ['menunggu_verifikasi' => 'Menunggu Verifikasi Berkas', 'perlu_perbaikan' => 'Berkas Perlu Diperbaiki', 'terverifikasi' => 'Lolos Verifikasi Berkas — menunggu pengumuman', 'lolos' => 'Dinyatakan Lolos — segera daftar ulang', 'cadangan' => 'Masuk Daftar Cadangan', 'ditolak' => 'Belum Berhasil — lihat catatan', 'daftar_ulang' => 'Sudah Daftar Ulang'][$hasil->status] ?? $hasil->status }}
                 @if ($hasil->status === 'ditolak' && $hasil->catatan_verifikasi)
                     <span class="block mt-1 font-normal text-on-surface-variant">{{ $hasil->catatan_verifikasi }}</span>
@@ -69,11 +69,11 @@
 
             @isset($peringkat)
                 <div class="mt-3 grid grid-cols-2 gap-3 text-center">
-                    <div class="rounded-xl bg-surface-container-low p-3">
+                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-3">
                         <p class="text-[11px] text-on-surface-variant">Peringkat Sementara</p>
                         <p class="text-[17px] font-bold text-primary">Urutan {{ $peringkat['urutan'] }}</p>
                     </div>
-                    <div class="rounded-xl bg-surface-container-low p-3">
+                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-3">
                         <p class="text-[11px] text-on-surface-variant">Kuota Jalur</p>
                         <p class="text-[17px] font-bold text-on-surface">{{ $peringkat['kuota'] }}</p>
                     </div>

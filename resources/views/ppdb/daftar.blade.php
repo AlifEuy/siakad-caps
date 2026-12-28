@@ -21,7 +21,7 @@
     @endif
 
     @if ($langkah === 1)
-        <form method="post" action="{{ route('ppdb.daftar.1') }}" class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
+        <form method="post" action="{{ route('ppdb.daftar.1') }}" class="ui-card mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
             @csrf
             <div>
                 <x-input-label for="nama" value="Nama Lengkap Calon Siswa" />
@@ -96,7 +96,7 @@
             <button type="submit" class="w-full py-3.5 rounded-full bg-primary-container text-on-primary font-semibold text-[15px] shadow-lg shadow-primary/20">Lanjut ke Data Orang Tua</button>
         </form>
     @elseif ($langkah === 2)
-        <form method="post" action="{{ route('ppdb.daftar.2') }}" class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
+        <form method="post" action="{{ route('ppdb.daftar.2') }}" class="ui-card mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
             @csrf
             <div>
                 <x-input-label for="ortu_nama" value="Nama Orang Tua / Wali" />
@@ -126,7 +126,7 @@
             <button type="submit" class="w-full py-3.5 rounded-full bg-primary-container text-on-primary font-semibold text-[15px] shadow-lg shadow-primary/20">Lanjut ke Unggah Berkas</button>
         </form>
     @else
-        <form method="post" action="{{ route('ppdb.daftar.3') }}" enctype="multipart/form-data" class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
+        <form method="post" action="{{ route('ppdb.daftar.3') }}" enctype="multipart/form-data" class="ui-card mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
             @csrf
             @foreach ([['dok_kk', 'Scan Kartu Keluarga (PDF/gambar, maks 4 MB)', '.pdf,.jpg,.jpeg,.png'], ['dok_akta', 'Akta Kelahiran (PDF/gambar, maks 4 MB)', '.pdf,.jpg,.jpeg,.png'], ['dok_foto', 'Pas Foto 3×4 (gambar, maks 2 MB)', '.jpg,.jpeg,.png,.webp']] as [$kolom, $label, $terima])
                 <div>

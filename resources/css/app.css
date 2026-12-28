@@ -32,3 +32,621 @@
         padding-left: 5rem;
     }
 }
+
+@keyframes kenBurnsSlow {
+    0% {
+        transform: scale(1) translate3d(0%, 0%, 0);
+    }
+    50% {
+        transform: scale(1.09) translate3d(-1.8%, -1.2%, 0);
+    }
+    100% {
+        transform: scale(1) translate3d(0%, 0%, 0);
+    }
+}
+
+@keyframes floatGentle {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes sunbeamDrift {
+    0%, 100% {
+        opacity: 0.45;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        opacity: 0.72;
+        transform: translate3d(12px, -8px, 0) scale(1.08);
+    }
+}
+
+.animate-ken-burns {
+    animation: kenBurnsSlow 26s ease-in-out infinite;
+    will-change: transform;
+}
+
+.animate-float-slow {
+    animation: floatGentle 6s ease-in-out infinite;
+    will-change: transform;
+}
+
+.animate-float-delayed {
+    animation: floatGentle 7.2s ease-in-out 1.4s infinite;
+    will-change: transform;
+}
+
+.animate-sunbeam {
+    animation: sunbeamDrift 9s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+/* Lottie-style Lightweight Vector Micro-Animations */
+@keyframes lottieCheck {
+    0%, 15% {
+        stroke-dashoffset: 28;
+    }
+    40%, 82% {
+        stroke-dashoffset: 0;
+    }
+    100% {
+        stroke-dashoffset: 28;
+    }
+}
+
+@keyframes lottieRingPulse {
+    0% {
+        transform: scale(0.88);
+        opacity: 0.7;
+    }
+    65% {
+        transform: scale(1.18);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1.18);
+        opacity: 0;
+    }
+}
+
+@keyframes lottieBarWave {
+    0%, 100% {
+        transform: scaleY(0.45);
+    }
+    50% {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes lottieDocFloat {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-2.5px);
+    }
+}
+
+@keyframes lottieSparkle {
+    0%, 100% {
+        transform: scale(0.8) rotate(0deg);
+        opacity: 0.55;
+    }
+    50% {
+        transform: scale(1.15) rotate(22deg);
+        opacity: 1;
+    }
+}
+
+@keyframes dockFloatIdle {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+.lottie-check-path {
+    stroke-dasharray: 28;
+    stroke-dashoffset: 0;
+    animation: lottieCheck 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.lottie-ring-pulse {
+    transform-origin: center;
+    animation: lottieRingPulse 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.lottie-bar-1 {
+    transform-origin: 50% 100%;
+    animation: lottieBarWave 1.8s ease-in-out infinite;
+}
+
+.lottie-bar-2 {
+    transform-origin: 50% 100%;
+    animation: lottieBarWave 1.8s ease-in-out 0.28s infinite;
+}
+
+.lottie-bar-3 {
+    transform-origin: 50% 100%;
+    animation: lottieBarWave 1.8s ease-in-out 0.56s infinite;
+}
+
+.lottie-doc-float {
+    animation: lottieDocFloat 2.4s ease-in-out infinite;
+}
+
+.lottie-sparkle {
+    transform-origin: center;
+    animation: lottieSparkle 2.6s ease-in-out infinite;
+}
+
+.animate-dock-float {
+    animation: dockFloatIdle 5.8s ease-in-out infinite;
+}
+
+.animate-dock-float:hover {
+    animation-play-state: paused;
+}
+
+/* Magnetic Glass Pill & Spotlight */
+.magnetic-pill {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    will-change: transform;
+}
+
+.magnetic-pill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(130px circle at var(--mx, 50%) var(--my, 50%), rgba(125, 211, 252, 0.32), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+}
+
+.magnetic-pill:hover::before {
+    opacity: 1;
+}
+
+/* =====================================================================
+   Login Left Panel: Subtle Blue Square Grid + 3D Elevated Overlapping Edge
+   ===================================================================== */
+@keyframes btnShimmer {
+    0% {
+        transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+        transform: translateX(220%) skewX(-18deg);
+    }
+}
+
+/* Subtle Blue Square Grid Background (Garis Kotak-Kotak) */
+.bg-square-grid {
+    background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.085) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.085) 1px, transparent 1px);
+    background-size: 30px 30px;
+}
+
+/* 3D Elevated Overlapping Panel Edge (Perbatasan Tengah Lengkung 3D) */
+.elevated-overlap-panel {
+    box-shadow:
+        28px 0 70px -12px rgba(7, 26, 64, 0.52),
+        10px 0 26px -6px rgba(7, 26, 64, 0.30),
+        inset -1px 0 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Cursor-Tracking Pupil SVG (Password Toggle: Tertutup saat tersembunyi, Terbuka saat terlihat) */
+.eye-toggle-btn {
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.eye-toggle-btn.is-revealed {
+    color: #2563eb;
+}
+
+.eye-open-group,
+.eye-closed-group {
+    transform-origin: 12px 12px;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+.eye-open-group {
+    opacity: 0;
+    transform: scaleY(0.15);
+}
+
+.eye-closed-group {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+.eye-toggle-btn.is-revealed .eye-open-group {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+.eye-toggle-btn.is-revealed .eye-closed-group {
+    opacity: 0;
+    transform: scaleY(0.2);
+}
+
+.eye-pupil-group {
+    transition: transform 0.11s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    will-change: transform;
+}
+
+.eye-iris {
+    fill: rgba(37, 99, 235, 0.18);
+    stroke: currentColor;
+    stroke-width: 1.2;
+    transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.eye-toggle-btn:hover .eye-iris,
+.eye-toggle-btn.is-revealed .eye-iris {
+    fill: rgba(37, 99, 235, 0.24);
+}
+
+.eye-pupil {
+    fill: currentColor;
+}
+
+/* Primary CTA Shimmer */
+.cta-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+}
+
+.cta-shimmer:hover::after {
+    animation: btnShimmer 0.85s ease-out;
+}
+
+/* =====================================================================
+   Neumorphism UI (Soft Blue-Pearl Tactile Depth for Login Card Controls)
+   ===================================================================== */
+.neu-login-card {
+    background: linear-gradient(145deg, #f4f8fe 0%, #ebf2fc 100%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+        0 24px 55px -18px rgba(37, 99, 235, 0.18),
+        0 6px 18px -4px rgba(15, 23, 42, 0.06),
+        inset 1px 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Extruded Role Badge: Admin • Guru • Orang Tua */
+.neu-pill {
+    background: linear-gradient(145deg, #f7faff 0%, #e4edf9 100%);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+        4px 4px 9px rgba(148, 172, 208, 0.42),
+        -4px -4px 9px rgba(255, 255, 255, 0.96),
+        inset 1px 1px 1px rgba(255, 255, 255, 0.8);
+}
+
+/* Recessed Input Well: Username & Password */
+.neu-input-wrap {
+    background: #eaf1fb;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+        inset 4px 4px 9px rgba(148, 172, 208, 0.44),
+        inset -4px -4px 9px rgba(255, 255, 255, 0.96);
+    transition: box-shadow 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.neu-input-wrap:focus-within {
+    background: #eff5fe;
+    border-color: rgba(59, 130, 246, 0.45);
+    box-shadow:
+        inset 3px 3px 7px rgba(138, 166, 208, 0.4),
+        inset -3px -3px 7px rgba(255, 255, 255, 0.98),
+        0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+/* Tactile Mini Button for Password Eye Toggle */
+.neu-eye-btn {
+    background: linear-gradient(145deg, #f6faff 0%, #e4edf9 100%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+        3px 3px 6px rgba(148, 172, 208, 0.4),
+        -2.5px -2.5px 6px rgba(255, 255, 255, 0.95);
+    transition: color 0.2s ease, box-shadow 0.18s ease, transform 0.16s ease, background 0.2s ease;
+}
+
+.neu-eye-btn:hover {
+    color: #2563eb;
+    box-shadow:
+        4px 4px 8px rgba(148, 172, 208, 0.45),
+        -3px -3px 8px rgba(255, 255, 255, 0.98);
+}
+
+.neu-eye-btn:active,
+.neu-eye-btn.is-revealed {
+    box-shadow:
+        inset 2.5px 2.5px 5px rgba(148, 172, 208, 0.44),
+        inset -2px -2px 5px rgba(255, 255, 255, 0.92);
+}
+
+/* Recessed-to-Extruded Checkbox: Ingat Saya */
+.neu-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 6px;
+    background-color: #eaf1fb;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+        inset 2.5px 2.5px 5px rgba(148, 172, 208, 0.5),
+        inset -2.5px -2.5px 5px rgba(255, 255, 255, 0.96);
+    transition: box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.neu-checkbox:hover {
+    border-color: rgba(59, 130, 246, 0.35);
+}
+
+.neu-checkbox:checked {
+    background-color: #2563eb;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5L6.5 11.5L12.5 5' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+        linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 13px 13px, 100% 100%;
+    border-color: rgba(147, 197, 253, 0.75);
+    box-shadow:
+        3px 3px 7px rgba(37, 99, 235, 0.36),
+        -2px -2px 6px rgba(255, 255, 255, 0.9),
+        inset 1px 1px 1px rgba(255, 255, 255, 0.32);
+}
+
+.neu-checkbox:focus-visible {
+    outline: none;
+    box-shadow:
+        inset 2px 2px 4px rgba(148, 172, 208, 0.45),
+        inset -2px -2px 4px rgba(255, 255, 255, 0.95),
+        0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
+/* Sculpted Groove Divider */
+.neu-divider {
+    height: 2px;
+    border: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(148, 172, 208, 0.35) 0%,
+        rgba(148, 172, 208, 0.35) 50%,
+        rgba(255, 255, 255, 0.92) 50%,
+        rgba(255, 255, 255, 0.92) 100%
+    );
+    border-radius: 9999px;
+}
+
+/* Extruded Interactive Card: Banner PPDB */
+.neu-card-ppdb {
+    background: linear-gradient(145deg, #f6faff 0%, #e5eef9 100%);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+        6px 6px 14px rgba(148, 172, 208, 0.44),
+        -6px -6px 14px rgba(255, 255, 255, 0.98),
+        inset 1px 1px 1px rgba(255, 255, 255, 0.85);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.neu-card-ppdb:hover {
+    transform: translateY(-2px);
+    border-color: rgba(147, 197, 253, 0.72);
+    box-shadow:
+        8px 8px 18px rgba(142, 168, 208, 0.48),
+        -7px -7px 16px rgba(255, 255, 255, 1),
+        inset 1px 1px 2px rgba(255, 255, 255, 0.95);
+}
+
+.neu-card-ppdb:active {
+    transform: translateY(0);
+    box-shadow:
+        inset 4px 4px 9px rgba(148, 172, 208, 0.42),
+        inset -4px -4px 9px rgba(255, 255, 255, 0.92);
+}
+
+.neu-chevron-chip {
+    background: linear-gradient(145deg, #f7faff 0%, #e3ecf8 100%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow:
+        3px 3px 6px rgba(148, 172, 208, 0.38),
+        -3px -3px 6px rgba(255, 255, 255, 0.95);
+}
+
+/* =====================================================================
+   Login Left Panel: Pearl + Illuminated Dot-Grid + Cursor Aura
+   ===================================================================== */
+.dot-matrix-base {
+    background-image: radial-gradient(circle, rgba(37, 99, 235, 0.17) 1.25px, transparent 1.25px);
+    background-size: 18px 18px;
+}
+
+.cursor-aura-layer {
+    background:
+        radial-gradient(420px circle at var(--px, 50%) var(--py, 45%), rgba(56, 189, 248, 0.24), rgba(37, 99, 235, 0.13) 42%, transparent 72%),
+        radial-gradient(220px circle at var(--px, 50%) var(--py, 45%), rgba(37, 99, 235, 0.16), transparent 68%);
+}
+
+.dot-matrix-glow {
+    background-image: radial-gradient(circle, rgba(37, 99, 235, 0.72) 1.55px, transparent 1.55px);
+    background-size: 18px 18px;
+    -webkit-mask-image: radial-gradient(240px circle at var(--px, 50%) var(--py, 45%), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 78%);
+    mask-image: radial-gradient(240px circle at var(--px, 50%) var(--py, 45%), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 78%);
+}
+
+/* =====================================================================
+   Glowing Spotlight Cursor (Smooth Lerp Orb + Bright Core)
+   ===================================================================== */
+.cursor-spotlight-orb,
+.cursor-spotlight-core {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform;
+}
+
+.cursor-spotlight-orb {
+    z-index: 60;
+    transition: opacity 0.28s ease;
+}
+
+.cursor-spotlight-orb::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 220px;
+    height: 220px;
+    border-radius: 9999px;
+    transform: translate(-50%, -50%) scale(0.85);
+    background: radial-gradient(
+        circle,
+        rgba(56, 189, 248, 0.34) 0%,
+        rgba(37, 99, 235, 0.22) 32%,
+        rgba(37, 99, 235, 0.08) 58%,
+        transparent 74%
+    );
+    filter: blur(10px);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease;
+}
+
+.cursor-spotlight-orb.is-active {
+    opacity: 1;
+}
+
+.cursor-spotlight-orb.is-active::before {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.cursor-spotlight-orb.is-hovering::before {
+    transform: translate(-50%, -50%) scale(1.28);
+    background: radial-gradient(
+        circle,
+        rgba(56, 189, 248, 0.44) 0%,
+        rgba(37, 99, 235, 0.28) 35%,
+        rgba(59, 130, 246, 0.1) 62%,
+        transparent 76%
+    );
+}
+
+.cursor-spotlight-core {
+    z-index: 61;
+    transition: opacity 0.2s ease;
+}
+
+.cursor-spotlight-core::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    transform: translate(-50%, -50%) scale(0.6);
+    background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(125, 211, 252, 0.78) 34%,
+        rgba(37, 99, 235, 0.32) 66%,
+        transparent 100%
+    );
+    box-shadow:
+        0 0 18px 4px rgba(56, 189, 248, 0.48),
+        0 0 34px 8px rgba(37, 99, 235, 0.24);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cursor-spotlight-core.is-active {
+    opacity: 1;
+}
+
+.cursor-spotlight-core.is-active::before {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* =====================================================================
+   Login Left Panel: Cool Pearl Subtle Blue Grid + Interactive Cursor Aura
+   ===================================================================== */
+.login-grid-base {
+    background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.065) 1px, transparent 1px);
+    background-size: 30px 30px;
+}
+
+.login-cursor-aura {
+    background:
+        radial-gradient(420px circle at var(--px, 18%) var(--py, 18%), rgba(56, 189, 248, 0.22), rgba(37, 99, 235, 0.11) 42%, transparent 72%),
+        radial-gradient(210px circle at var(--px, 18%) var(--py, 18%), rgba(37, 99, 235, 0.14), transparent 68%);
+}
+
+.login-grid-glow {
+    background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.24) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.24) 1px, transparent 1px);
+    background-size: 30px 30px;
+    -webkit-mask-image: radial-gradient(240px circle at var(--px, 18%) var(--py, 18%), #000 0%, rgba(0, 0, 0, 0.5) 48%, transparent 80%);
+    mask-image: radial-gradient(240px circle at var(--px, 18%) var(--py, 18%), #000 0%, rgba(0, 0, 0, 0.5) 48%, transparent 80%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-ken-burns,
+    .animate-float-slow,
+    .animate-float-delayed,
+    .animate-sunbeam,
+    .animate-dock-float,
+    .lottie-check-path,
+    .lottie-ring-pulse,
+    .lottie-bar-1,
+    .lottie-bar-2,
+    .lottie-bar-3,
+    .lottie-doc-float,
+    .lottie-sparkle,
+    .cta-shimmer:hover::after {
+        animation: none;
+    }
+
+    .cursor-spotlight-orb,
+    .cursor-spotlight-core {
+        display: none;
+    }
+
+    .eye-open-group,
+    .eye-closed-group,
+    .eye-pupil-group,
+    .neu-card-ppdb,
+    .neu-checkbox,
+    .neu-eye-btn {
+        transition: none;
+    }
+}

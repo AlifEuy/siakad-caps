@@ -1,7 +1,8 @@
 <x-app-layout>
     <div class="w-full">
-        <p class="text-on-surface-variant text-[13px]">{{ $tahunAktif ? 'T.A. '.$tahunAktif->nama : 'Belum ada tahun ajaran aktif' }}</p>
-        <h1 class="text-headline-lg text-on-surface tracking-tight">Halo, {{ Auth::user()->name }}</h1>
+        <x-page-hero :title="'Halo, '.Auth::user()->name" description="Dampingi proses belajar hari ini. Kelola kehadiran, nilai, dan perkembangan kelas dengan lebih mudah." :eyebrow="$tahunAktif ? 'T.A. '.$tahunAktif->nama.' · Ruang Guru' : 'Ruang Guru · SIAKAD SD'" icon="school">
+            <a href="{{ route('guru.jadwal.index') }}" class="ui-hero-action"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>Lihat Jadwal</a>
+        </x-page-hero>
 
         @if ($rombel)
             <div class="mt-6 grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -22,7 +23,7 @@
                 <h2 class="mt-8 mb-3 text-[17px] font-bold text-on-surface">Jadwal Hari Ini ({{ ucfirst($namaHari) }})</h2>
                 <div class="grid sm:grid-cols-2 gap-3">
                     @foreach ($jadwalHariIni as $jadwal)
-                        <div class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
+                        <div class="ui-card flex items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
                             <span class="text-[12px] font-bold text-primary whitespace-nowrap">{{ substr($jadwal->jam_mulai, 0, 5) }}–{{ substr($jadwal->jam_selesai, 0, 5) }}</span>
                             <div class="min-w-0">
                                 <p class="font-semibold text-on-surface text-[14px]">{{ $jadwal->label() }}{{ $jadwal->jenis === 'mapel' ? ' — '.$jadwal->mapel->nama : '' }}</p>
@@ -32,23 +33,23 @@
                 </div>
             @endif
 
-            <div class="mt-8 grid sm:grid-cols-2 gap-4">
-                <div class="rounded-xl bg-surface-container-lowest p-4 shadow">
+            <div class="mt-8 grid xl:grid-cols-2 gap-4">
+                <div class="ui-card rounded-xl bg-surface-container-lowest p-4 shadow">
                     <h2 class="text-[15px] font-bold text-on-surface">Tren Presensi 30 Hari</h2>
                     <div id="grafik-tren" data-label='@json($trenPresensi['label'])' data-seri='@json($trenPresensi['seri'])'></div>
                 </div>
-                <div class="rounded-xl bg-surface-container-lowest p-4 shadow">
+                <div class="ui-card rounded-xl bg-surface-container-lowest p-4 shadow">
                     <h2 class="text-[15px] font-bold text-on-surface">Kesiapan Rapor</h2>
                     <div class="w-full min-w-0" id="grafik-rapor" data-data='@json($kesiapanRapor)'></div>
                 </div>
             </div>
 
-            <div class="mt-4 grid sm:grid-cols-2 gap-4">
-                <div class="rounded-xl bg-surface-container-lowest p-4 shadow overflow-hidden">
+            <div class="mt-4 grid xl:grid-cols-2 gap-4">
+                <div class="ui-card rounded-xl bg-surface-container-lowest p-4 shadow overflow-hidden">
                     <h2 class="text-[15px] font-bold text-on-surface">Keterisian Nilai per Mapel (%)</h2>
                     <div class="w-full min-w-0" id="grafik-mapel" data-data='@json($keterisianMapel)'></div>
                 </div>
-                <div class="rounded-xl bg-surface-container-lowest p-4 shadow overflow-hidden">
+                <div class="ui-card rounded-xl bg-surface-container-lowest p-4 shadow overflow-hidden">
                     <h2 class="text-[15px] font-bold text-on-surface">Distribusi Level Nilai</h2>
                     <div class="w-full min-w-0" id="grafik-level" data-data='@json($distribusiLevel)'></div>
                 </div>
@@ -63,7 +64,7 @@
         </div>
         <div class="mt-3 space-y-2">
             @forelse ($pengumuman as $row)
-                <a href="{{ route('guru.pengumuman.show', $row) }}" class="flex items-center gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:bg-surface-container transition-colors">
+                <a href="{{ route('guru.pengumuman.show', $row) }}" class="ui-card flex items-center gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:bg-surface-container transition-colors">
                     @if ($row->pin)
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant shrink-0">Pin</span>
                     @endif
@@ -77,7 +78,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             if (typeof window.ApexCharts === 'undefined') return;
 
             var ponsel = window.matchMedia('(max-width: 639px)').matches;
@@ -105,7 +106,7 @@
                         { name: 'Sakit', data: tren.data.seri.sakit },
                         { name: 'Alpa', data: tren.data.seri.alpa },
                     ],
-                    xaxis: { categories: tren.data.label, tickAmount: ponsel ? 6 : 10, labels: { rotate: ponsel ? -45 : 0 } },
+                    xaxis: { categories: tren.data.label, tickAmount: tren.el.clientWidth < 480 ? 4 : 8, labels: { rotate: -45 } },
                     legend: { position: 'bottom' },
                     dataLabels: { enabled: false },
                     stroke: { curve: 'smooth', width: 2 },

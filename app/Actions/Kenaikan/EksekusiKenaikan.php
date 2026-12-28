@@ -2,6 +2,9 @@
 
 namespace App\Actions\Kenaikan;
 
+use App\Actions\Rapor\SimpanArsipRapor;
+use App\Models\ArsipRapor;
+use App\Models\FinalisasiRapor;
 use App\Models\Kenaikan;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
@@ -12,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class EksekusiKenaikan
 {
-    public function __construct(private KenaikanSidang $sidang) {}
+    public function __construct(private KenaikanSidang $sidang, private SimpanArsipRapor $arsip) {}
 
     public function handle(Rombel $asal, array $tujuan, array $keputusan, array $catatan, array $ikut, User $admin): void
     {
@@ -23,7 +26,7 @@ class EksekusiKenaikan
 
         $aktif = TahunAjaran::aktif();
 
-        if ($aktif === null || $aktif->semester !== TahunAjaran::SEMESTER_GENAP) {
+        if ($aktif === null || $aktif->semester !== TahunAjaran::SEMESTER_GENAP || $aktif->nama !== $asal->tahunAjaran->nama) {
             throw ValidationException::withMessages(['semester' => 'Naik kelas hanya dari semester Genap. Naik semester dulu.']);
         }
 
@@ -40,7 +43,11 @@ class EksekusiKenaikan
             // tujuan opsional per siswa; validasi dilakukan per baris
         }
 
-        DB::transaction(function () use ($asal, $tujuanTahun, $diproses, $keputusan, $catatan, $admin, $tujuan) {
+        DB::transaction(function () use ($asal, $tujuanTahun, $diproses, $keputusan, $catatan, $admin, $tujuan, $aktif) {
+            $finalisasi = FinalisasiRapor::where('rombel_id', $asal->id)->where('tahun_ajaran_id', $aktif->id)->first();
+            if ($finalisasi) {
+                $this->arsip->handle($finalisasi);
+            }
             foreach ($diproses as $baris) {
                 $siswa = $baris['siswa'];
                 $kep = $this->normalisasi($asal->tingkat, $keputusan[$siswa->id] ?? $baris['bawaan']);
@@ -88,6 +95,17 @@ class EksekusiKenaikan
                     ]
                 );
 
+                $arsip = $finalisasi ? ArsipRapor::where('finalisasi_rapor_id', $finalisasi->id)->where('siswa_id', $siswa->id)->first() : null;
+                if ($arsip) {
+                    $laporan = $arsip->data;
+                    $laporan['keputusan'] = match ($kep) {
+                        Kenaikan::NAIK => 'Naik ke kelas '.$target->nama,
+                        Kenaikan::TINGGAL => 'Tinggal di kelas '.($targetId ? Rombel::findOrFail($targetId)->nama : $asal->nama),
+                        Kenaikan::LULUS => 'Lulus',
+                    };
+                    $arsip->update(['data' => $laporan]);
+                }
+
                 match ($kep) {
                     Kenaikan::NAIK => $siswa->update(['rombel_id' => $targetId, 'status' => 'aktif']),
                     Kenaikan::TINGGAL => $siswa->update(['rombel_id' => $targetId ?? $siswa->rombel_id, 'status' => 'aktif']),
@@ -97,14 +115,6 @@ class EksekusiKenaikan
                 $siswa->refresh()->orangTua?->sinkronkanStatusOrtu();
             }
 
-            if ($tujuanTahun) {
-                $ganjilTujuan = $tujuanTahun;
-                $aktifNow = TahunAjaran::aktif();
-
-                if (! $aktifNow || $aktifNow->id !== $ganjilTujuan->id) {
-                    TahunAjaran::switchActiveTo($ganjilTujuan);
-                }
-            }
         });
     }
 

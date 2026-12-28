@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full grid lg:grid-cols-5 gap-4 items-start">
-        <div class="lg:col-span-3 bg-surface-container-lowest rounded-xl shadow overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card lg:col-span-3 bg-surface-container-lowest rounded-xl shadow overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <div>
                     <h2 class="text-[20px] font-bold text-on-surface">Absensi {{ $rombel->nama }}</h2>
                     <p class="text-[13px] text-on-surface-variant">{{ $tanggal->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</p>
@@ -43,7 +43,8 @@
         </div>
 
         <div class="lg:col-span-2 space-y-4">
-            <div class="bg-surface-container-lowest rounded-xl shadow p-6">
+            @include('absensi._ekspor', ['url' => route('admin.absensi.ekspor'), 'rombels' => collect([$rombel]), 'rombelId' => $rombel->id])
+            <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6">
                 <p class="font-bold text-on-surface text-[15px]">Kunci Presensi</p>
                 <p class="mt-1 text-[13px] text-on-surface-variant">Wali Kelas menginput; Admin memegang kendali kunci.</p>
                 <div class="mt-4 flex gap-3">
@@ -65,22 +66,22 @@
                 </div>
             </div>
 
-            <div class="bg-surface-container-lowest rounded-xl shadow p-6">
+            <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6">
                 <div class="flex items-center justify-between">
                     <p class="font-bold text-on-surface text-[15px]">Ringkasan Bulan Ini</p>
                     <span class="text-[12px] text-on-surface-variant">{{ $rekap['total'] }} catatan</span>
                 </div>
                 <div class="mt-3 grid grid-cols-4 gap-2 text-center">
-                    <div class="rounded-lg bg-surface-container-low p-2"><p class="text-[11px] text-on-surface-variant">Hadir</p><p class="font-bold text-on-surface">{{ $rekap['hadir'] }}</p></div>
-                    <div class="rounded-lg bg-surface-container-low p-2"><p class="text-[11px] text-on-surface-variant">Sakit</p><p class="font-bold text-on-surface">{{ $rekap['sakit'] }}</p></div>
-                    <div class="rounded-lg bg-surface-container-low p-2"><p class="text-[11px] text-on-surface-variant">Izin</p><p class="font-bold text-on-surface">{{ $rekap['izin'] }}</p></div>
-                    <div class="rounded-lg bg-surface-container-low p-2"><p class="text-[11px] text-on-surface-variant">Alpa</p><p class="font-bold text-error">{{ $rekap['alpa'] }}</p></div>
+                    <div class="ui-soft-card rounded-lg bg-surface-container-low p-2"><p class="text-[11px] text-on-surface-variant">Hadir</p><p class="font-bold text-on-surface">{{ $rekap['hadir'] }}</p></div>
+                    <div class="ui-soft-card rounded-lg bg-surface-container-low p-2"><p class="text-[11px] text-on-surface-variant">Sakit</p><p class="font-bold text-on-surface">{{ $rekap['sakit'] }}</p></div>
+                    <div class="ui-soft-card rounded-lg bg-surface-container-low p-2"><p class="text-[11px] text-on-surface-variant">Izin</p><p class="font-bold text-on-surface">{{ $rekap['izin'] }}</p></div>
+                    <div class="ui-soft-card rounded-lg bg-surface-container-low p-2"><p class="text-[11px] text-on-surface-variant">Alpa</p><p class="font-bold text-error">{{ $rekap['alpa'] }}</p></div>
                 </div>
                 @if ($rekap['perhatian']->isNotEmpty())
                     <p class="mt-4 font-bold text-error text-[13px]">Perlu Perhatian (Alpa ≥ 2)</p>
                     <ul class="mt-2 space-y-1.5">
                         @foreach ($rekap['perhatian'] as $item)
-                            <li class="flex items-center justify-between text-[13px] rounded-lg bg-surface-container-low px-3 py-2">
+                            <li class="ui-soft-card flex items-center justify-between text-[13px] rounded-lg bg-surface-container-low px-3 py-2">
                                 <span class="font-semibold text-on-surface">{{ $item['siswa']->nama }}</span>
                                 <span class="text-error font-bold">Alpa {{ $item['alpa'] }}</span>
                             </li>
@@ -89,7 +90,7 @@
                 @endif
             </div>
 
-            <div class="bg-surface-container-lowest rounded-xl shadow p-6">
+            <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6">
                 <p class="font-bold text-on-surface text-[15px]">Riwayat</p>
                 <ul class="mt-3 space-y-2.5">
                     @forelse ($logs as $log)
@@ -110,7 +111,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             initTabelData('#tabel-absensi', 'Belum ada data presensi.');
         });
     </script>

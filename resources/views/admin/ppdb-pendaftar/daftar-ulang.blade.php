@@ -1,7 +1,7 @@
 <x-app-layout>
 
     <div class="w-full grid lg:grid-cols-5 gap-4 items-start">
-        <div class="lg:col-span-3 bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
+        <div class="ui-card lg:col-span-3 bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
             <p class="font-bold text-on-surface text-[15px]">{{ $pendaftar->nama }}</p>
             <p class="text-[13px] text-on-surface-variant">{{ $pendaftar->no_registrasi }} &middot; Jalur {{ ucfirst($pendaftar->jalur) }}</p>
             <p class="mt-3 rounded-xl bg-surface-container-low px-4 py-3 text-[13px] text-on-surface-variant">Sistem menerbitkan NIS, menempatkan ke Rombel kelas 1, dan membuat akun Orang Tua. Kredensial ditampilkan sekali untuk diteruskan manual.</p>
@@ -21,7 +21,7 @@
                 <button type="submit" class="w-full py-3.5 rounded-full bg-primary text-on-primary font-semibold text-[15px]">Eksekusi Daftar Ulang</button>
             </form>
         </div>
-        <div class="lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
+        <div class="ui-card lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[20px]">info</span>
                 <p class="font-bold text-on-surface text-[14px]">Yang Terjadi</p>

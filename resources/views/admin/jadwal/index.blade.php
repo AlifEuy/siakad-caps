@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Jadwal Rombel</h2>
                 <div class="flex items-center gap-3">
                     <form method="get" action="{{ route('admin.jadwal.index') }}">
@@ -20,19 +20,19 @@
             @if (! $rombel)
                 <p class="px-6 pb-6 text-sm text-on-surface-variant">Belum ada rombel.</p>
             @else
-                <div class="px-6 pb-6 grid lg:grid-cols-2 gap-4">
+                <div class="px-6 pb-6 grid xl:grid-cols-2 gap-4">
                     @foreach ($hariAktif as $hari)
-                        <div class="rounded-xl bg-surface-container-low p-4">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                             <p class="font-bold text-on-surface text-[15px] capitalize">{{ $hari }}</p>
                             <div class="mt-3 space-y-2">
                                 @forelse (($entri[$hari] ?? collect()) as $sel)
-                                    <div class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
+                                    <div class="ui-card ui-schedule-item flex items-center gap-3 rounded-xl bg-surface-container-lowest p-3 shadow-sm">
                                         <span class="text-[12px] font-bold text-primary whitespace-nowrap">{{ substr($sel->jam_mulai, 0, 5) }}–{{ substr($sel->jam_selesai, 0, 5) }}</span>
                                         <div class="min-w-0 flex-1">
                                             <p class="font-semibold text-on-surface text-[14px]">{{ $sel->label() }}{{ $sel->jenis === 'mapel' ? ' — '.$sel->mapel->nama : '' }}</p>
                                             <p class="text-[12px] text-on-surface-variant">{{ $sel->pengajar?->name ?? '—' }}@if ($sel->pengajar && ! $sel->pengajar->is_active) <span class="ml-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-surface-container-high text-on-surface-variant">Nonaktif</span>@endif</p>
                                         </div>
-                                        <div class="flex items-center gap-1 shrink-0">
+                                        <div class="ui-schedule-actions flex items-center gap-1 shrink-0">
                                             <a href="{{ route('admin.jadwal.edit', $sel) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed transition-colors" title="Ubah">
                                                 <span class="material-symbols-outlined text-[20px]">edit</span>
                                             </a>

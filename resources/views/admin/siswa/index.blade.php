@@ -1,11 +1,11 @@
 <x-app-layout>
 
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex items-center justify-between px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex items-center justify-between px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Daftar Siswa</h2>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('admin.siswa.impor') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 border border-outline-variant text-on-surface text-sm font-semibold rounded-lg hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-[18px]">upload</span>Impor</a>
+                    <a href="{{ route('admin.siswa.impor') }}" class="ui-soft-card inline-flex items-center gap-1.5 px-5 py-2.5 border border-outline-variant text-on-surface text-sm font-semibold rounded-lg hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-[18px]">upload</span>Impor</a>
                     <a href="{{ route('admin.siswa.create') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-container shadow-sm transition-colors"><span class="material-symbols-outlined text-[18px]">add</span>Tambah Siswa</a>
                 </div>
             </div>
@@ -37,7 +37,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             var status = document.getElementById('status');
             var tahun = document.getElementById('tahun_ajaran_id');
             var hasil = document.getElementById('hasil-siswa');
@@ -50,17 +50,21 @@
             }
 
             function reload() {
-                fetch('{{ route('admin.siswa.table') }}?' + buildQuery())
+                var motionLoad = window.uiMotion ? window.uiMotion.loading(hasil) : null;
+                window.siakadFetch('{{ route('admin.siswa.table') }}?' + buildQuery())
                     .then(function (response) {
                         if (!response.ok) throw new Error('Gagal memuat data (' + response.status + ')');
                         return response.text();
                     })
                     .then(function (html) {
-                        hasil.innerHTML = html;
+                        if (motionLoad && !motionLoad.current()) return;
+                        if (motionLoad) motionLoad.replace(html); else hasil.innerHTML = html;
                         history.replaceState(null, '', '{{ route('admin.siswa.index') }}?' + buildQuery());
                         initTabelData('#tabel-siswa', 'Belum ada siswa.');
                     })
                     .catch(function () {
+                        if (motionLoad && !motionLoad.current()) return;
+                        if (motionLoad) motionLoad.finish();
                         hasil.innerHTML = '<p class="text-error text-sm py-8 text-center">Gagal memuat data. Coba lagi.</p>';
                     });
             }

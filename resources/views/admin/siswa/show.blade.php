@@ -6,7 +6,7 @@
                 <p class="text-[13px] text-on-surface-variant">{{ $siswa->nis }} &middot; {{ $siswa->nama }}</p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('admin.siswa.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 border border-outline-variant text-on-surface text-sm font-semibold rounded-lg hover:bg-surface-container-low transition-colors">
+                <a href="{{ route('admin.siswa.index') }}" class="ui-soft-card inline-flex items-center gap-1.5 px-4 py-2.5 border border-outline-variant text-on-surface text-sm font-semibold rounded-lg hover:bg-surface-container-low transition-colors">
                     <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                     Kembali
                 </a>
@@ -18,7 +18,7 @@
         </div>
 
         <div class="grid md:grid-cols-5 gap-4 items-start">
-            <div class="md:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6 text-center">
+            <div class="ui-card md:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6 text-center">
                 @if ($siswa->foto)
                     <img src="{{ Storage::url($siswa->foto) }}" alt="Foto {{ $siswa->nama }}" class="mx-auto w-32 h-32 rounded-2xl object-cover shadow">
                 @else
@@ -38,7 +38,7 @@
                 <span class="mt-3 inline-block px-2.5 py-1 rounded-full text-[11px] font-bold {{ $warnaStatus }}">{{ ucfirst($siswa->status) }}</span>
             </div>
 
-            <div class="md:col-span-3 bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
+            <div class="ui-card md:col-span-3 bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
                 <h3 class="font-bold text-on-surface text-[15px]">Identitas</h3>
                 <dl class="mt-4 space-y-3 text-[13px]">
                     <div class="flex justify-between gap-4"><dt class="text-on-surface-variant">NIS</dt><dd class="font-semibold text-on-surface text-right">{{ $siswa->nis }}</dd></div>

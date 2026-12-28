@@ -2,7 +2,7 @@
 
 
         <div class="w-full grid lg:grid-cols-5 gap-4 items-start">
-            <div class="lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+            <div class="ui-card lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
                 <h3 class="font-bold text-on-surface text-[15px] mb-6">Akun Pengguna</h3>
                 <form method="post" action="{{ route('admin.pengguna.update', $pengguna) }}" class="space-y-6">
                     @csrf
@@ -45,7 +45,7 @@
             </div>
 
             <div class="lg:col-span-2 space-y-4">
-            <div class="p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+            <div class="ui-card p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
                 <h3 class="text-lg font-medium">Reset Password</h3>
                 <form method="post" action="{{ route('admin.pengguna.password', $pengguna) }}" class="mt-4 space-y-4">
                     @csrf
@@ -72,15 +72,16 @@
                 </form>
             </div>
 
-            <div class="p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+            <div class="ui-card p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
                 <h3 class="text-lg font-medium">Status Akun</h3>
                 <p class="mt-1 text-[13px] text-on-surface-variant">Akun nonaktif tidak bisa login sampai diaktifkan kembali.</p>
-                <form method="post" action="{{ route('admin.pengguna.status', $pengguna) }}" class="mt-4">
-                    @csrf
-                    @method('patch')
-                    <input type="hidden" name="is_active" value="{{ $pengguna->is_active ? 0 : 1 }}">
-                    <x-primary-button>{{ $pengguna->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</x-primary-button>
-                </form>
+                <p class="mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold {{ $pengguna->is_active ? 'bg-green-100 text-green-800' : 'bg-surface-container-high text-on-surface-variant' }}">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{ $pengguna->is_active ? 'check_circle' : 'block' }}</span>
+                    {{ $pengguna->is_active ? 'Aktif' : 'Nonaktif' }}
+                </p>
+                @if (in_array($pengguna->role, ['guru_kelas', 'guru_mapel'], true))
+                    <a href="{{ route('admin.guru.edit', $pengguna) }}" class="mt-4 inline-flex items-center gap-2 rounded-xl border border-outline-variant px-4 py-2 text-sm font-semibold text-primary">Kelola Status Guru<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></a>
+                @endif
             </div>
             </div>
         </div>

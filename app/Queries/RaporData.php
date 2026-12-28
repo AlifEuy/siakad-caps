@@ -12,7 +12,9 @@ use App\Models\NilaiEkskul;
 use App\Models\NilaiP5;
 use App\Models\Pengaturan;
 use App\Models\ProjekP5;
+use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Models\TahunAjaran;
 use App\Models\Tp;
 use Illuminate\Support\Carbon;
 
@@ -24,28 +26,33 @@ class RaporData
 {
     public function __construct(private AmpuanGuru $ampuan) {}
 
-    public function untuk(Siswa $siswa): array
+    public function untuk(Siswa $siswa, ?Rombel $rombel = null, ?TahunAjaran $periode = null): array
     {
+        $siswa = clone $siswa;
+        if ($rombel !== null) {
+            $siswa->setRelation('rombel', $rombel);
+        }
         $siswa->loadMissing(['rombel.tahunAjaran', 'rombel.wali', 'orangTua']);
         $rombel = $siswa->rombel;
-        $tahun = $rombel->tahunAjaran->efektif();
+        $tahun = $periode ?? $rombel->tahunAjaran->efektif();
 
         return [
             'siswa' => $siswa,
             'rombel' => $rombel,
             'tahun' => $tahun,
-            'mapel' => $this->mapel($siswa, $rombel->id, $tahun->id),
+            'mapel' => $this->mapel($siswa, $rombel->id, $tahun->id, $rombel->tingkat),
             'p5' => $this->p5($siswa, $tahun->id),
             'ekskul' => $this->ekskul($siswa, $tahun->id),
             'presensi' => $this->presensi($siswa, $rombel->id, $tahun),
             'catatan' => CatatanWali::where('siswa_id', $siswa->id)->where('tahun_ajaran_id', $tahun->id)->first()?->teks,
-            'keputusan' => $this->keputusan($siswa, $rombel->tahunAjaran->identitas()->id),
+            'keputusan' => $periode && $periode->semester !== TahunAjaran::SEMESTER_GENAP
+                ? null : $this->keputusan($siswa, $rombel->tahunAjaran->identitas()->id, $periode !== null),
             'pengesahan' => $this->pengesahan($siswa),
         ];
     }
 
     /** @return list<array{mapel: Mapel, nilai: ?int, ambang: ?int, deskripsi: ?string}> */
-    private function mapel(Siswa $siswa, int $rombelId, int $tahunId): array
+    private function mapel(Siswa $siswa, int $rombelId, int $tahunId, int $tingkat): array
     {
         $mapelIds = $this->ampuan->mapelRombelIds($rombelId);
 
@@ -54,9 +61,9 @@ class RaporData
         }
 
         $mapels = Mapel::whereIn('id', $mapelIds)->orderBy('nama')->get();
-        $tpIds = Tp::whereIn('mapel_id', $mapelIds)->pluck('id');
+        $tpIds = Tp::whereIn('mapel_id', $mapelIds)->untukTingkat($tingkat)->pluck('id');
         $nilai = Nilai::whereIn('tp_id', $tpIds)->where('tahun_ajaran_id', $tahunId)->where('siswa_id', $siswa->id)->get()->groupBy('tp_id');
-        $tpPerMapel = Tp::with('kktp')->whereIn('mapel_id', $mapelIds)->orderBy('urutan')->get()->groupBy('mapel_id');
+        $tpPerMapel = Tp::with('kktp')->whereIn('mapel_id', $mapelIds)->untukTingkat($tingkat)->orderBy('urutan')->get()->groupBy('mapel_id');
 
         return $mapels->map(function (Mapel $mapel) use ($nilai, $tpPerMapel) {
             $sumatif = collect();
@@ -136,9 +143,10 @@ class RaporData
         ];
     }
 
-    private function keputusan(Siswa $siswa, int $tahunId): ?string
+    private function keputusan(Siswa $siswa, int $tahunId, bool $batasiTahun = false): ?string
     {
-        $putusan = Kenaikan::with('tujuan')->where('siswa_id', $siswa->id)->latest('tahun_ajaran_id')->first();
+        $putusan = Kenaikan::with('tujuan')->where('siswa_id', $siswa->id)
+            ->when($batasiTahun, fn ($query) => $query->where('tahun_ajaran_id', $tahunId))->latest('tahun_ajaran_id')->first();
 
         if (! $putusan) {
             return null;

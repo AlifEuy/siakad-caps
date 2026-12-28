@@ -53,7 +53,7 @@
         </div>
 
         <div class="lg:col-span-2 space-y-4">
-            <div class="rounded-xl bg-surface-container-low p-4">
+            <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                 <div class="flex items-center justify-between">
                     <p class="font-bold text-on-surface text-[15px]">Keterisian</p>
                     <span class="text-[12px] text-on-surface-variant">{{ $keterisian['terisi'] }}/{{ $keterisian['total'] }}</span>
@@ -63,7 +63,7 @@
                 </div>
                 <p class="mt-2 text-[12px] text-on-surface-variant">{{ $ekskul->nama }} ({{ ucfirst($ekskul->jenis) }}) &middot; {{ $rombel->tahunAjaran->nama }} {{ ucfirst($rombel->tahunAjaran->semester) }}</p>
             </div>
-            <div class="rounded-xl bg-surface-container-low p-4 text-[12px] text-on-surface-variant">
+            <div class="ui-soft-card rounded-xl bg-surface-container-low p-4 text-[12px] text-on-surface-variant">
                 Nilai kualitatif: predikat bebas (mis. Baik, Sangat Baik) + deskripsi kegiatan siswa.
             </div>
         </div>

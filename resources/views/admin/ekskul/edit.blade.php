@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="w-full max-w-2xl p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+    <div class="ui-card w-full max-w-2xl p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
         <form method="post" action="{{ route('admin.ekskul.update', $ekskul) }}" class="space-y-6">
             @csrf
             @method('put')

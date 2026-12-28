@@ -1,8 +1,8 @@
 <x-app-layout>
 
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex items-center justify-between px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex items-center justify-between px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Daftar Periode</h2>
                 <div class="flex items-center gap-3">
                     <a href="{{ route('admin.ppdb-pendaftar.index') }}" class="text-sm font-semibold text-primary hover:underline">Lihat Pendaftar</a>
@@ -70,7 +70,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             initTabelData('#tabel-periode', 'Belum ada periode.');
         });
     </script>

@@ -7,7 +7,7 @@
             Gunakan NIK dan tanggal lahir yang sama dengan saat mendaftar. Hanya berkas yang ditolak yang perlu diunggah ulang.
         </div>
 
-        <form method="post" action="{{ route('ppdb.perbaikan.periksa') }}" class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
+        <form method="post" action="{{ route('ppdb.perbaikan.periksa') }}" class="ui-card mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
             @csrf
             <div>
                 <x-input-label for="nik" value="NIK Calon Siswa (16 digit)" />

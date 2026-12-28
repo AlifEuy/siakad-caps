@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Buku Rapor{{ $anak ? ' — '.$anak->nama : '' }}</h2>
                 <div class="mt-3">
                     @include('orangtua.portal._nav')
@@ -14,13 +14,13 @@
                 @elseif (! $anak->rombel)
                     @include('orangtua.portal.kosong', ['semua' => $semua, 'anak' => null, 'pesan' => 'Anak ini tidak bersekolah aktif. Lihat arsip di Buku Rapor.'])
                 @else
-                    <div class="rounded-xl bg-surface-container-low p-4">
+                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <p class="font-bold text-on-surface text-[15px]">{{ $anak->nama }}</p>
                         <p class="mt-1 text-[13px] text-on-surface-variant">NIS {{ $anak->nis }} &middot; Kelas {{ $anak->rombel->nama }} &middot; {{ $anak->rombel->tahunAjaran->nama }} &middot; Wali: {{ $anak->rombel->wali->name ?? '—' }}@if ($anak->rombel->wali && ! $anak->rombel->wali->is_active) (Nonaktif)@endif</p>
                     </div>
 
                     {{-- Rapor terbaru (semester berjalan) --}}
-                    <div class="rounded-xl bg-surface-container-lowest shadow p-5">
+                    <div class="ui-card rounded-xl bg-surface-container-lowest shadow p-5">
                         <div class="flex items-center justify-between gap-2">
                             <div>
                                 <p class="font-bold text-on-surface text-[15px]">Kelas {{ $anak->rombel->nama }} — {{ $anak->rombel->tahunAjaran->nama }}</p>
@@ -34,7 +34,7 @@
                         </div>
 
                         @if (! empty($catatan))
-                            <div class="mt-3 rounded-xl bg-surface-container-low p-3">
+                            <div class="ui-soft-card mt-3 rounded-xl bg-surface-container-low p-3">
                                 <p class="text-[11px] uppercase tracking-wider text-outline font-semibold">Catatan Wali Kelas</p>
                                 <p class="mt-1 text-[13px] text-on-surface">{{ $catatan }}</p>
                             </div>
@@ -55,11 +55,11 @@
                     {{-- Arsip (tahun ajaran sebelumnya) --}}
                     @php($arsipTampil = $arsip->reject(fn ($r) => $r->tahun_ajaran_id === $aktifId))
                     @if ($arsipTampil->isNotEmpty())
-                        <div class="rounded-xl bg-surface-container-lowest shadow p-5">
+                        <div class="ui-card rounded-xl bg-surface-container-lowest shadow p-5">
                             <p class="font-bold text-on-surface text-[15px] mb-3">Arsip Rapor</p>
                             <div class="space-y-3">
                                 @foreach ($arsipTampil as $riwayat)
-                                    <div class="rounded-xl bg-surface-container-low p-4">
+                                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                                         <div class="flex items-center justify-between gap-2">
                                             <div>
                                                 <p class="font-bold text-on-surface text-[14px]">Kelas {{ $riwayat->asal?->nama ?? '—' }} — {{ $riwayat->tahunAjaran?->nama ?? '—' }}</p>
@@ -80,10 +80,13 @@
                             </div>
                         </div>
                     @else
-                        <div class="rounded-xl bg-surface-container-low p-4 text-center">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4 text-center">
                             <p class="text-[13px] text-on-surface-variant">Belum ada arsip rapor.</p>
                         </div>
                     @endif
+                @endif
+                @if ($anak)
+                    @include('rapor._arsip', ['dokumenArsip' => $dokumenArsip])
                 @endif
             </div>
         </div>

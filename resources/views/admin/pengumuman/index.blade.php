@@ -1,8 +1,8 @@
 <x-app-layout>
 
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex items-center justify-between px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex items-center justify-between px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Pengumuman</h2>
                 <a href="{{ route('admin.pengumuman.create') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-container shadow-sm transition-colors"><span class="material-symbols-outlined text-[18px]">add</span>Tambah Pengumuman</a>
             </div>
@@ -46,7 +46,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             initTabelData('#tabel-pengumuman', 'Belum ada pengumuman.');
         });
     </script>

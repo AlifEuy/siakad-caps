@@ -3,6 +3,7 @@
 namespace App\Actions\Siswa;
 
 use App\Models\Absensi;
+use App\Models\ArsipRapor;
 use App\Models\CatatanWali;
 use App\Models\Nilai;
 use App\Models\NilaiEkskul;
@@ -40,7 +41,8 @@ class HapusSiswa
 
     private function berdata(Siswa $siswa): bool
     {
-        return Nilai::where('siswa_id', $siswa->id)->exists()
+        return ArsipRapor::where('siswa_id', $siswa->id)->exists()
+            || Nilai::where('siswa_id', $siswa->id)->exists()
             || NilaiP5::where('siswa_id', $siswa->id)->exists()
             || NilaiEkskul::where('siswa_id', $siswa->id)->exists()
             || Absensi::where('siswa_id', $siswa->id)->exists()

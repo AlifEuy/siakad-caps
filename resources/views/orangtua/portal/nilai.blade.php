@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Nilai &amp; Perkembangan — {{ $anak->nama }}</h2>
                 <div class="mt-3">
                     @include('orangtua.portal._nav')
@@ -10,7 +10,7 @@
 
             <div class="px-6 pb-6 space-y-3">
                 @forelse ($laporan['mapel'] as $row)
-                    <div class="rounded-xl bg-surface-container-low p-4">
+                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <div class="flex items-center justify-between gap-2">
                             <p class="font-bold text-on-surface text-[15px]">{{ $row['mapel']->nama }}</p>
                             @if ($row['nilai'] === null || $row['ambang'] === null)

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FilterNilaiRequest;
-use App\Models\Tp;
 use App\Queries\NilaiGrid;
 use Illuminate\View\View;
 
@@ -28,10 +27,10 @@ class NilaiController extends Controller
         return view('admin.nilai._table', $data + ['tab' => $request->input('tab', 'input')]);
     }
 
-    public function tpOptions(FilterNilaiRequest $request): View
+    public function tpOptions(FilterNilaiRequest $request, NilaiGrid $grid): View
     {
         return view('admin.nilai._tp_options', [
-            'tps' => Tp::where('mapel_id', $request->input('mapel_id'))->orderBy('fase')->orderBy('urutan')->get(),
+            'tps' => $grid->data($request->input('mapel_id'), $request->input('rombel_id'), null)['tps'],
         ]);
     }
 }

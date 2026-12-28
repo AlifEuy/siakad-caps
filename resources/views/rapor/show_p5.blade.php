@@ -1,17 +1,18 @@
 <x-app-layout>
-    @php($paramsRapor = $konteks === 'orang-tua' ? ['siswa' => $laporan['siswa']] : ['rombel' => $laporan['rombel'], 'siswa' => $laporan['siswa']])
+    @php($paramsRapor = $paramsRapor ?? ($konteks === 'orang-tua' ? ['siswa' => $laporan['siswa']->id] : ['rombel' => $laporan['rombel']->id, 'siswa' => $laporan['siswa']->id]))
+    @php($periodeParams = isset($periodeRapor) ? ['periode' => $periodeRapor] : [])
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <div>
                     <h2 class="text-[20px] font-bold text-on-surface">Rapor P5 — {{ $laporan['siswa']->nama }}</h2>
                     <p class="text-[13px] text-on-surface-variant">Kelas {{ $laporan['rombel']->nama }} &middot; {{ $laporan['tahun']->nama }} {{ ucfirst($laporan['tahun']->semester) }}</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route($konteks.'.rapor.pratinjau-p5', $paramsRapor) }}?kertas=A4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Pratinjau</a>
-                    <a href="{{ route($konteks.'.rapor.unduh-p5', $paramsRapor) }}?kertas=A4" class="px-4 py-2 rounded-full bg-primary text-on-primary text-sm font-semibold">Unduh A4</a>
-                    <a href="{{ route($konteks.'.rapor.unduh-p5', $paramsRapor) }}?kertas=F4" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">F4</a>
-                    <a href="{{ route($konteks.'.rapor.show', $paramsRapor) }}" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">‹ Rapor Utama</a>
+                    <a href="{{ route($konteks.'.rapor.pratinjau-p5', $paramsRapor + ['kertas' => 'A4'] + $periodeParams) }}" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">Pratinjau</a>
+                    <a href="{{ route($konteks.'.rapor.unduh-p5', $paramsRapor + ['kertas' => 'A4'] + $periodeParams) }}" class="px-4 py-2 rounded-full bg-primary text-on-primary text-sm font-semibold">Unduh A4</a>
+                    <a href="{{ route($konteks.'.rapor.unduh-p5', $paramsRapor + ['kertas' => 'F4'] + $periodeParams) }}" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">F4</a>
+                    <a href="{{ route($konteks.'.rapor.show', $paramsRapor + $periodeParams) }}" class="px-4 py-2 rounded-full border border-outline-variant text-on-surface text-sm font-semibold">‹ Rapor Utama</a>
                 </div>
             </div>
 

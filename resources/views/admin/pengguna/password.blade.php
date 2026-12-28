@@ -7,7 +7,7 @@
                 <p class="text-sm">Password: <strong>{{ session('kredensial')['password'] }}</strong></p>
             </div>
         @endif
-        <div class="lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+        <div class="ui-card lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
             <h3 class="font-bold text-on-surface text-[15px] mb-6">Reset Password — {{ $pengguna->name }}</h3>
             <form method="post" action="{{ route('admin.pengguna.password', $pengguna) }}" class="space-y-6">
                 @csrf
@@ -36,7 +36,7 @@
                 <a href="{{ route('admin.pengguna.index') }}" class="ml-3 text-sm text-on-surface-variant hover:underline">Batal</a>
             </form>
         </div>
-        <div class="lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
+        <div class="ui-card lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[20px]">info</span>
                 <p class="font-bold text-on-surface text-[14px]">Petunjuk</p>

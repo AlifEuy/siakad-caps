@@ -9,6 +9,7 @@ use App\Models\FinalisasiRapor as Finalisasi;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Queries\AmpuanGuru;
+use App\Queries\ArsipRaporSiswa;
 use App\Queries\CatatanGrid;
 use App\Queries\KesiapanRapor;
 use App\Queries\RaporData;
@@ -37,13 +38,14 @@ class RaporController extends Controller
         ]);
     }
 
-    public function rombel(Rombel $rombel, KesiapanRapor $kesiapan, CatatanGrid $grid): View
+    public function rombel(Rombel $rombel, KesiapanRapor $kesiapan, CatatanGrid $grid, ArsipRaporSiswa $arsip): View
     {
         return view('rapor.rombel', [
             'rombel' => $rombel->load('tahunAjaran'),
             'siap' => $kesiapan->untukRombel($rombel, 'admin'),
             'terkunci' => Finalisasi::terkunci($rombel),
             'konteks' => 'admin',
+            'dokumenArsip' => $arsip->rombel($rombel),
             'catatanBaris' => $grid->data($rombel->id, null)['baris'],
         ]);
     }

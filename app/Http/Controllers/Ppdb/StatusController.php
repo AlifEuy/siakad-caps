@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Ppdb;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pendaftar;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -14,7 +15,7 @@ class StatusController extends Controller
         return view('ppdb.status', ['hasil' => null]);
     }
 
-    public function periksa(Request $request): View
+    public function periksa(Request $request): View|RedirectResponse
     {
         $data = $request->validate([
             'no_registrasi' => ['required', 'string'],

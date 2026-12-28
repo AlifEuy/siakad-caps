@@ -6,6 +6,18 @@ beforeEach(function () {
     $this->admin = User::factory()->create(['role' => 'admin']);
 });
 
+test('halaman edit pengguna merender status akun untuk setiap peran', function (string $role) {
+    $pengguna = User::factory()->create(['role' => $role]);
+
+    $response = $this->actingAs($this->admin)->get(route('admin.pengguna.edit', $pengguna));
+
+    $response->assertOk()->assertSee('Status Akun')->assertSee('Aktif');
+
+    if (in_array($role, ['guru_kelas', 'guru_mapel'], true)) {
+        $response->assertSee(route('admin.guru.edit', $pengguna), false);
+    }
+})->with(['admin', 'guru_kelas', 'guru_mapel', 'orang_tua']);
+
 test('admin bisa membuat akun admin', function () {
     $response = $this->actingAs($this->admin)->post('/admin/pengguna', [
         'name' => 'Admin Baru',

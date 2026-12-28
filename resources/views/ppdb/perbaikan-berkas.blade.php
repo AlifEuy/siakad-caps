@@ -7,11 +7,11 @@
             Periksa catatan panitia pada tiap berkas, lalu unggah berkas pengganti yang jelas dan tidak buram.
         </div>
 
-        <form method="post" action="{{ route('ppdb.perbaikan.simpan') }}" enctype="multipart/form-data" class="mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
+        <form method="post" action="{{ route('ppdb.perbaikan.simpan') }}" enctype="multipart/form-data" class="ui-card mt-6 rounded-xl bg-surface-container-lowest p-6 shadow space-y-5">
             @csrf
             @foreach (\App\Models\Pendaftar::BERKAS as $jenis => $kolom)
                 @continue($pendaftar->statusVerifikasi($jenis) !== \App\Models\Pendaftar::VERIF_TIDAK_SESUAI)
-                <div class="rounded-xl bg-surface-container-low p-4">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                     <x-input-label for="dok_{{ $jenis }}" :value="['kk' => 'Kartu Keluarga (PDF/gambar, maks 4 MB)', 'akta' => 'Akta Kelahiran (PDF/gambar, maks 4 MB)', 'foto' => 'Pas Foto (gambar, maks 2 MB)'][$jenis]" />
                     @if ($pendaftar->catatanVerifikasiBerkas($jenis))
                         <p class="mt-1 text-[12px] text-error">Catatan: {{ $pendaftar->catatanVerifikasiBerkas($jenis) }}</p>

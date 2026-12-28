@@ -7,10 +7,11 @@ use App\Models\Rombel;
 use App\Models\User;
 use App\Queries\KesiapanRapor;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class FinalisasiRapor
 {
-    public function __construct(private KesiapanRapor $kesiapan) {}
+    public function __construct(private KesiapanRapor $kesiapan, private SimpanArsipRapor $arsip) {}
 
     /**
      * @return array{ok: bool, kurang: list<string>}
@@ -38,12 +39,15 @@ class FinalisasiRapor
             return ['ok' => false, 'kurang' => $kurang];
         }
 
-        Finalisasi::create([
-            'rombel_id' => $rombel->id,
-            'tahun_ajaran_id' => $rombel->tahunAjaran->efektif()->id,
-            'finalized_at' => Carbon::now(),
-            'finalized_by' => $user->id,
-        ]);
+        DB::transaction(function () use ($rombel, $user): void {
+            $finalisasi = Finalisasi::create([
+                'rombel_id' => $rombel->id,
+                'tahun_ajaran_id' => $rombel->tahunAjaran->efektif()->id,
+                'finalized_at' => Carbon::now(),
+                'finalized_by' => $user->id,
+            ]);
+            $this->arsip->handle($finalisasi);
+        });
 
         return ['ok' => true, 'kurang' => []];
     }

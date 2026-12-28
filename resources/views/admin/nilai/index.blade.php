@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Penilaian</h2>
                 <div class="flex items-center gap-2 text-sm font-semibold">
                     <a href="{{ route('admin.nilai.index', ['tab' => 'input'] + request()->only(['mapel_id', 'rombel_id', 'tp_id'])) }}" class="px-4 py-2 rounded-full {{ $tab === 'input' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant' }}">Rincian Nilai</a>
@@ -45,7 +45,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             var mapel = document.getElementById('mapel_id');
             var rombel = document.getElementById('rombel_id');
             var tp = document.getElementById('tp_id');
@@ -66,23 +66,27 @@
             }
 
             function reload() {
-                fetch('{{ route('admin.nilai.table') }}?' + buildQuery())
+                var motionLoad = window.uiMotion ? window.uiMotion.loading(hasil) : null;
+                window.siakadFetch('{{ route('admin.nilai.table') }}?' + buildQuery())
                     .then(function (response) {
                         if (!response.ok) throw new Error('Gagal memuat data (' + response.status + ')');
                         return response.text();
                     })
                     .then(function (html) {
-                        hasil.innerHTML = html;
+                        if (motionLoad && !motionLoad.current()) return;
+                        if (motionLoad) motionLoad.replace(html); else hasil.innerHTML = html;
                         history.replaceState(null, '', '{{ route('admin.nilai.index') }}?' + buildQuery());
                         sinkron();
                     })
                     .catch(function () {
+                        if (motionLoad && !motionLoad.current()) return;
+                        if (motionLoad) motionLoad.finish();
                         hasil.innerHTML = '<p class="text-error text-sm py-8 text-center">Gagal memuat data. Coba lagi.</p>';
                     });
             }
 
             function reloadTpOptions() {
-                return fetch('{{ route('admin.nilai.tp-options') }}?mapel_id=' + (mapel ? mapel.value : ''))
+                return window.siakadFetch('{{ route('admin.nilai.tp-options') }}?' + buildQuery())
                     .then(function (response) {
                         if (!response.ok) throw new Error('Gagal memuat TP');
                         return response.text();
@@ -92,8 +96,9 @@
                     });
             }
 
-            [rombel, tp].forEach(function (el) {
-                if (el) el.addEventListener('change', reload);
+            if (tp) tp.addEventListener('change', reload);
+            if (rombel) rombel.addEventListener('change', function () {
+                reloadTpOptions().catch(function () {}).finally(reload);
             });
             if (mapel) mapel.addEventListener('change', function () {
                 reloadTpOptions().catch(function () {}).finally(reload);

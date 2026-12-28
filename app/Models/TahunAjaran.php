@@ -95,6 +95,10 @@ class TahunAjaran extends Model
             return 'Tidak bisa menghapus tahun ajaran yang sedang aktif. Aktifkan periode lain terlebih dahulu.';
         }
 
+        if (FinalisasiRapor::where('tahun_ajaran_id', $this->id)->exists()) {
+            return "Tidak bisa menghapus {$this->nama} karena masih memiliki rapor final.";
+        }
+
         if ($this->rombel()->exists()) {
             return "Tidak bisa menghapus {$this->nama} karena masih memiliki data rombel.";
         }

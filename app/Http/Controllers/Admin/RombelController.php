@@ -6,6 +6,7 @@ use App\Actions\Rombel\SimpanRombel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RombelRequest;
 use App\Http\Requests\FilterRombelRequest;
+use App\Models\FinalisasiRapor;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use App\Models\User;
@@ -86,6 +87,10 @@ class RombelController extends Controller
     {
         if ($rombel->siswa()->aktif()->exists()) {
             return back()->withErrors(['rombel' => 'Rombel berisi siswa aktif sehingga tidak bisa dihapus.']);
+        }
+
+        if (FinalisasiRapor::where('rombel_id', $rombel->id)->exists()) {
+            return back()->withErrors(['rombel' => 'Rombel memiliki rapor final sehingga tidak bisa dihapus.']);
         }
 
         $rombel->delete();

@@ -1,7 +1,7 @@
 <x-app-layout>
 
     <div class="w-full grid lg:grid-cols-5 gap-4 items-start">
-        <div class="lg:col-span-3 bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
+        <div class="ui-card lg:col-span-3 bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
             <form method="post" action="{{ route('admin.ppdb-periode.update', $periode) }}" class="space-y-6">
                 @csrf
                 @method('put')
@@ -64,7 +64,7 @@
                     <x-primary-button>Simpan</x-primary-button>
                 </form>
             </div>
-            <div class="lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
+            <div class="ui-card lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
                 <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-primary text-[20px]">info</span>
                     <p class="font-bold text-on-surface text-[14px]">Ketentuan Periode</p>
@@ -80,7 +80,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             var total = document.getElementById('kuota');
             var jalur = ['kuota_zonasi', 'kuota_afirmasi', 'kuota_pindah'].map(function (id) {
                 return document.getElementById(id);

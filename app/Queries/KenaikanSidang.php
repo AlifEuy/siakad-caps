@@ -30,7 +30,7 @@ class KenaikanSidang
         $siswa = Siswa::where('rombel_id', $rombel->id)->aktif()->orderBy('nama')->get();
 
         $mapels = Mapel::whereIn('id', $this->ampuan->mapelRombelIds($rombel->id))->orderBy('nama')->get();
-        $tps = Tp::with('kktp')->whereIn('mapel_id', $mapels->pluck('id'))->orderBy('urutan')->get();
+        $tps = Tp::with('kktp')->whereIn('mapel_id', $mapels->pluck('id'))->untukTingkat($rombel->tingkat)->orderBy('urutan')->get();
         $nilai = Nilai::whereIn('tp_id', $tps->pluck('id'))
             ->where('tahun_ajaran_id', $tahunId)
             ->whereIn('siswa_id', $siswa->pluck('id'))

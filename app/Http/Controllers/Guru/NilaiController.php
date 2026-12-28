@@ -8,7 +8,6 @@ use App\Http\Requests\FilterNilaiRequest;
 use App\Http\Requests\StoreNilaiRequest;
 use App\Models\Rombel;
 use App\Models\Tp;
-use App\Queries\AmpuanGuru;
 use App\Queries\NilaiGrid;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -33,14 +32,13 @@ class NilaiController extends Controller
         return view('guru.nilai._table', $data + ['tab' => $request->input('tab', 'input')]);
     }
 
-    public function tpOptions(FilterNilaiRequest $request, AmpuanGuru $ampuan): View
+    public function tpOptions(FilterNilaiRequest $request, NilaiGrid $grid): View
     {
-        $mapelId = (int) $request->input('mapel_id');
-        $tps = $mapelId && $ampuan->bolehKelolaTp($request->user(), $mapelId)
-            ? Tp::where('mapel_id', $mapelId)->orderBy('fase')->orderBy('urutan')->get()
-            : collect();
+        $data = $grid->data($request->input('mapel_id'), $request->input('rombel_id'), null, $request->user());
 
-        return view('guru.nilai._tp_options', ['tps' => $tps]);
+        return view('guru.nilai._tp_options', [
+            'tps' => $data['mapel']?->id === (int) $request->input('mapel_id') ? $data['tps'] : collect(),
+        ]);
     }
 
     public function store(StoreNilaiRequest $request, SimpanNilai $simpan): RedirectResponse

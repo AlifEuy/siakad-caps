@@ -16,7 +16,7 @@
                 <td>
                     <div class="flex items-center gap-3">
                         @if ($row->foto)
-                            <img src="{{ Storage::url($row->foto) }}" alt="Foto {{ $row->nama }}" class="w-9 h-9 rounded-full object-cover flex-shrink-0">
+                            <img src="{{ Storage::url($row->foto) }}" alt="Foto {{ $row->nama }}" loading="lazy" decoding="async" width="36" height="36" class="w-9 h-9 rounded-full object-cover flex-shrink-0">
                         @else
                             <span class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center text-[13px] font-bold flex-shrink-0">{{ strtoupper(mb_substr($row->nama, 0, 1)) }}</span>
                         @endif

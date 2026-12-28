@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">TP &amp; KKTP</h2>
                 <div class="flex items-center gap-3">
                     <select id="mapel_id" class="border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
@@ -21,11 +21,11 @@
             </div>
         </div>
 
-        <div class="mt-4 bg-surface-container-lowest rounded-xl shadow p-6">
+        <div class="ui-card mt-4 bg-surface-container-lowest rounded-xl shadow p-6">
             <p class="font-bold text-on-surface text-[15px]">Acuan CP (read-only)</p>
             <div class="mt-3 space-y-3">
                 @forelse ($cp as $row)
-                    <div class="rounded-xl bg-surface-container-low p-4">
+                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                         <p class="text-[12px] font-bold text-primary">{{ $row->mapel->kode }} &middot; Fase {{ $row->fase }}</p>
                         <p class="mt-1 text-[13px] text-on-surface">{{ $row->teks }}</p>
                     </div>
@@ -38,7 +38,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             var mapel = document.getElementById('mapel_id');
             var hasil = document.getElementById('hasil-tp');
 
@@ -53,17 +53,21 @@
             }
 
             function reload() {
-                fetch('{{ route('guru.tp.table') }}?' + buildQuery())
+                var motionLoad = window.uiMotion ? window.uiMotion.loading(hasil) : null;
+                window.siakadFetch('{{ route('guru.tp.table') }}?' + buildQuery())
                     .then(function (response) {
                         if (!response.ok) throw new Error('Gagal memuat data (' + response.status + ')');
                         return response.text();
                     })
                     .then(function (html) {
-                        hasil.innerHTML = html;
+                        if (motionLoad && !motionLoad.current()) return;
+                        if (motionLoad) motionLoad.replace(html); else hasil.innerHTML = html;
                         history.replaceState(null, '', '{{ route('guru.tp.index') }}?' + buildQuery());
                         initTabelTp();
                     })
                     .catch(function () {
+                        if (motionLoad && !motionLoad.current()) return;
+                        if (motionLoad) motionLoad.finish();
                         hasil.innerHTML = '<p class="text-error text-sm py-8 text-center">Gagal memuat data. Coba lagi.</p>';
                     });
             }

@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Ganti Wali — {{ $guru->name }}</h2>
                 <p class="text-[13px] text-on-surface-variant">Akun dinonaktifkan. Tunjuk pengganti untuk setiap rombel di bawah agar tidak kosong.</p>
             </div>
@@ -10,7 +10,7 @@
                 <form method="post" action="{{ route('admin.guru.simpan-wali', $guru) }}" class="space-y-4">
                     @csrf
                     @foreach ($rombels as $rombel)
-                        <div class="rounded-xl bg-surface-container-low p-4">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                             <p class="font-bold text-on-surface text-[15px]">Kelas {{ $rombel->nama }} &middot; {{ $rombel->tahunAjaran->nama }}</p>
                             <div class="mt-3">
                                 <x-input-label for="wali-{{ $rombel->id }}" value="Wali pengganti" />
@@ -60,7 +60,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             document.querySelectorAll('.pilih-wali').forEach(function (el) {
                 el.addEventListener('change', function () {
                     var panel = document.getElementById('baru-' + el.dataset.rombel);

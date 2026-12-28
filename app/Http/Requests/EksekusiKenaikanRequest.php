@@ -52,7 +52,7 @@ class EksekusiKenaikanRequest extends FormRequest
 
                 $aktif = TahunAjaran::aktif();
 
-                if (! $aktif || $aktif->semester !== TahunAjaran::SEMESTER_GENAP) {
+                if (! $aktif || $aktif->semester !== TahunAjaran::SEMESTER_GENAP || $aktif->nama !== $rombel->tahunAjaran->nama) {
                     $validator->errors()->add('semester', 'Naik kelas hanya dari semester Genap. Naik semester dulu.');
 
                     return;

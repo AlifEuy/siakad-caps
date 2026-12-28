@@ -1,7 +1,12 @@
 <x-app-layout>
+    @if ($rombel)
+        <div class="mb-4">
+            @include('absensi._ekspor', ['url' => route('guru.absensi.ekspor'), 'rombelId' => $rombel->id])
+        </div>
+    @endif
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Absensi Harian</h2>
                 <form method="get" action="{{ route('guru.absensi.index') }}" class="flex flex-wrap items-center gap-2">
                     <select name="rombel_id" onchange="this.form.submit()" class="border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
@@ -85,7 +90,7 @@
 
                             <div class="sm:hidden space-y-2">
                                 @foreach ($baris as $row)
-                                    <div class="rounded-xl bg-surface-container-low p-3">
+                                    <div class="ui-soft-card rounded-xl bg-surface-container-low p-3">
                                         @php($warnaNamaMobile = $row['absensi'] ? match ($row['absensi']->status) {
                                             'sakit' => 'text-tertiary',
                                             'izin' => 'text-secondary',
@@ -129,7 +134,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             function terapkanTampilan() {
                 document.querySelectorAll('.absensi-radio').forEach(function (radio) {
                     var span = radio.nextElementSibling;

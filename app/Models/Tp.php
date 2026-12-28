@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -28,6 +29,20 @@ class Tp extends Model
     public function kktp(): HasOne
     {
         return $this->hasOne(Kktp::class);
+    }
+
+    public static function faseUntukTingkat(int $tingkat): string
+    {
+        return match (true) {
+            $tingkat <= 2 => 'A',
+            $tingkat <= 4 => 'B',
+            default => 'C',
+        };
+    }
+
+    public function scopeUntukTingkat(Builder $query, int $tingkat): Builder
+    {
+        return $query->where('fase', self::faseUntukTingkat($tingkat));
     }
 
     public static function faseCocok(string $fase, Mapel $mapel): bool

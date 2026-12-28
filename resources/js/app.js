@@ -1,50 +1,24 @@
 
 
-import jQuery from 'jquery';
-
-window.$ = window.jQuery = jQuery;
-
-import 'datatables.net-dt';
-import '../css/datatables.css';
-
-window.initTabelData = function (selector, teksKosong) {
-    var table = document.querySelector(selector);
-    if (!table) return;
-
-    if ($.fn.DataTable.isDataTable(selector)) {
-        $(selector).DataTable().destroy();
-    }
-
-    $(selector).DataTable({
-        dom: "<'flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4'<'w-full sm:w-72'f><'flex items-center gap-4'l>>" +
-             "<'overflow-x-auto't>" +
-             "<'flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-surface-variant'i p>",
-        language: {
-            emptyTable: teksKosong || 'Belum ada data.',
-            zeroRecords: 'Tidak ada data yang cocok dengan pencarian.',
-            info: 'Menampilkan _START_ hingga _END_ dari _TOTAL_ data',
-            infoEmpty: 'Belum ada data',
-            infoFiltered: '(difilter dari _MAX_ total entri)',
-            lengthMenu: 'Tampilkan _MENU_ entri',
-            search: '',
-            searchPlaceholder: 'Cari...',
-            paginate: { first: 'Pertama', last: 'Terakhir', next: '›', previous: '‹' }
-        }
-    });
-};
-
 import Alpine from 'alpinejs';
+import '../css/ui.css';
+import '../css/ui-future.css';
+import './ui.js';
+import { lockMotionForm } from './ui-motion';
 
-import ApexCharts from 'apexcharts';
+import { preparePageAssets } from './ui-assets';
+import { pageSignal, runPageCallbacks } from './ui-page';
+import { startDashboardNavigation } from './ui-navigation';
 
 window.Alpine = Alpine;
-window.ApexCharts = ApexCharts;
+
 
 Alpine.start();
 
 var SPINNER = '<svg class="animate-spin h-5 w-5 mr-2 inline-block" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
 
 function kunciTombol(form) {
+    if (lockMotionForm(form)) return;
     form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (el) {
         if (el.disabled) return;
         el.disabled = true;
@@ -84,14 +58,18 @@ window.konfirmasiAksi = function (opsi) {
         ya.textContent = opsi.ya || 'Ya, Lanjutkan';
         ya.className = 'flex-1 py-2.5 rounded-full font-semibold text-sm shadow transition-colors ' + gaya.tombol;
 
+        var menutup = false;
         function tutup(hasil) {
+            if (menutup) return;
+            menutup = true;
+            document.removeEventListener('keydown', tombolEscape);
             latar.classList.add('opacity-0');
             kartu.classList.add('opacity-0', 'scale-95');
             setTimeout(function () {
                 akar.classList.add('hidden');
                 akar.classList.remove('flex');
                 selesai(hasil);
-            }, 180);
+            }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 340);
         }
 
         ya.onclick = function () { tutup(true); };
@@ -114,30 +92,39 @@ window.konfirmasiAksi = function (opsi) {
                 kartu.classList.remove('opacity-0', 'scale-95');
             });
         });
-        setTimeout(function () { ya.focus(); }, 60);
+        setTimeout(function () { if (!menutup) batal.focus(); }, 60);
     });
 };
 
 document.addEventListener('submit', function (e) {
     var form = e.target;
-    if (!(form instanceof HTMLFormElement)) return;
+    if (!(form instanceof HTMLFormElement) || form.hasAttribute('data-unduh')) return;
 
     if (form.dataset.mengirim === 'ya') {
         e.preventDefault();
         return;
     }
 
+    if (form.dataset.confirming === 'ya') {
+        e.preventDefault();
+        return;
+    }
+
     if (form.hasAttribute('data-konfirmasi') && form.dataset.terkonfirmasi !== 'ya') {
         e.preventDefault();
+        form.dataset.confirming = 'ya';
+        var submitter = e.submitter;
         window.konfirmasiAksi({
             judul: form.dataset.judul || 'Yakin?',
             pesan: form.getAttribute('data-konfirmasi'),
             ya: form.dataset.ya || 'Ya, Lanjutkan',
             varian: form.dataset.varian || 'bahaya',
         }).then(function (setuju) {
+            delete form.dataset.confirming;
             if (!setuju) return;
             form.dataset.terkonfirmasi = 'ya';
-            form.requestSubmit();
+            if (submitter) form.requestSubmit(submitter); else form.requestSubmit();
+            if (form.dataset.mengirim !== 'ya') delete form.dataset.terkonfirmasi;
         });
         return;
     }
@@ -145,3 +132,14 @@ document.addEventListener('submit', function (e) {
     form.dataset.mengirim = 'ya';
     kunciTombol(form);
 }, true);
+
+async function mountInitialPage() {
+    startDashboardNavigation();
+    const signal = pageSignal();
+    const page = document.querySelector('.ui-content'); page?.setAttribute('aria-busy', 'true');
+    try { await preparePageAssets(); if (!signal.aborted) await runPageCallbacks(signal); }
+    catch (error) { console.error('Gagal memuat komponen halaman', error); }
+    finally { if (!signal.aborted) page?.removeAttribute('aria-busy'); }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountInitialPage, { once: true });
+else mountInitialPage();

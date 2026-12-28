@@ -56,6 +56,11 @@ class StoreNilaiRequest extends FormRequest
         return [
             function ($validator) {
                 $rombel = Rombel::with('tahunAjaran')->find($this->input('rombel_id'));
+                $tp = Tp::find($this->input('tp_id'));
+
+                if ($rombel && $tp && $tp->fase !== Tp::faseUntukTingkat($rombel->tingkat)) {
+                    $validator->errors()->add('tp_id', 'Fase TP tidak sesuai dengan tingkat rombel.');
+                }
 
                 if ($rombel && FinalisasiRapor::terkunci($rombel)) {
                     $validator->errors()->add('kunci', 'Rapor sudah difinalisasi.');

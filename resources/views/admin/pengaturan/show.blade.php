@@ -6,7 +6,7 @@
             @method('put')
 
             <div class="grid xl:grid-cols-5 gap-4 items-start">
-                <div class="xl:col-span-3 bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
+                <div class="ui-card xl:col-span-3 bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
                     <div class="flex items-center gap-2.5 mb-6">
                         <span class="material-symbols-outlined text-primary text-[22px]">location_city</span>
                         <h3 class="font-bold text-on-surface text-[17px]">Profil Sekolah</h3>
@@ -56,7 +56,7 @@
                         </div>
                         <div>
                             <x-input-label for="logo" value="Logo Sekolah" />
-                            <div class="mt-1 flex items-center gap-4 rounded-xl bg-surface-container-low p-4">
+                            <div class="ui-soft-card mt-1 flex items-center gap-4 rounded-xl bg-surface-container-low p-4">
                                 @if ($pengaturan->logo_path)
                                     <img src="{{ Storage::url($pengaturan->logo_path) }}" alt="Logo sekolah" class="h-16 w-16 rounded-xl object-cover shadow-sm flex-shrink-0">
                                 @else
@@ -75,7 +75,7 @@
                 </div>
 
                 <div class="xl:col-span-2 space-y-4">
-                    <div class="bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
+                    <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6 sm:p-8">
                         <div class="flex items-center gap-2.5 mb-6">
                             <span class="material-symbols-outlined text-primary text-[22px]">schedule</span>
                             <h3 class="font-bold text-on-surface text-[17px]">Hari &amp; Jam</h3>
@@ -107,7 +107,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-surface-container-lowest rounded-xl shadow p-6 flex items-center gap-4">
+                    <div class="ui-card bg-surface-container-lowest rounded-xl shadow p-6 flex items-center gap-4">
                         <button type="submit" class="flex-1 py-3 px-6 rounded-full bg-primary-container text-on-primary font-semibold text-[15px] shadow-lg shadow-primary/20 hover:bg-primary transition-all">Simpan Pengaturan</button>
                         @if (session('status') === 'pengaturan-disimpan')
                             <p class="text-sm text-on-surface-variant flex-shrink-0">Tersimpan.</p>

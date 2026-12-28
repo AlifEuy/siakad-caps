@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">TP &amp; KKTP</h2>
                 <div class="flex items-center gap-3">
                     <a href="{{ route('admin.cp.index') }}" class="text-sm font-semibold text-primary hover:underline">Kelola Acuan CP</a>
@@ -22,7 +22,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             var mapel = document.getElementById('mapel_id');
             var hasil = document.getElementById('hasil-tp');
 
@@ -37,17 +37,21 @@
             }
 
             function reload() {
-                fetch('{{ route('admin.tp.table') }}?' + buildQuery())
+                var motionLoad = window.uiMotion ? window.uiMotion.loading(hasil) : null;
+                window.siakadFetch('{{ route('admin.tp.table') }}?' + buildQuery())
                     .then(function (response) {
                         if (!response.ok) throw new Error('Gagal memuat data (' + response.status + ')');
                         return response.text();
                     })
                     .then(function (html) {
-                        hasil.innerHTML = html;
+                        if (motionLoad && !motionLoad.current()) return;
+                        if (motionLoad) motionLoad.replace(html); else hasil.innerHTML = html;
                         history.replaceState(null, '', '{{ route('admin.tp.index') }}?' + buildQuery());
                         initTabelTp();
                     })
                     .catch(function () {
+                        if (motionLoad && !motionLoad.current()) return;
+                        if (motionLoad) motionLoad.finish();
                         hasil.innerHTML = '<p class="text-error text-sm py-8 text-center">Gagal memuat data. Coba lagi.</p>';
                     });
             }

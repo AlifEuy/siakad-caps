@@ -1,7 +1,8 @@
 <x-app-layout>
-    <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
+    <div class="w-full space-y-4">
+        @include('absensi._ekspor', ['url' => route('admin.absensi.ekspor'), 'rombels' => $baris->pluck('rombel'), 'rombelId' => null])
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Monitoring Absensi</h2>
                 <form method="get" action="{{ route('admin.absensi.index') }}">
                     <input type="date" name="tanggal" value="{{ $tanggal->format('Y-m-d') }}" onchange="this.form.submit()" class="border-outline-variant rounded-xl shadow-sm text-sm focus:border-primary focus:ring-primary">
@@ -79,7 +80,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             initTabelData('#tabel-monitoring', 'Belum ada rombel.');
         });
     </script>

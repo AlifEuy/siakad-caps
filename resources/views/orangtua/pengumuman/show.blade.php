@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="px-6 pt-6 mb-4">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading px-6 pt-6 mb-4">
                 @if ($pengumuman->pin)
                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant">Disematkan</span>
                 @endif
@@ -10,7 +10,7 @@
             </div>
 
             <div class="px-6 pb-6">
-                <div class="rounded-xl bg-surface-container-low p-4 text-[14px] text-on-surface whitespace-pre-line break-words">{{ $pengumuman->isi }}</div>
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4 text-[14px] text-on-surface whitespace-pre-line break-words">{{ $pengumuman->isi }}</div>
                 <a href="{{ route('orang-tua.pengumuman.index') }}" class="mt-4 inline-block text-primary text-sm font-semibold hover:underline">‹ Semua pengumuman</a>
             </div>
         </div>

@@ -3,14 +3,14 @@
         $slug = ['rapor' => '', 'p5' => '-p5', 'rombel' => '-rombel'][$dokumen];
         $rutePratinjau = $konteks.'.rapor.pratinjau'.$slug;
         $ruteUnduh = $konteks.'.rapor.unduh'.$slug;
-        $urlPratinjau = fn (string $kertas) => route($rutePratinjau, $params).'?kertas='.$kertas;
-        $urlPdf = route($ruteUnduh, $params).'?kertas='.$kertas.'&pratinjau=1';
-        $urlUnduh = route($ruteUnduh, $params).'?kertas='.$kertas;
+        $urlPratinjau = fn (string $kertas) => route($rutePratinjau, $params + ['kertas' => $kertas]);
+        $urlPdf = route($ruteUnduh, $params + ['kertas' => $kertas, 'pratinjau' => 1]);
+        $urlUnduh = route($ruteUnduh, $params + ['kertas' => $kertas]);
     @endphp
 
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-4">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-4">
                 <div>
                     <h2 class="text-[20px] font-bold text-on-surface">{{ $judul }}</h2>
                     <p class="text-[13px] text-on-surface-variant">{{ $subjudul }} &middot; Pratinjau sebelum unduh</p>

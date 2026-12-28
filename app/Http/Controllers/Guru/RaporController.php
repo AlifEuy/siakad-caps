@@ -11,6 +11,7 @@ use App\Models\FinalisasiRapor as Finalisasi;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Queries\AmpuanGuru;
+use App\Queries\ArsipRaporSiswa;
 use App\Queries\CatatanGrid;
 use App\Queries\KesiapanRapor;
 use App\Queries\RaporData;
@@ -39,7 +40,7 @@ class RaporController extends Controller
         ]);
     }
 
-    public function rombel(Rombel $rombel, Request $request, AmpuanGuru $ampuan, KesiapanRapor $kesiapan, CatatanGrid $grid): View
+    public function rombel(Rombel $rombel, Request $request, AmpuanGuru $ampuan, KesiapanRapor $kesiapan, CatatanGrid $grid, ArsipRaporSiswa $arsip): View
     {
         abort_unless($ampuan->bolehRapor($request->user(), $rombel->id), 403);
 
@@ -48,6 +49,7 @@ class RaporController extends Controller
             'siap' => $kesiapan->untukRombel($rombel, 'guru'),
             'terkunci' => Finalisasi::terkunci($rombel),
             'konteks' => 'guru',
+            'dokumenArsip' => $arsip->rombel($rombel),
             'catatanBaris' => $grid->data($rombel->id, $request->user())['baris'],
         ]);
     }

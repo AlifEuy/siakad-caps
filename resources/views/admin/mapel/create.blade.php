@@ -2,7 +2,7 @@
 
 
     <div class="w-full grid lg:grid-cols-5 gap-4 items-start">
-        <div class="lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+        <div class="ui-card lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
                 <form method="post" action="{{ route('admin.mapel.store') }}" class="space-y-6">
                     @csrf
                     <div class="grid sm:grid-cols-2 gap-6">
@@ -38,7 +38,7 @@
                     </div>
                 </form>
             </div>
-        <div class="lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
+        <div class="ui-card lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[20px]">info</span>
                 <p class="font-bold text-on-surface text-[14px]">Aturan Merdeka</p>

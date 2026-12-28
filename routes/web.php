@@ -21,7 +21,9 @@ use App\Http\Controllers\Admin\RombelController;
 use App\Http\Controllers\Admin\SiswaController;
 use App\Http\Controllers\Admin\TahunAjaranController;
 use App\Http\Controllers\Admin\TpController as AdminTpController;
+use App\Http\Controllers\ArsipRaporController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EksporAbsensiController;
 use App\Http\Controllers\Guru\AbsensiController as GuruAbsensiController;
 use App\Http\Controllers\Guru\EkskulController as GuruEkskulController;
 use App\Http\Controllers\Guru\JadwalController as GuruJadwalController;
@@ -52,6 +54,7 @@ Route::get('/dashboard', DashboardController::class)
 Route::middleware(['auth', 'role:guru_kelas,guru_mapel'])->prefix('guru')->name('guru.')->group(function () {
     Route::get('/jadwal', [GuruJadwalController::class, 'index'])->name('jadwal.index');
     Route::get('/absensi', [GuruAbsensiController::class, 'index'])->name('absensi.index');
+    Route::get('/absensi/ekspor', EksporAbsensiController::class)->name('absensi.ekspor');
     Route::post('/absensi', [GuruAbsensiController::class, 'store'])->name('absensi.store');
     Route::get('/tp', [GuruTpController::class, 'index'])->name('tp.index');
     Route::get('/tp/tabel', [GuruTpController::class, 'table'])->name('tp.table');
@@ -190,6 +193,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/ppdb-pendaftar/{pendaftar}/daftar-ulang', [PendaftarController::class, 'daftarUlang'])->name('ppdb-pendaftar.daftar-ulang');
 
     Route::get('/absensi', [AdminAbsensiController::class, 'index'])->name('absensi.index');
+    Route::get('/absensi/ekspor', EksporAbsensiController::class)->name('absensi.ekspor');
     Route::get('/absensi/{rombel}/{tanggal}', [AdminAbsensiController::class, 'show'])->name('absensi.show')->where('tanggal', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
     Route::post('/absensi/buka', [AdminAbsensiController::class, 'buka'])->name('absensi.buka');
     Route::post('/absensi/kunci', [AdminAbsensiController::class, 'kunci'])->name('absensi.kunci');
@@ -307,3 +311,12 @@ Route::middleware(['auth', 'role:orang_tua'])->prefix('orang-tua')->name('orang-
 });
 
 require __DIR__.'/auth.php';
+
+Route::middleware('auth')->prefix('arsip-rapor')->name('arsip.rapor.')->group(function () {
+    Route::get('/{arsip}', [ArsipRaporController::class, 'show'])->name('show');
+    Route::get('/{arsip}/p5', [ArsipRaporController::class, 'show'])->defaults('dokumen', 'p5')->name('show-p5');
+    Route::get('/{arsip}/unduh', [ArsipRaporController::class, 'unduh'])->name('unduh');
+    Route::get('/{arsip}/unduh-p5', [ArsipRaporController::class, 'unduh'])->defaults('dokumen', 'p5')->name('unduh-p5');
+    Route::get('/{arsip}/pratinjau', [ArsipRaporController::class, 'pratinjau'])->name('pratinjau');
+    Route::get('/{arsip}/pratinjau-p5', [ArsipRaporController::class, 'pratinjau'])->defaults('dokumen', 'p5')->name('pratinjau-p5');
+});

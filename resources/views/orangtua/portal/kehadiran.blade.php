@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="w-full">
-        <div class="bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
-            <div class="px-6 pt-6 mb-6">
+        <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
+            <div class="ui-card-heading px-6 pt-6 mb-6">
                 <h2 class="text-[20px] font-bold text-on-surface">Kehadiran — {{ $anak->nama }}</h2>
                 <div class="mt-3">
                     @include('orangtua.portal._nav')
@@ -11,7 +11,7 @@
             <div class="px-6 pb-6 space-y-4">
                 <div class="grid grid-cols-4 gap-3">
                     @foreach ([['Hadir', $laporan['presensi']['hadir']], ['Sakit', $laporan['presensi']['sakit']], ['Izin', $laporan['presensi']['izin']], ['Alpa', $laporan['presensi']['alpa']]] as [$label, $jumlah])
-                        <div class="rounded-xl bg-surface-container-low p-4 text-center">
+                        <div class="ui-soft-card rounded-xl bg-surface-container-low p-4 text-center">
                             <p class="text-[20px] font-bold text-on-surface">{{ $jumlah }}</p>
                             <p class="text-[12px] text-on-surface-variant">{{ $label }}</p>
                         </div>
@@ -42,7 +42,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             initTabelData('#tabel-kehadiran', 'Belum ada riwayat kehadiran.');
         });
     </script>

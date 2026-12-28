@@ -1,9 +1,10 @@
 <x-app-layout>
     <div class="w-full">
-        <p class="text-on-surface-variant text-[13px]">{{ $tahunAktif ? 'T.A. '.$tahunAktif->nama : 'Belum ada tahun ajaran aktif' }}</p>
-        <h1 class="text-headline-lg text-on-surface tracking-tight">Halo, {{ Auth::user()->name }}</h1>
+        <x-page-hero :title="'Halo, '.Auth::user()->name" description="Ruang mengajar yang tertata. Lihat jadwal hari ini dan lanjutkan penilaian siswa Anda." :eyebrow="$tahunAktif ? 'T.A. '.$tahunAktif->nama.' · Ruang Guru' : 'Ruang Guru · SIAKAD SD'" icon="auto_stories">
+            <a href="{{ route('guru.jadwal.index') }}" class="ui-hero-action"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>Lihat Jadwal</a>
+        </x-page-hero>
 
-        <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <x-stat-card label="Mapel Diampu" ikon="book" :nilai="$mapelCount" :sub="$rombelCount.' rombel'" />
             <x-stat-card label="Rombel Diajar" ikon="meeting_room" :nilai="$rombelCount" :sub="$mapelCount.' mapel'" />
             <x-stat-card label="Projek P5 Dibina" ikon="diversity_3" :nilai="$projekDibina->count()" :sub="$ekskulDibina->count().' ekskul dibina'" />
@@ -14,7 +15,7 @@
             <h2 class="mt-8 mb-3 text-[17px] font-bold text-on-surface">Mengajar Hari Ini ({{ ucfirst($namaHari) }})</h2>
             <div class="grid sm:grid-cols-2 gap-3">
                 @foreach ($mengajarHariIni as $jadwal)
-                    <div class="flex items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
+                    <div class="ui-card flex items-center gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
                         <span class="text-[12px] font-bold text-primary whitespace-nowrap">{{ substr($jadwal->jam_mulai, 0, 5) }}–{{ substr($jadwal->jam_selesai, 0, 5) }}</span>
                         <div class="min-w-0">
                             <p class="font-semibold text-on-surface text-[14px]">{{ $jadwal->mapel->nama }}</p>
@@ -40,9 +41,9 @@
 
         @if ($tugasTertunda !== [])
             <h2 class="mt-8 mb-3 text-[17px] font-bold text-on-surface">Tugas Tertunda</h2>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 @foreach ($tugasTertunda as $tugas)
-                    <a href="{{ route($tugas['rute'], $tugas['param']) }}" class="flex items-center justify-between gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:bg-surface-container transition-colors">
+                    <a href="{{ route($tugas['rute'], $tugas['param']) }}" class="ui-card flex items-center justify-between gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:bg-surface-container transition-colors">
                         <span class="text-[13px] text-on-surface">{{ $tugas['pesan'] }}</span>
                         <span class="material-symbols-outlined text-primary text-[18px] shrink-0">arrow_forward</span>
                     </a>
@@ -53,7 +54,7 @@
         @endif
 
         @if ($keterisianMapel !== [])
-            <div class="mt-8 rounded-xl bg-surface-container-lowest p-4 shadow">
+            <div class="ui-card mt-8 rounded-xl bg-surface-container-lowest p-4 shadow">
                 <h2 class="text-[15px] font-bold text-on-surface">Keterisian Nilai per Mapel (%)</h2>
                 <div class="w-full min-w-0" id="grafik-mapel" data-data='@json($keterisianMapel)'></div>
             </div>
@@ -65,7 +66,7 @@
         </div>
         <div class="mt-3 space-y-2">
             @forelse ($pengumuman as $row)
-                <a href="{{ route('guru.pengumuman.show', $row) }}" class="flex items-center gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:bg-surface-container transition-colors">
+                <a href="{{ route('guru.pengumuman.show', $row) }}" class="ui-card flex items-center gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:bg-surface-container transition-colors">
                     @if ($row->pin)
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant shrink-0">Pin</span>
                     @endif
@@ -80,7 +81,7 @@
     @if ($keterisianMapel !== [])
         @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
+            window.siakadPage(function () {
                 if (typeof window.ApexCharts === 'undefined') return;
                 var ponsel = window.matchMedia('(max-width: 639px)').matches;
                 var el = document.getElementById('grafik-mapel');

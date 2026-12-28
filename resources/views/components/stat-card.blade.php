@@ -1,12 +1,12 @@
 @props(['label', 'ikon', 'nilai', 'sub' => null])
 
-<div class="bg-surface-container-lowest rounded-xl p-5 shadow">
-    <div class="flex items-center justify-between">
-        <span class="text-[12px] uppercase tracking-wider text-outline font-semibold">{{ $label }}</span>
-        <span class="material-symbols-outlined text-primary text-[22px]">{{ $ikon }}</span>
+<div class="ui-card ui-stat-card ui-exploded">
+    <div class="ui-stat-heading flex items-center justify-between">
+        <span class="ui-stat-label">{{ $label }}</span>
+        <span class="ui-stat-icon"><x-motion-icon :name="$ikon" class="text-[22px]" /></span>
     </div>
-    <p class="mt-2 text-headline-lg text-on-surface">{{ $nilai }}</p>
+    <p @class(['ui-stat-value', 'ui-stat-value-text' => !is_numeric($nilai)])>{{ $nilai }}</p>
     @if ($sub)
-        <p class="mt-1 text-[12px] text-on-surface-variant">{{ $sub }}</p>
+        <p class="ui-stat-note text-[12px] text-on-surface-variant">{{ $sub }}</p>
     @endif
 </div>

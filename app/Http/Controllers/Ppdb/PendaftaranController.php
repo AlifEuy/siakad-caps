@@ -178,6 +178,7 @@ class PendaftaranController extends Controller
         $periode = $this->periodeDibuka();
         $draf = $this->draf();
         abort_unless($periode && $draf, 403);
+        abort_unless((int) $draf->periode_id === (int) $periode->id, 403, 'Periode draf ini sudah ditutup.');
 
         if (! $draf->nama || ! $draf->ortu_nama || ! $draf->dok_kk || ! $draf->dok_akta || ! $draf->dok_foto) {
             return redirect('/ppdb/daftar?langkah=3')->withErrors([
@@ -186,15 +187,22 @@ class PendaftaranController extends Controller
         }
 
         DB::transaction(function () use ($periode, $draf) {
-            $urutan = Pendaftar::where('periode_id', $periode->id)
-                ->where('status', '!=', Pendaftar::STATUS_DRAF)
-                ->count() + 1;
+            DB::table('tahun_ajaran')->where('id', $periode->tahun_ajaran_id)->lockForUpdate()->first();
+            $terkunci = Pendaftar::whereKey($draf->id)->lockForUpdate()->firstOrFail();
 
-            $draf->update([
-                'no_registrasi' => sprintf('PPDB-%d-SD01-%04d', $periode->tahunMasuk(), $urutan),
+            if ($terkunci->status !== Pendaftar::STATUS_DRAF) {
+                return;
+            }
+
+            $awalan = sprintf('PPDB-%d-SD01-', $periode->tahunMasuk());
+            $urutan = (int) Pendaftar::where('no_registrasi', 'like', $awalan.'%')->pluck('no_registrasi')
+                ->map(fn (string $nomor): int => (int) substr($nomor, strlen($awalan)))->max() + 1;
+
+            $terkunci->update([
+                'no_registrasi' => $awalan.sprintf('%04d', $urutan),
                 'status' => Pendaftar::STATUS_MENUNGGU,
             ]);
-        });
+        }, 5);
 
         session(['ppdb_baru_id' => $draf->id]);
         session()->forget('ppdb_draf_id');

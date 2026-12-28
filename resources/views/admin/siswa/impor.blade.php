@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="w-full grid lg:grid-cols-5 gap-4 items-start">
-        <div class="lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
+        <div class="ui-card lg:col-span-3 p-4 sm:p-8 bg-surface-container-lowest shadow sm:rounded-xl">
             <form method="post" action="{{ route('admin.siswa.proses') }}" enctype="multipart/form-data" class="space-y-6">
                 @csrf
                 <div>
@@ -20,7 +20,7 @@
             </form>
 
             @if ($hasil)
-                <div class="mt-6 rounded-xl bg-surface-container-low p-4">
+                <div class="ui-soft-card mt-6 rounded-xl bg-surface-container-low p-4">
                     <p class="font-bold text-on-surface text-[15px]">Hasil impor: {{ $hasil['dibuat'] }} dibuat, {{ count($hasil['gagal']) }} gagal</p>
                     @if ($hasil['kredensial'] !== [])
                         <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -55,7 +55,7 @@
                 </div>
             @endif
         </div>
-        <div class="lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
+        <div class="ui-card lg:col-span-2 bg-surface-container-lowest rounded-xl shadow p-6">
             <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-[20px]">info</span>
                 <p class="font-bold text-on-surface text-[14px]">Impor Siswa</p>
@@ -71,7 +71,7 @@
 
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        window.siakadPage(function () {
             var masukan = document.getElementById('berkas');
             var label = document.getElementById('nama-berkas');
             if (!masukan || !label) return;

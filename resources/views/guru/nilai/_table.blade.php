@@ -77,7 +77,7 @@
             </div>
 
             <div class="lg:col-span-2 space-y-4">
-                <div class="rounded-xl bg-surface-container-low p-4">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                     <div class="flex items-center justify-between">
                         <p class="font-bold text-on-surface text-[15px]">Keterisian</p>
                         <span class="text-[12px] text-on-surface-variant">{{ $keterisian['terisi'] }}/{{ $keterisian['total'] }}</span>
@@ -87,7 +87,7 @@
                     </div>
                     <p class="mt-2 text-[12px] text-on-surface-variant">Ambang KKTP: {{ $tp->kktp?->ambang ?? '—' }}</p>
                 </div>
-                <div class="rounded-xl bg-surface-container-low p-4">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4">
                     <p class="font-bold text-on-surface text-[15px]">Distribusi Level</p>
                     <div class="mt-2 space-y-1.5 text-[13px]">
                         @foreach ([['Sangat Baik', 'sangat_baik'], ['Baik', 'baik'], ['Cukup', 'cukup'], ['Perlu Bimbingan', 'perlu_bimbingan']] as [$label, $kunci])
@@ -98,7 +98,7 @@
                         @endforeach
                     </div>
                 </div>
-                <div class="rounded-xl bg-surface-container-low p-4 text-[12px] text-on-surface-variant">
+                <div class="ui-soft-card rounded-xl bg-surface-container-low p-4 text-[12px] text-on-surface-variant">
                     Nilai akhir hanya dari sumatif. Formatif tercatat untuk pembinaan dan tampil di Leger.
                 </div>
             </div>
