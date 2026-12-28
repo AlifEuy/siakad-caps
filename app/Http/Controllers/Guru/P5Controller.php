@@ -21,7 +21,10 @@ class P5Controller extends Controller
 
     public function table(FilterP5Request $request, P5Grid $grid): View
     {
-        return view('pantau._tabel_p5', $grid->data($request->input('projek_id'), $request->input('rombel_id'), $request->user()) + ['mode' => 'input']);
+        return view('pantau._tabel_p5', $grid->data($request->input('projek_id'), $request->input('rombel_id'), $request->user()) + [
+            'mode' => 'input',
+            'ruteSimpan' => 'guru.p5.store',
+        ]);
     }
 
     public function store(StoreNilaiP5Request $request, SimpanNilaiP5 $simpan): RedirectResponse

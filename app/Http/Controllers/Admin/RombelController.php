@@ -22,7 +22,7 @@ class RombelController extends Controller
 
         return view('admin.rombel.index', [
             'rombel' => $this->daftarRombel($tahunId),
-            'tahuns' => TahunAjaran::orderByDesc('nama')->orderBy('semester')->get(),
+            'tahuns' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
             'tahunId' => $tahunId,
         ]);
     }
@@ -48,7 +48,7 @@ class RombelController extends Controller
     {
         return view('admin.rombel.create', [
             'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
-            'tahunAktif' => TahunAjaran::aktif(),
+            'tahunAktif' => TahunAjaran::aktif()?->identitas(),
             'wali' => User::where('role', Peran::GURU_KELAS)->where('is_active', true)->orderBy('name')->get(),
             ...$this->petaForm(),
         ]);
@@ -98,10 +98,13 @@ class RombelController extends Controller
         return redirect()->route('admin.rombel.index')->with('status', 'rombel-dihapus');
     }
 
-    /** Tahun terpilih, default ke tahun ajaran aktif. */
+    /** Tahun terpilih (dinormalkan ke baris Ganjil), default ke tahun ajaran aktif. */
     private function tahunId(FilterRombelRequest $request): ?int
     {
-        return $request->input('tahun_ajaran_id') ? (int) $request->input('tahun_ajaran_id') : TahunAjaran::aktif()?->id;
+        $diminta = $request->input('tahun_ajaran_id');
+        $tahun = $diminta ? TahunAjaran::find($diminta) : TahunAjaran::aktif();
+
+        return $tahun?->identitas()->id;
     }
 
     private function daftarRombel(?int $tahunId)

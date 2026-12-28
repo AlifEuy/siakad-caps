@@ -29,7 +29,22 @@ class JadwalRequest extends FormRequest
         $libur = Pengaturan::current()->hari_libur ?? 'minggu';
 
         return [
-            'tahun_ajaran_id' => ['required', 'exists:tahun_ajaran,id'],
+            'tahun_ajaran_id' => [
+                'required',
+                'exists:tahun_ajaran,id',
+                function ($attribute, $value, $fail) {
+                    $tahun = TahunAjaran::find($value);
+                    $rombel = Rombel::find($this->input('rombel_id'));
+
+                    if (! $tahun || ! $rombel) {
+                        return;
+                    }
+
+                    if ($tahun->semester !== TahunAjaran::SEMESTER_GANJIL || $tahun->id !== $rombel->tahun_ajaran_id) {
+                        $fail('Jadwal harus memakai tahun ajaran (Ganjil) milik rombel.');
+                    }
+                },
+            ],
             'rombel_id' => [
                 'required',
                 'exists:rombel,id',
@@ -37,7 +52,7 @@ class JadwalRequest extends FormRequest
                     $rombel = Rombel::with('tahunAjaran')->find($value);
                     $tahun = TahunAjaran::find($this->input('tahun_ajaran_id'));
 
-                    if ($rombel && $tahun && $tahun->nama !== $rombel->tahunAjaran->nama) {
+                    if ($rombel && $tahun && $tahun->identitas()->id !== $rombel->tahunAjaran->identitas()->id) {
                         $fail('Rombel tidak berada di periode ini.');
                     }
                 },

@@ -261,14 +261,57 @@ test('hub kenaikan menampilkan dua jalur', function () {
         ->assertSee('Naik Semester');
 });
 
+test('setelah genap aktif rombel dan jadwal tahun berjalan tetap bisa dikelola', function () {
+    $genapId = TahunAjaran::genap()->firstOrFail()->id;
+
+    $this->actingAs($this->admin)->get('/admin/rombel')
+        ->assertOk()
+        ->assertSee('4A')
+        ->assertDontSee('5A');
+
+    $html = $this->actingAs($this->admin)->get('/admin/jadwal/create?rombel_id='.$this->rombel->id)
+        ->assertOk()
+        ->getContent();
+
+    preg_match('/<select id="tahun_ajaran_id"[^>]*>(.*?)<\/select>/s', $html, $select);
+    expect($select[1] ?? '')->toContain('value="'.$this->rombel->tahun_ajaran_id.'"')
+        ->not->toContain('value="'.$genapId.'"');
+});
+
+test('hub kenaikan menampilkan rombel belum final dan petunjuk finalisasi guru kelas', function () {
+    TahunAjaran::where('aktif', true)->update(['aktif' => false]);
+    TahunAjaran::where('semester', 'ganjil')->where('nama', '2026/2027')->update(['aktif' => true]);
+
+    $this->actingAs($this->admin)->get('/admin/kenaikan')
+        ->assertOk()
+        ->assertSee('1 rombel belum final')
+        ->assertSee('4A')
+        ->assertSee('Guru Kelas')
+        ->assertSee('Lengkap belum berarti final');
+
+    FinalisasiRapor::create([
+        'rombel_id' => $this->rombel->id,
+        'tahun_ajaran_id' => $this->rombel->tahun_ajaran_id,
+        'finalized_at' => now(),
+        'finalized_by' => $this->admin->id,
+    ]);
+
+    $this->actingAs($this->admin)->get('/admin/kenaikan')
+        ->assertOk()
+        ->assertSee('Semua rombel sudah final');
+});
+
 test('naik semester diblokir bila belum final atau genap absen', function () {
     TahunAjaran::where('aktif', true)->update(['aktif' => false]);
     TahunAjaran::where('semester', 'ganjil')->where('nama', '2026/2027')->update(['aktif' => true]);
 
-    $this->actingAs($this->admin)->from('/admin/kenaikan')->post('/admin/kenaikan/naik-semester')
+    $response = $this->actingAs($this->admin)->from('/admin/kenaikan')->post('/admin/kenaikan/naik-semester')
         ->assertSessionHasErrors('semester');
 
-    expect(TahunAjaran::aktif()->semester)->toBe('ganjil');
+    expect(session('errors')->first('semester'))
+        ->toContain('4A')
+        ->toContain('Guru Kelas')
+        ->and(TahunAjaran::aktif()->semester)->toBe('ganjil');
 });
 
 test('naik semester mengaktifkan genap', function () {

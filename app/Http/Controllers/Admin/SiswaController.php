@@ -29,7 +29,7 @@ class SiswaController extends Controller
     public function index(FilterSiswaRequest $request, SiswaGrid $grid): View
     {
         return view('admin.siswa.index', $grid->data($request->input('status'), $this->tahunId($request)) + [
-            'tahuns' => TahunAjaran::orderByDesc('nama')->orderBy('semester')->get(),
+            'tahuns' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
             'filter' => $request->only(['status', 'tahun_ajaran_id']),
         ]);
     }
@@ -162,7 +162,9 @@ class SiswaController extends Controller
 
     private function tahunId(FilterSiswaRequest $request): ?int
     {
-        return $request->input('tahun_ajaran_id') ? (int) $request->input('tahun_ajaran_id') : null;
+        $diminta = $request->input('tahun_ajaran_id');
+
+        return $diminta ? TahunAjaran::find($diminta)?->identitas()->id : null;
     }
 
     private function rombelOptions(): Collection

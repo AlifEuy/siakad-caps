@@ -108,13 +108,15 @@ test('kesiapan rapor Genap menerima absensi Genap', function () {
     expect($siap['siap'])->toBe(1);
 });
 
-test('kesiapan rapor Genap menolak absensi yang hanya ada pada Ganjil', function () {
+test('kesiapan rapor Genap tidak memblokir tanpa presensi dan tidak menghitung presensi Ganjil', function () {
     $f = siapkanAkademikRegresi();
     Absensi::where('siswa_id', $f['siswa']->id)->update(['tanggal' => '2026-08-01']);
 
     $siap = app(KesiapanRapor::class)->untukRombel($f['rombel'], 'guru');
+    $presensi = app(RaporData::class)->untuk($f['siswa'])['presensi'];
 
-    expect($siap['umum'])->toContain('Belum ada presensi pada semester ini.');
+    expect($siap['umum'])->toBeEmpty()
+        ->and($presensi)->toBe(['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0]);
 });
 
 test('rapor final tetap dapat dibaca dan diunduh setelah siswa naik kelas', function () {

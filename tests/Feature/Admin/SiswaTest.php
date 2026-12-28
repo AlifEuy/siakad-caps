@@ -160,6 +160,33 @@ test('filter status dan tahun menyaring daftar', function () {
         ->assertSee("initTabelData('#tabel-siswa'", false);
 });
 
+test('filter tahun siswa memakai identitas tahun saat semester genap aktif', function () {
+    $tahun = TahunAjaran::first();
+    $siswa = Siswa::create([
+        'nis' => '030',
+        'nama' => 'Anak Genap',
+        'jk' => 'L',
+        'tanggal_lahir' => '2018-05-01',
+        'rombel_id' => $this->rombel->id,
+    ]);
+    $genap = TahunAjaran::create([
+        'nama' => $tahun->nama,
+        'semester' => 'genap',
+        'tanggal_mulai' => '2026-01-01',
+        'tanggal_selesai' => '2026-06-30',
+    ]);
+    TahunAjaran::switchActiveTo($genap);
+
+    $this->actingAs($this->admin)->get('/admin/siswa')
+        ->assertOk()
+        ->assertSee($siswa->nama)
+        ->assertDontSee('value="'.$genap->id.'"', false);
+
+    $this->actingAs($this->admin)->get('/admin/siswa/tabel?tahun_ajaran_id='.$genap->id)
+        ->assertOk()
+        ->assertSee($siswa->nama);
+});
+
 test('dropdown rombel form hanya tahun aktif', function () {
     $aktif = TahunAjaran::create([
         'nama' => '2026/2027',

@@ -53,13 +53,17 @@
                                     — <a href="{{ route('admin.tahun-ajaran.create') }}" class="text-primary font-semibold hover:underline">buat dulu</a>
                                 @endunless
                             </li>
-                            <li class="flex items-center gap-1.5 {{ $finalBelum === 0 ? 'text-on-surface' : 'text-error' }}">
+                            <li class="flex items-start gap-1.5 {{ $finalBelum === 0 ? 'text-on-surface' : 'text-error' }}">
                                 <span class="material-symbols-outlined text-[18px]">{{ $finalBelum === 0 ? 'check_circle' : 'cancel' }}</span>
-                                @if ($finalBelum === 0)
-                                    Semua rombel sudah final
-                                @else
-                                    {{ $finalBelum }} rombel belum final — <a href="{{ route('admin.rapor.index') }}" class="text-primary font-semibold hover:underline">finalisasi dulu</a>
-                                @endif
+                                <span>
+                                    @if ($finalBelum === 0)
+                                        Semua rombel sudah final
+                                    @else
+                                        {{ $finalBelum }} rombel belum final: <span class="font-semibold">{{ $rombelBelumFinal->implode(', ') }}</span>.
+                                        Finalisasi dilakukan oleh Guru Kelas melalui menu Rapor. Lengkap belum berarti final; rapor harus difinalisasi per rombel.
+                                        <a href="{{ route('admin.rapor.index') }}" class="text-primary font-semibold hover:underline">Lihat status rapor</a>
+                                    @endif
+                                </span>
                             </li>
                         </ul>
                         <form method="post" action="{{ route('admin.kenaikan.naik-semester') }}" class="mt-3" data-konfirmasi="Periode aktif berpindah ke Genap. Data ganjil terkunci sebagai arsip." data-judul="Naik ke semester genap?" data-ya="Ya, Naik" data-varian="utama">

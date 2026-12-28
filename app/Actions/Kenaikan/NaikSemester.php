@@ -2,12 +2,13 @@
 
 namespace App\Actions\Kenaikan;
 
-use App\Models\FinalisasiRapor;
-use App\Models\Rombel;
 use App\Models\TahunAjaran;
+use App\Queries\RombelBelumFinal;
 
 class NaikSemester
 {
+    public function __construct(private RombelBelumFinal $belumFinal) {}
+
     /**
      * @return array{ok: bool, pesan: string}
      */
@@ -27,16 +28,17 @@ class NaikSemester
             return ['ok' => false, 'pesan' => "Buat baris Genap {$aktif->nama} dulu di Tahun Ajaran."];
         }
 
-        $rombelIds = Rombel::where('tahun_ajaran_id', $aktif->id)->pluck('id');
-        $final = FinalisasiRapor::where('tahun_ajaran_id', $aktif->id)->pluck('rombel_id')->all();
-        $kurang = $rombelIds->diff($final)->count();
+        $belumFinal = $this->belumFinal->untukTahun($aktif);
 
-        if ($kurang > 0) {
-            return ['ok' => false, 'pesan' => "Finalisasi dulu {$kurang} rombel yang belum final."];
+        if ($belumFinal->isNotEmpty()) {
+            return [
+                'ok' => false,
+                'pesan' => "Finalisasi dulu {$belumFinal->count()} rombel yang belum final: {$belumFinal->implode(', ')}. Finalisasi dilakukan oleh Guru Kelas melalui menu Rapor.",
+            ];
         }
 
         TahunAjaran::switchActiveTo($genap);
 
-        return ['ok' => true, 'pesan' => "Semester Genap {$genap->nama} aktif. Isi projek P5, cek jadwal, dan kunci periode bila perlu."];
+        return ['ok' => true, 'pesan' => "Semester Genap {$genap->nama} aktif. Rombel dan jadwal tetap memakai struktur tahun yang sama; isi projek P5, cek jadwal, dan kunci periode bila perlu."];
     }
 }

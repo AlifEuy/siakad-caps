@@ -24,9 +24,9 @@ class GuruController extends Controller
         return view('admin.guru.index', $grid->data(
             $request->input('tipe'),
             $request->input('status'),
-            $request->input('tahun_ajaran_id') ? (int) $request->input('tahun_ajaran_id') : null
+            $this->tahunId($request)
         ) + [
-            'tahuns' => TahunAjaran::orderByDesc('nama')->orderBy('semester')->get(),
+            'tahuns' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
             'filter' => $request->only(['tipe', 'status', 'tahun_ajaran_id']),
         ]);
     }
@@ -36,8 +36,15 @@ class GuruController extends Controller
         return view('admin.guru._table', $grid->data(
             $request->input('tipe'),
             $request->input('status'),
-            $request->input('tahun_ajaran_id') ? (int) $request->input('tahun_ajaran_id') : null
+            $this->tahunId($request)
         ));
+    }
+
+    private function tahunId(FilterGuruRequest $request): ?int
+    {
+        $diminta = $request->input('tahun_ajaran_id');
+
+        return $diminta ? TahunAjaran::find($diminta)?->identitas()->id : null;
     }
 
     public function create(): View

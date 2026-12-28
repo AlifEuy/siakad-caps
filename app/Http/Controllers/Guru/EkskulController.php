@@ -21,7 +21,10 @@ class EkskulController extends Controller
 
     public function table(FilterEkskulRequest $request, EkskulGrid $grid): View
     {
-        return view('pantau._tabel_ekskul', $grid->data($request->input('ekskul_id'), $request->input('rombel_id'), $request->user()) + ['mode' => 'input']);
+        return view('pantau._tabel_ekskul', $grid->data($request->input('ekskul_id'), $request->input('rombel_id'), $request->user()) + [
+            'mode' => 'input',
+            'ruteSimpan' => 'guru.ekskul.store',
+        ]);
     }
 
     public function store(StoreNilaiEkskulRequest $request, SimpanNilaiEkskul $simpan): RedirectResponse

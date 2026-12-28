@@ -100,6 +100,38 @@ test('filter tipe status dan tahun menyaring daftar', function () {
         ->assertDontSee('Wali Aktif');
 });
 
+test('filter tahun guru memakai identitas tahun saat semester genap aktif', function () {
+    $tahun = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'ganjil',
+        'tanggal_mulai' => '2026-07-01',
+        'tanggal_selesai' => '2026-12-31',
+        'aktif' => true,
+    ]);
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+    ]);
+    $wali = User::factory()->create(['role' => 'guru_kelas', 'name' => 'Wali Tahun Berjalan']);
+    Rombel::create([
+        'tahun_ajaran_id' => $tahun->id,
+        'tingkat' => 4,
+        'nama' => '4A',
+        'wali_user_id' => $wali->id,
+    ]);
+    TahunAjaran::switchActiveTo($genap);
+
+    $this->actingAs($this->admin)->get('/admin/guru')
+        ->assertOk()
+        ->assertDontSee('value="'.$genap->id.'"', false);
+
+    $this->actingAs($this->admin)->get('/admin/guru/tabel?tahun_ajaran_id='.$genap->id)
+        ->assertOk()
+        ->assertSee('Wali Tahun Berjalan');
+});
+
 test('badge status hijau hanya untuk aktif dan tabel memakai datatables', function () {
     User::factory()->create(['role' => 'guru_kelas', 'name' => 'Si Aktif']);
     User::factory()->create(['role' => 'guru_kelas', 'name' => 'Si Nonaktif', 'is_active' => false]);

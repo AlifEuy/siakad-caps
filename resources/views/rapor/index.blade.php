@@ -2,7 +2,14 @@
     <div class="w-full">
         <div class="ui-card bg-surface-container-lowest shadow sm:rounded-xl overflow-hidden">
             <div class="ui-card-heading flex flex-wrap items-center justify-between gap-3 px-6 pt-6 mb-6">
-                <h2 class="text-[20px] font-bold text-on-surface">Rapor Semester</h2>
+                <div>
+                    <h2 class="text-[20px] font-bold text-on-surface">Rapor Semester</h2>
+                    @if (($konteks ?? '') === 'admin')
+                        <p class="mt-1 text-[13px] text-on-surface-variant">Lengkap belum berarti final. Finalisasi dilakukan oleh Guru Kelas melalui menu Rapor; Admin hanya dapat membuka kunci rapor yang sudah final.</p>
+                    @else
+                        <p class="mt-1 text-[13px] text-on-surface-variant">Lengkap belum berarti final. Buka rombel lalu klik Finalisasi untuk mengunci rapor.</p>
+                    @endif
+                </div>
             </div>
 
             <div class="px-6 pb-6 grid sm:grid-cols-2 gap-4">
@@ -14,7 +21,7 @@
                             @if ($info['terkunci'])
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant">Final</span>
                             @elseif ($info['siap'] === $info['total'] && $info['total'] > 0)
-                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant">Lengkap</span>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant">Siap difinalisasi</span>
                             @else
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-error-container text-on-error-container">Kurang</span>
                             @endif

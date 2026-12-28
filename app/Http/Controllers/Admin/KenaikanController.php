@@ -10,26 +10,30 @@ use App\Models\FinalisasiRapor as Finalisasi;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use App\Queries\KenaikanSidang;
+use App\Queries\RombelBelumFinal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class KenaikanController extends Controller
 {
-    public function index(): View
+    public function index(RombelBelumFinal $belumFinal): View
     {
         $aktif = TahunAjaran::aktif();
 
         $adaTahunBerikut = $aktif
             && TahunAjaran::ganjil()->where('nama', '>', $aktif->nama)->exists();
 
+        $rombelBelumFinal = $aktif && $aktif->semester === TahunAjaran::SEMESTER_GANJIL
+            ? $belumFinal->untukTahun($aktif)
+            : collect();
+
         return view('kenaikan.hub', [
             'aktif' => $aktif,
             'genap' => $aktif && $aktif->semester === TahunAjaran::SEMESTER_GANJIL
                 ? TahunAjaran::where('nama', $aktif->nama)->where('semester', TahunAjaran::SEMESTER_GENAP)->first()
                 : null,
-            'finalBelum' => $aktif && $aktif->semester === TahunAjaran::SEMESTER_GANJIL
-                ? $this->belumFinal($aktif)
-                : 0,
+            'finalBelum' => $rombelBelumFinal->count(),
+            'rombelBelumFinal' => $rombelBelumFinal,
             'adaTahunBerikut' => $adaTahunBerikut,
         ]);
     }
@@ -113,13 +117,5 @@ class KenaikanController extends Controller
         }
 
         return redirect()->route('admin.kenaikan.index')->with('status', $hasil['pesan']);
-    }
-
-    private function belumFinal(TahunAjaran $ganjil): int
-    {
-        $rombelIds = Rombel::where('tahun_ajaran_id', $ganjil->id)->pluck('id');
-        $final = Finalisasi::where('tahun_ajaran_id', $ganjil->id)->pluck('rombel_id')->all();
-
-        return $rombelIds->diff($final)->count();
     }
 }

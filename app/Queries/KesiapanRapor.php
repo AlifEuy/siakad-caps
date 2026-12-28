@@ -2,7 +2,6 @@
 
 namespace App\Queries;
 
-use App\Models\Absensi;
 use App\Models\CatatanWali;
 use App\Models\Ekskul;
 use App\Models\Mapel;
@@ -122,12 +121,6 @@ class KesiapanRapor
 
         if ($projeks->isEmpty()) {
             $umum[] = 'Belum ada projek P5 pada semester ini.';
-        }
-
-        if (! Absensi::where('rombel_id', $rombel->id)
-            ->whereBetween('tanggal', [$tahun->tanggal_mulai, $tahun->tanggal_selesai])
-            ->exists()) {
-            $umum[] = 'Belum ada presensi pada semester ini.';
         }
 
         return [

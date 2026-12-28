@@ -82,7 +82,7 @@ class JadwalController extends Controller
         return [
             'rombels' => Rombel::with('tahunAjaran')->orderByDesc('id')->get(),
             'rombelTerpilih' => $rombelTerpilih,
-            'tahunAktif' => TahunAjaran::aktif() ?? TahunAjaran::orderByDesc('id')->first(),
+            'tahunAktif' => TahunAjaran::aktif()?->identitas() ?? TahunAjaran::ganjil()->orderByDesc('id')->first(),
             'mapels' => Mapel::orderBy('nama')->get(),
             'pengajars' => User::whereIn('role', [Peran::GURU_KELAS, Peran::GURU_MAPEL])->where('is_active', true)->orderBy('name')->get(),
             'hariAktif' => array_values(array_filter(Jadwal::HARI, fn ($hari) => $hari !== $libur && $hari !== 'minggu')),

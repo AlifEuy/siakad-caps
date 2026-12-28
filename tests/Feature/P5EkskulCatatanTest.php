@@ -135,6 +135,24 @@ test('wali dan pembina bisa menilai P5', function () {
     ])->assertSessionHasNoErrors();
 });
 
+test('tabel nilai p5 guru bisa dimuat saat ganti projek', function () {
+    $projek = ProjekP5::where('judul', 'Projek Tanpa Pembina')->first();
+
+    $this->actingAs($this->wali)
+        ->get('/guru/p5/tabel?projek_id='.$projek->id.'&rombel_id='.$this->rombel->id)
+        ->assertOk()
+        ->assertSee('Simpan Nilai P5')
+        ->assertSee(route('guru.p5.store'), false);
+});
+
+test('tabel nilai ekskul guru bisa dimuat saat ganti kegiatan', function () {
+    $this->actingAs($this->wali)
+        ->get('/guru/ekskul/tabel?ekskul_id='.$this->seni->id.'&rombel_id='.$this->rombel->id)
+        ->assertOk()
+        ->assertSee('Simpan Nilai Ekskul')
+        ->assertSee(route('guru.ekskul.store'), false);
+});
+
 test('guru luar tidak bisa menilai P5 rombel lain', function () {
     $asing = User::factory()->create(['role' => 'guru_mapel']);
 

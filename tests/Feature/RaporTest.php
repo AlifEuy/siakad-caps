@@ -5,6 +5,7 @@ use App\Models\Ekskul;
 use App\Models\FinalisasiRapor;
 use App\Models\Jadwal;
 use App\Models\Mapel;
+use App\Models\NilaiEkskul;
 use App\Models\Pengaturan;
 use App\Models\ProjekP5;
 use App\Models\Rombel;
@@ -68,7 +69,7 @@ beforeEach(function () {
     ]);
 });
 
-function lengkapiRapor(): void
+function lengkapiRapor(bool $denganAbsensi = true): void
 {
     $wali = User::where('id', Rombel::where('nama', '4A')->first()->wali_user_id)->first();
     $siswaId = Siswa::where('nis', '001')->first()->id;
@@ -100,12 +101,14 @@ function lengkapiRapor(): void
         'catatan' => [$siswaId => 'Anak yang rajin dan sopan.'],
     ])->assertSessionHasNoErrors();
 
-    Absensi::create([
-        'rombel_id' => $rombelId,
-        'siswa_id' => $siswaId,
-        'tanggal' => '2026-08-04',
-        'status' => 'sakit',
-    ]);
+    if ($denganAbsensi) {
+        Absensi::create([
+            'rombel_id' => $rombelId,
+            'siswa_id' => $siswaId,
+            'tanggal' => '2026-08-04',
+            'status' => 'sakit',
+        ]);
+    }
 }
 
 test('wali melihat progres dan kekurangan dengan tautan isi langsung', function () {
@@ -126,6 +129,17 @@ test('finalisasi diblokir bila komponen wajib kosong', function () {
     expect(FinalisasiRapor::count())->toBe(0);
 });
 
+test('finalisasi berhasil tanpa data presensi', function () {
+    lengkapiRapor(denganAbsensi: false);
+
+    $this->actingAs($this->wali)->post('/guru/rapor/'.$this->rombel->id.'/finalisasi')
+        ->assertSessionHasNoErrors();
+
+    expect(FinalisasiRapor::count())->toBe(1)
+        ->and(app(RaporData::class)->untuk($this->siswa)['presensi'])
+        ->toBe(['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0]);
+});
+
 test('finalisasi berhasil setelah lengkap dan mengunci input', function () {
     lengkapiRapor();
 
@@ -141,6 +155,45 @@ test('finalisasi berhasil setelah lengkap dan mengunci input', function () {
     ])->assertSessionHasErrors('kunci');
 });
 
+test('halaman rapor admin membedakan siap difinalisasi dengan sudah final', function () {
+    lengkapiRapor();
+
+    $this->actingAs($this->admin)->get('/admin/rapor')
+        ->assertOk()
+        ->assertSee('Siap difinalisasi')
+        ->assertDontSee('>Final<', false)
+        ->assertSee('Finalisasi dilakukan oleh Guru Kelas')
+        ->assertSee('Lengkap belum berarti final');
+
+    $this->actingAs($this->wali)->post('/guru/rapor/'.$this->rombel->id.'/finalisasi')
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($this->admin)->get('/admin/rapor')
+        ->assertOk()
+        ->assertSee('>Final<', false)
+        ->assertDontSee('Siap difinalisasi');
+});
+
+test('finalisasi lewat guru membuka naik semester ganjil ke genap', function () {
+    lengkapiRapor();
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+    ]);
+
+    $this->actingAs($this->wali)->post('/guru/rapor/'.$this->rombel->id.'/finalisasi')
+        ->assertSessionHasNoErrors();
+
+    expect(FinalisasiRapor::where('rombel_id', $this->rombel->id)->where('tahun_ajaran_id', $this->rombel->tahun_ajaran_id)->exists())->toBeTrue();
+
+    $this->actingAs($this->admin)->post('/admin/kenaikan/naik-semester')
+        ->assertSessionHasNoErrors();
+
+    expect(TahunAjaran::aktif()->id)->toBe($genap->id);
+});
+
 test('admin bisa membuka kunci sehingga input jalan lagi', function () {
     lengkapiRapor();
 
@@ -154,6 +207,51 @@ test('admin bisa membuka kunci sehingga input jalan lagi', function () {
         'rombel_id' => $this->rombel->id,
         'nilai' => [$this->siswa->id => ['formatif' => 70, 'sumatif' => 90, 'deskripsi' => null]],
     ])->assertSessionHasNoErrors();
+});
+
+test('rapor hanya menampilkan ekskul wajib dan ekskul pilihan yang diikuti siswa', function () {
+    $tahun = TahunAjaran::aktif();
+    $pramuka = Ekskul::where('nama', 'Pramuka')->firstOrFail();
+    $futsal = Ekskul::create(['nama' => 'Futsal', 'jenis' => Ekskul::PILIHAN]);
+    $tahfiz = Ekskul::create(['nama' => 'Tahfiz', 'jenis' => Ekskul::PILIHAN]);
+
+    NilaiEkskul::create([
+        'ekskul_id' => $pramuka->id,
+        'siswa_id' => $this->siswa->id,
+        'tahun_ajaran_id' => $tahun->id,
+        'predikat' => 'Baik',
+        'deskripsi' => 'Rajin mengikuti kegiatan pramuka.',
+    ]);
+    NilaiEkskul::create([
+        'ekskul_id' => $futsal->id,
+        'siswa_id' => $this->siswa->id,
+        'tahun_ajaran_id' => $tahun->id,
+        'predikat' => 'Sangat Baik',
+        'deskripsi' => 'Mahir menggiring bola.',
+    ]);
+    // Baris kosong (belum dinilai) tidak berarti siswa mengikuti ekskul pilihan.
+    NilaiEkskul::create([
+        'ekskul_id' => $tahfiz->id,
+        'siswa_id' => $this->siswa->id,
+        'tahun_ajaran_id' => $tahun->id,
+        'predikat' => null,
+        'deskripsi' => null,
+    ]);
+
+    $nama = collect(app(RaporData::class)->untuk($this->siswa)['ekskul'])
+        ->map(fn (array $row) => $row['ekskul']->nama)
+        ->all();
+
+    expect($nama)->toContain('Pramuka', 'Futsal')
+        ->not->toContain('Tahfiz');
+});
+
+test('ekskul wajib tetap tampil di rapor meski belum dinilai', function () {
+    $nama = collect(app(RaporData::class)->untuk($this->siswa)['ekskul'])
+        ->map(fn (array $row) => $row['ekskul']->nama)
+        ->all();
+
+    expect($nama)->toBe(['Pramuka']);
 });
 
 test('pratinjau memuat seluruh komponen normatif', function () {

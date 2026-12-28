@@ -48,6 +48,22 @@ test('guru tidak bisa mengelola periode', function () {
     $this->actingAs($guru)->get('/admin/ppdb-periode')->assertForbidden();
 });
 
+test('form create periode memilih tahun identitas saat semester genap aktif', function () {
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+    ]);
+    TahunAjaran::switchActiveTo($genap);
+
+    $html = $this->actingAs($this->admin)->get('/admin/ppdb-periode/create')
+        ->assertOk()
+        ->getContent();
+
+    expect($html)->toMatch('/<option value="'.$this->tahun->id.'"[^>]*\bselected\b/');
+});
+
 test('halaman edit periode bisa dibuka', function () {
     $periode = PpdbPeriode::create([
         'tahun_ajaran_id' => $this->tahun->id,

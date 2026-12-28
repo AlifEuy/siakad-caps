@@ -175,6 +175,33 @@ test('salin struktur melewati rombel yang sudah ada', function () {
         ->and(Jadwal::where('tahun_ajaran_id', $baru->id)->count())->toBe(1);
 });
 
+test('halaman salin struktur menampilkan semester pada opsi dan menjelaskan genap memakai struktur sama', function () {
+    [$ganjil] = siapkanTahunPlusRombel();
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+    ]);
+
+    $response = $this->actingAs($this->admin)->get('/admin/tahun-ajaran/salin')
+        ->assertOk()
+        ->assertSee('Tahun ajaran sumber')
+        ->assertSee('Semester Genap memakai struktur tahun yang sama')
+        ->assertDontSee('value="'.$genap->id.'"', false);
+
+    $html = $response->getContent();
+    preg_match('/<select id="tahun_sumber_id".*?<\/select>/s', $html, $sumber);
+    preg_match('/<select id="tahun_tujuan_id".*?<\/select>/s', $html, $tujuan);
+
+    expect($sumber[0] ?? '')
+        ->toContain('2026/2027 Ganjil (Aktif)')
+        ->toContain('2027/2028 Ganjil')
+        ->and($tujuan[0] ?? '')
+        ->toContain('2026/2027 Ganjil (Aktif)')
+        ->toContain('2027/2028 Ganjil');
+});
+
 test('salin struktur menolak sumber genap atau tanpa rombel', function () {
     [$ganjil, $baru] = siapkanTahunPlusRombel();
     $genap = TahunAjaran::create([

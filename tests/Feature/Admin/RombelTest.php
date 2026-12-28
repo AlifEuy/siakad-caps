@@ -206,6 +206,61 @@ test('filter dan tabel partial mengikuti tahun terpilih', function () {
         ->assertDontSee($aktif->nama);
 });
 
+test('semester genap aktif tetap menampilkan rombel tahun berjalan', function () {
+    $ganjil = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'ganjil',
+        'tanggal_mulai' => '2026-07-01',
+        'tanggal_selesai' => '2026-12-31',
+        'aktif' => true,
+    ]);
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+    ]);
+    Rombel::create([
+        'tahun_ajaran_id' => $ganjil->id,
+        'tingkat' => 4,
+        'nama' => '4A',
+        'wali_user_id' => $this->wali->id,
+    ]);
+    TahunAjaran::switchActiveTo($genap);
+
+    $this->actingAs($this->admin)->get('/admin/rombel')
+        ->assertOk()
+        ->assertSee('4A')
+        ->assertDontSee('value="'.$genap->id.'"', false);
+
+    $this->actingAs($this->admin)->get('/admin/rombel/tabel?tahun_ajaran_id='.$genap->id)
+        ->assertOk()
+        ->assertSee('4A');
+});
+
+test('form tambah rombel memilih tahun identitas saat semester genap aktif', function () {
+    $ganjil = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'ganjil',
+        'tanggal_mulai' => '2026-07-01',
+        'tanggal_selesai' => '2026-12-31',
+        'aktif' => true,
+    ]);
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+    ]);
+    TahunAjaran::switchActiveTo($genap);
+
+    $html = $this->actingAs($this->admin)->get('/admin/rombel/create')
+        ->assertOk()
+        ->getContent();
+
+    expect($html)->toMatch('/<option value="'.$ganjil->id.'"[^>]*\bselected\b/');
+});
+
 test('detail kelas menampilkan daftar siswa', function () {
     $rombel = rombelDenganTahun('2026/2027', 'ganjil', true, '4A');
     $rombel->siswa()->create([

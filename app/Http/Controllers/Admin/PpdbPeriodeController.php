@@ -23,7 +23,7 @@ class PpdbPeriodeController extends Controller
     {
         return view('admin.ppdb-periode.create', [
             'tahun' => TahunAjaran::ganjil()->orderByDesc('nama')->get(),
-            'tahunAktif' => TahunAjaran::aktif(),
+            'tahunAktif' => TahunAjaran::aktif()?->identitas(),
         ]);
     }
 

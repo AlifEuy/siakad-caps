@@ -169,6 +169,37 @@ test('mapel yang salah tingkat ditolak', function () {
     $response->assertSessionHasErrors('mapel_id');
 });
 
+test('semester genap aktif: jadwal baru tetap memakai tahun identitas ganjil', function () {
+    $genap = TahunAjaran::create([
+        'nama' => '2026/2027',
+        'semester' => 'genap',
+        'tanggal_mulai' => '2027-01-01',
+        'tanggal_selesai' => '2027-06-30',
+    ]);
+    TahunAjaran::switchActiveTo($genap);
+
+    $html = $this->actingAs($this->admin)->get('/admin/jadwal/create?rombel_id='.$this->rombel->id)
+        ->assertOk()
+        ->getContent();
+
+    preg_match('/<select id="tahun_ajaran_id"[^>]*>(.*?)<\/select>/s', $html, $select);
+    expect($select[1] ?? '')->toContain('value="'.$this->tahun->id.'"')
+        ->not->toContain('value="'.$genap->id.'"');
+
+    $this->actingAs($this->admin)->post('/admin/jadwal', slotJadwal())
+        ->assertSessionHasNoErrors();
+
+    expect(Jadwal::first()->tahun_ajaran_id)->toBe($this->tahun->id);
+
+    $this->actingAs($this->admin)->from('/admin/jadwal/create')->post('/admin/jadwal', slotJadwal([
+        'tahun_ajaran_id' => $genap->id,
+        'jam_mulai' => '08:00',
+        'jam_selesai' => '09:00',
+    ]))->assertSessionHasErrors('tahun_ajaran_id');
+
+    expect(Jadwal::count())->toBe(1);
+});
+
 test('guru kelas read-only: bisa lihat, tidak bisa ubah', function () {
     $this->actingAs($this->wali)->get('/guru/jadwal')->assertOk();
     $this->actingAs($this->wali)->post('/admin/jadwal', slotJadwal())->assertForbidden();

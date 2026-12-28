@@ -111,12 +111,19 @@ class RaporData
     /** @return list<array{ekskul: Ekskul, predikat: ?string, deskripsi: ?string}> */
     private function ekskul(Siswa $siswa, int $tahunId): array
     {
-        $ekskuls = Ekskul::orderByRaw("jenis = 'wajib' desc")->orderBy('nama')->get();
-        $nilai = NilaiEkskul::whereIn('ekskul_id', $ekskuls->pluck('id'))
-            ->where('siswa_id', $siswa->id)
+        $nilai = NilaiEkskul::where('siswa_id', $siswa->id)
             ->where('tahun_ajaran_id', $tahunId)
+            ->where(function ($query) {
+                $query->whereNotNull('predikat')
+                    ->orWhere(fn ($query) => $query->whereNotNull('deskripsi')->where('deskripsi', '!=', ''));
+            })
             ->get()
             ->keyBy('ekskul_id');
+
+        $ekskuls = Ekskul::where(function ($query) use ($nilai) {
+            $query->where('jenis', Ekskul::WAJIB)
+                ->orWhereIn('id', $nilai->keys());
+        })->orderByRaw("jenis = 'wajib' desc")->orderBy('nama')->get();
 
         return $ekskuls->map(fn (Ekskul $ekskul) => [
             'ekskul' => $ekskul,

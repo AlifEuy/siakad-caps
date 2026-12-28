@@ -37,6 +37,7 @@ class RaporController extends Controller
             'rombels' => $rombels,
             'progres' => $progres,
             'ruteRombel' => 'guru.rapor.rombel',
+            'konteks' => 'guru',
         ]);
     }
 
